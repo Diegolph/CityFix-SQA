@@ -1,19 +1,20 @@
 import type { Prisma } from '@prisma/client';
 import type {
-  CreateReportDto, ListReportsQuery, ReportDto, Role, StatusHistoryDto, UpdateReportDto, UpdateStatusDto,
+  AssignReportDto, CreateReportDto, ListReportsQuery, ReportDto, Role, StatusHistoryDto, UpdateReportDto, UpdateStatusDto,
 } from '@cityfix/shared';
 import { AppError } from '../lib/AppError';
 import { imageUrlFor, removeUpload } from '../lib/files';
 import { paginate } from '../lib/pagination';
 import { categoryRepo } from '../repositories/category.repo';
 import { reportRepo, type ReportRow } from '../repositories/report.repo';
+import { userRepo } from '../repositories/user.repo';
 
 type Actor = { id: string; role: Role };
 
 export const toReportDto = (r: ReportRow): ReportDto => ({
   id: r.id, title: r.title, description: r.description, imageUrl: r.imageUrl,
   latitude: r.latitude, longitude: r.longitude, status: r.status,
-  category: r.category, author: r.author, commentsCount: r._count.comments,
+  category: r.category, author: r.author, assignee: r.assignee, commentsCount: r._count.comments,
   createdAt: r.createdAt.toISOString(), updatedAt: r.updatedAt.toISOString(),
 });
 
@@ -31,6 +32,7 @@ export const reportService = {
   async list(q: ListReportsQuery) {
     const where: Prisma.ReportWhereInput = {
       status: q.status, categoryId: q.categoryId, authorId: q.authorId,
+      ...(q.assigneeId && { assigneeId: q.assigneeId === 'none' ? null : q.assigneeId }),
       ...(q.q && {
         OR: [
           { title: { contains: q.q, mode: 'insensitive' } },
@@ -66,8 +68,22 @@ export const reportService = {
 
   async changeStatus(id: string, dto: UpdateStatusDto, actor: Actor) {
     const report = await getOrThrow(id);
+    // El operador solo gestiona los reportes que tiene asignados; el admin, todos.
+    if (actor.role === 'OPERATOR' && report.assignee?.id !== actor.id) {
+      throw AppError.forbidden('Este reporte no está asignado a ti');
+    }
     if (report.status === dto.status) throw AppError.badRequest('El reporte ya tiene ese estado');
     return toReportDto(await reportRepo.changeStatus(id, report.status, dto.status, actor.id));
+  },
+
+  async assign(id: string, dto: AssignReportDto) {
+    await getOrThrow(id);
+    if (dto.assigneeId) {
+      const user = await userRepo.findById(dto.assigneeId);
+      if (!user) throw AppError.badRequest('El usuario no existe');
+      if (user.role === 'CITIZEN') throw AppError.badRequest('Solo se puede asignar a operadores o administradores');
+    }
+    return toReportDto(await reportRepo.assign(id, dto.assigneeId));
   },
 
   async remove(id: string, actor: Actor) {

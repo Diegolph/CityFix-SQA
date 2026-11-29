@@ -10,6 +10,7 @@ export const reportController = {
   update: asyncHandler(async (req, res) => res.json(await reportService.update(req.params.id, req.body, req.user!))),
   changeStatus: asyncHandler(async (req, res) =>
     res.json(await reportService.changeStatus(req.params.id, req.body, req.user!))),
+  assign: asyncHandler(async (req, res) => res.json(await reportService.assign(req.params.id, req.body))),
   remove: asyncHandler(async (req, res) => { await reportService.remove(req.params.id, req.user!); res.status(204).end(); }),
   history: asyncHandler(async (req, res) => res.json(await reportService.history(req.params.id))),
 

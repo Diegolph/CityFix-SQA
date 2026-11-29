@@ -9,7 +9,7 @@ docker compose -f docker-compose.dev.yml up -d   # Postgres (desde la raíz)
 npm install                                      # desde la raíz (workspaces)
 cp backend/.env.example backend/.env             # y ajustar JWT_ACCESS_SECRET (≥32 chars)
 cd backend
-npx prisma migrate dev && npm run db:seed        # admin@cityfix.local / Admin1234!
+npx prisma migrate dev && npm run db:seed        # admin@cityfix.local / Admin1234!, operador@cityfix.local / Operador1234!
 npm run dev                                      # http://localhost:3000/api
 npm test                                         # BD aislada cityfix_test (se crea sola)
 ```
@@ -34,7 +34,7 @@ Variables de entorno (validadas con Zod al arrancar): `DATABASE_URL`, `JWT_ACCES
 |---|---|---|
 | 400 | `VALIDATION_ERROR` / `BAD_REQUEST` / `UPLOAD_ERROR` | Datos, id, JSON o imagen inválidos |
 | 401 | `UNAUTHORIZED` | Sin token, token expirado o credenciales malas |
-| 403 | `FORBIDDEN` | Sin permisos (rol o no eres el dueño) |
+| 403 | `FORBIDDEN` | Sin permisos (rol, no eres el dueño o el reporte no está asignado a ti) |
 | 404 | `NOT_FOUND` | Recurso o ruta inexistente |
 | 409 | `CONFLICT` | Email/categoría duplicada, categoría con reportes |
 | 429 | `RATE_LIMITED` | Demasiadas solicitudes (headers `RateLimit-*`) |
@@ -71,16 +71,17 @@ Variables de entorno (validadas con Zod al arrancar): `DATABASE_URL`, `JWT_ACCES
 
 ## Reports
 
-`ReportDto`: `{ id, title, description, imageUrl, latitude, longitude, status, category:{id,name}, author:{id,name}, commentsCount, createdAt, updatedAt }`.
+`ReportDto`: `{ id, title, description, imageUrl, latitude, longitude, status, category:{id,name}, author:{id,name}, assignee:{id,name}|null, commentsCount, createdAt, updatedAt }`.
 `status`: `PENDING | IN_PROGRESS | RESOLVED | REJECTED`.
 
 | Ruta | Acceso | Notas |
 |---|---|---|
-| `GET /reports` | público | Filtros: `status`, `categoryId`, `authorId`, `q` (título/descripción), `sortBy` (`createdAt\|updatedAt\|status`), `order` (`asc\|desc`), `page`, `limit` |
+| `GET /reports` | público | Filtros: `status`, `categoryId`, `authorId`, `assigneeId` (UUID o `none` = sin asignar), `q` (título/descripción), `sortBy` (`createdAt\|updatedAt\|status`), `order` (`asc\|desc`), `page`, `limit` |
 | `GET /reports/:id` | público | |
 | `POST /reports` | ciudadano/admin | **multipart/form-data**: `title` (3–120), `description` (10–2000), `categoryId`, `latitude?`, `longitude?`, `image?` |
 | `PUT /reports/:id` | dueño o admin | `{ title?, description?, categoryId? }`. El dueño solo mientras esté `PENDING` |
-| `PATCH /reports/:id/status` | admin | `{ status }`; registra historial. 400 si ya tiene ese estado |
+| `PATCH /reports/:id/status` | admin u operador | `{ status }`; registra historial. 400 si ya tiene ese estado. El operador solo en reportes asignados a él |
+| `PATCH /reports/:id/assignee` | admin | `{ assigneeId }` (UUID de un operador/admin, o `null` para quitar). 400 si es ciudadano o no existe |
 | `DELETE /reports/:id` | dueño o admin | 204; borra también la imagen |
 | `GET /reports/:id/history` | público | `[{ id, from, to, changedBy:{id,name}, createdAt }]` (`from` es `null` en la creación) |
 
@@ -103,6 +104,24 @@ curl -X POST http://localhost:3000/api/reports \
 | `GET /reports/:id/comments` | público | Paginado, más antiguos primero |
 | `POST /reports/:id/comments` | autenticado | `{ content }` (1–1000) → 201 |
 | `DELETE /comments/:id` | autor o admin | 204 |
+
+## Roles
+
+`CITIZEN` (por defecto al registrarse), `OPERATOR` (atiende los reportes que le asignan) y `ADMIN`.
+
+## Users (admin)
+
+| Ruta | Notas |
+|---|---|
+| `GET /users` | Paginado. Filtros: `role`, `q` (nombre/email) → `UserDto[]` |
+| `PATCH /users/:id/role` | `{ role }`. 400 si es tu propio usuario. Revoca sus refresh tokens: el rol nuevo aplica al volver a entrar (su access token actual dura hasta 15 min) |
+
+## Stats (admin u operador)
+
+| Ruta | Respuesta |
+|---|---|
+| `GET /stats/reports-by-status` | `{ total, unassigned, byStatus: { PENDING, IN_PROGRESS, RESOLVED, REJECTED } }` |
+| `GET /stats/reports-by-category` | `[{ id, name, count }]` (incluye categorías con 0) |
 
 Toda ruta que no esté marcada como pública requiere `Authorization: Bearer <accessToken>`.
 

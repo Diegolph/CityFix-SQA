@@ -4,6 +4,7 @@ import { prisma } from '../lib/prisma';
 export const reportInclude = {
   category: { select: { id: true, name: true } },
   author: { select: { id: true, name: true } },
+  assignee: { select: { id: true, name: true } },
   _count: { select: { comments: true } },
 } satisfies Prisma.ReportInclude;
 
@@ -31,6 +32,8 @@ export const reportRepo = {
       data: { status: to, history: { create: { changedBy, from, to } } },
       include: reportInclude,
     }),
+  assign: (id: string, assigneeId: string | null) =>
+    prisma.report.update({ where: { id }, data: { assigneeId }, include: reportInclude }),
   delete: (id: string) => prisma.report.delete({ where: { id } }),
   history: (reportId: string) =>
     prisma.statusHistory.findMany({

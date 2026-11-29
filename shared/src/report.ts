@@ -23,10 +23,16 @@ export type UpdateReportDto = z.infer<typeof updateReportSchema>;
 export const updateStatusSchema = z.object({ status: z.enum(REPORT_STATUSES) });
 export type UpdateStatusDto = z.infer<typeof updateStatusSchema>;
 
+/** `null` quita la asignación. */
+export const assignReportSchema = z.object({ assigneeId: z.string().uuid().nullable() });
+export type AssignReportDto = z.infer<typeof assignReportSchema>;
+
 export const listReportsSchema = paginationSchema.extend({
   status: z.enum(REPORT_STATUSES).optional(),
   categoryId: z.string().uuid().optional(),
   authorId: z.string().uuid().optional(),
+  /** UUID del responsable, o `none` para los reportes sin asignar. */
+  assigneeId: z.union([z.string().uuid(), z.literal('none')]).optional(),
   q: z.string().trim().min(1).max(100).optional(),
   sortBy: z.enum(['createdAt', 'updatedAt', 'status']).default('createdAt'),
   order: z.enum(['asc', 'desc']).default('desc'),
@@ -43,6 +49,7 @@ export interface ReportDto {
   status: ReportStatus;
   category: { id: string; name: string };
   author: { id: string; name: string };
+  assignee: { id: string; name: string } | null;
   commentsCount: number;
   createdAt: string;
   updatedAt: string;

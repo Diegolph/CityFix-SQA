@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const ROLES = ['CITIZEN', 'ADMIN'] as const;
+export const ROLES = ['CITIZEN', 'OPERATOR', 'ADMIN'] as const;
 export type Role = (typeof ROLES)[number];
 
 export const registerSchema = z.object({

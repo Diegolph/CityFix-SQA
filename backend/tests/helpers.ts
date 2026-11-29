@@ -11,7 +11,7 @@ export async function resetDb() {
   );
 }
 
-export async function makeUser(role: 'CITIZEN' | 'ADMIN', email: string) {
+export async function makeUser(role: 'CITIZEN' | 'OPERATOR' | 'ADMIN', email: string) {
   const password = 'Password123';
   const user = await prisma.user.create({
     data: { name: email.split('@')[0], email, role, passwordHash: await bcrypt.hash(password, 4) },

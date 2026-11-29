@@ -9,6 +9,7 @@ datasource db {
 
 enum Role {
   CITIZEN
+  OPERATOR
   ADMIN
 }
 
@@ -26,7 +27,8 @@ model User {
   passwordHash  String
   role          Role           @default(CITIZEN)
   createdAt     DateTime       @default(now())
-  reports       Report[]
+  reports       Report[]       @relation("ReportAuthor")
+  assigned      Report[]       @relation("ReportAssignee")
   comments      Comment[]
   history       StatusHistory[]
   refreshTokens RefreshToken[]
@@ -47,7 +49,10 @@ model Report {
   longitude   Float?
   status      ReportStatus    @default(PENDING)
   authorId    String
-  author      User            @relation(fields: [authorId], references: [id])
+  author      User            @relation("ReportAuthor", fields: [authorId], references: [id])
+  // Operador (o admin) responsable de atenderlo. Si se borra el usuario, el reporte queda sin asignar.
+  assigneeId  String?
+  assignee    User?           @relation("ReportAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
   categoryId  String
   category    Category        @relation(fields: [categoryId], references: [id])
   createdAt   DateTime        @default(now())
@@ -58,6 +63,7 @@ model Report {
   @@index([status])
   @@index([categoryId])
   @@index([authorId])
+  @@index([assigneeId])
 }
 
 model Comment {

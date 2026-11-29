@@ -14,6 +14,13 @@ async function main() {
     update: {},
     create: { name: 'Admin', email, passwordHash: await bcrypt.hash(password, 12), role: 'ADMIN' },
   });
-  console.log(`Seed OK. Admin: ${email}`);
+  const opEmail = process.env.OPERATOR_EMAIL ?? 'operador@cityfix.local';
+  const opPassword = process.env.OPERATOR_PASSWORD ?? 'Operador1234!';
+  await prisma.user.upsert({
+    where: { email: opEmail },
+    update: {},
+    create: { name: 'Operador', email: opEmail, passwordHash: await bcrypt.hash(opPassword, 12), role: 'OPERATOR' },
+  });
+  console.log(`Seed OK. Admin: ${email} · Operador: ${opEmail}`);
 }
 main().finally(() => prisma.$disconnect());

@@ -6,6 +6,8 @@ export const refreshTokenRepo = {
     prisma.refreshToken.create({ data }),
   revokeFamily: (familyId: string) =>
     prisma.refreshToken.updateMany({ where: { familyId, revokedAt: null }, data: { revokedAt: new Date() } }),
+  revokeAllForUser: (userId: string) =>
+    prisma.refreshToken.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } }),
   /** Borra tokens ya expirados: no sirven ni para refrescar ni para detectar reuso. */
   async deleteExpired(now = new Date()) {
     return (await prisma.refreshToken.deleteMany({ where: { expiresAt: { lt: now } } })).count;
