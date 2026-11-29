@@ -11,15 +11,21 @@ export const userRepo = {
     ]);
     return { rows, total };
   },
-  /** Un ciudadano no puede ser responsable: al bajar a ese rol se quitan sus asignaciones. */
-  async updateRole(id: string, role: Role) {
-    const [user] = await prisma.$transaction([
-      prisma.user.update({ where: { id }, data: { role } }),
-      ...(role === 'CITIZEN'
-        ? [prisma.report.updateMany({ where: { assigneeId: id }, data: { assigneeId: null } })]
-        : []),
-    ]);
-    return user;
-  },
+  /** Un ciudadano no puede ser responsable: al bajar a ese rol se quitan sus asignaciones
+   *  y cada una queda en el historial (motivo ROLE_CHANGE, hecha por quien cambió el rol). */
+  updateRole: (id: string, role: Role, changedById: string) =>
+    prisma.$transaction(async (tx) => {
+      const user = await tx.user.update({ where: { id }, data: { role } });
+      if (role === 'CITIZEN') {
+        const reports = await tx.report.findMany({ where: { assigneeId: id }, select: { id: true } });
+        if (reports.length) {
+          await tx.assignmentHistory.createMany({
+            data: reports.map((r) => ({ reportId: r.id, fromId: id, toId: null, changedById, reason: 'ROLE_CHANGE' as const })),
+          });
+          await tx.report.updateMany({ where: { id: { in: reports.map((r) => r.id) } }, data: { assigneeId: null } });
+        }
+      }
+      return user;
+    }),
   create: (data: { name: string; email: string; passwordHash: string }) => prisma.user.create({ data }),
 };

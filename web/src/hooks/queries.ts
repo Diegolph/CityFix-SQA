@@ -7,6 +7,7 @@ export const keys = {
   reportList: (f: ReportFilters) => ['reports', 'list', f] as const,
   report: (id: string) => ['reports', 'detail', id] as const,
   history: (id: string) => ['reports', 'history', id] as const,
+  assignments: (id: string) => ['reports', 'assignments', id] as const,
   comments: (id: string) => ['reports', 'comments', id] as const,
   stats: ['reports', 'stats'] as const,
   categories: ['categories'] as const,
@@ -19,6 +20,8 @@ export const useReports = (filters: ReportFilters) =>
 
 export const useReport = (id: string) => useQuery({ queryKey: keys.report(id), queryFn: () => reportsApi.get(id) });
 export const useHistory = (id: string) => useQuery({ queryKey: keys.history(id), queryFn: () => reportsApi.history(id) });
+export const useAssignments = (id: string) =>
+  useQuery({ queryKey: keys.assignments(id), queryFn: () => reportsApi.assignments(id) });
 export const useComments = (id: string) => useQuery({ queryKey: keys.comments(id), queryFn: () => reportsApi.comments(id, 1) });
 export const useCategories = () =>
   useQuery({ queryKey: keys.categories, queryFn: categoriesApi.list, staleTime: 5 * 60_000 });
@@ -60,7 +63,11 @@ export function useUpdateRole() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (v: { id: string; role: Role }) => usersApi.updateRole(v.id, v.role),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: keys.users }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: keys.users });
+      // Al bajar a ciudadano, el backend le quita sus asignaciones: cambian los reportes y las stats.
+      void qc.invalidateQueries({ queryKey: keys.reports });
+    },
   });
 }
 

@@ -28,7 +28,7 @@ export const userService = {
     const user = await userRepo.findById(id);
     if (!user) throw AppError.notFound('Usuario no encontrado');
     if (user.role === dto.role) return toUserDto(user);
-    const updated = await userRepo.updateRole(id, dto.role);
+    const updated = await userRepo.updateRole(id, dto.role, actorId);
     await refreshTokenRepo.revokeAllForUser(id);
     return toUserDto(updated);
   },

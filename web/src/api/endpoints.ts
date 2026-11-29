@@ -1,5 +1,5 @@
 import type {
-  AuthResponse, CategoryDto, CommentDto, ListReportsQuery, ListUsersQuery, Paginated, ReportDto,
+  AssignmentHistoryDto, AuthResponse, CategoryDto, CommentDto, ListReportsQuery, ListUsersQuery, Paginated, ReportDto,
   ReportsByCategoryDto, ReportsByStatusDto, ReportStatus, Role, StatusHistoryDto, UserDto,
 } from '@cityfix/shared';
 import { request } from './client';
@@ -28,6 +28,7 @@ export const reportsApi = {
   list: (filters: ReportFilters) => request<Paginated<ReportDto>>('/reports', { query: filters }),
   get: (id: string) => request<ReportDto>(`/reports/${id}`),
   history: (id: string) => request<StatusHistoryDto[]>(`/reports/${id}/history`),
+  assignments: (id: string) => request<AssignmentHistoryDto[]>(`/reports/${id}/assignments`),
   changeStatus: (id: string, status: ReportStatus) =>
     request<ReportDto>(`/reports/${id}/status`, { method: 'PATCH', body: { status } }),
   assign: (id: string, assigneeId: string | null) =>

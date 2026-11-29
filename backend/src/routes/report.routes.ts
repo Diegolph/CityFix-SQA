@@ -19,6 +19,7 @@ reportRouter.patch('/:id/status', authenticate, requireRole('ADMIN', 'OPERATOR')
 reportRouter.patch('/:id/assignee', authenticate, requireRole('ADMIN'), id, validate(assignReportSchema), c.assign);
 reportRouter.delete('/:id', authenticate, id, c.remove);
 reportRouter.get('/:id/history', id, c.history);
+reportRouter.get('/:id/assignments', authenticate, requireRole('ADMIN', 'OPERATOR'), id, c.assignments);
 reportRouter.get('/:id/comments', id, validate(paginationSchema, 'query'), c.listComments);
 reportRouter.post('/:id/comments', authenticate, id, validate(createCommentSchema), c.createComment);
 

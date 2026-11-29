@@ -84,6 +84,7 @@ Variables de entorno (validadas con Zod al arrancar): `DATABASE_URL`, `JWT_ACCES
 | `PATCH /reports/:id/assignee` | admin | `{ assigneeId }` (UUID de un operador/admin, o `null` para quitar). 400 si es ciudadano o no existe |
 | `DELETE /reports/:id` | dueño o admin | 204; borra también la imagen |
 | `GET /reports/:id/history` | público | `[{ id, from, to, changedBy:{id,name}, createdAt }]` (`from` es `null` en la creación) |
+| `GET /reports/:id/assignments` | admin u operador | `[{ id, from, to, changedBy:{id,name}, reason, createdAt }]`. `from`/`to` son `{id,name}` o `null` (sin asignar). `reason`: `MANUAL` (un admin lo cambió) o `ROLE_CHANGE` (se quitó al bajar al responsable a ciudadano). Reasignar al mismo responsable no agrega entrada |
 
 **Imagen**: campo `image`, JPEG/PNG/WebP, máx. 5 MB (se valida el contenido real, no solo el MIME). `imageUrl` es una ruta
 relativa (`/uploads/<uuid>.png`); se sirve desde el mismo host de la API: `http://host:3000` + `imageUrl`.
@@ -114,7 +115,7 @@ curl -X POST http://localhost:3000/api/reports \
 | Ruta | Notas |
 |---|---|
 | `GET /users` | Paginado. Filtros: `role`, `q` (nombre/email) → `UserDto[]` |
-| `PATCH /users/:id/role` | `{ role }`. 400 si es tu propio usuario. Al pasar a `CITIZEN` se quitan sus reportes asignados. Revoca sus refresh tokens: el rol nuevo aplica al volver a entrar (su access token actual dura hasta 15 min) |
+| `PATCH /users/:id/role` | `{ role }`. 400 si es tu propio usuario. Al pasar a `CITIZEN` se quitan sus reportes asignados y queda registrado en `/reports/:id/assignments`. Revoca sus refresh tokens: el rol nuevo aplica al volver a entrar (su access token actual dura hasta 15 min) |
 
 ## Stats (admin u operador)
 

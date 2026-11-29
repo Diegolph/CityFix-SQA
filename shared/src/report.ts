@@ -55,6 +55,19 @@ export interface ReportDto {
   updatedAt: string;
 }
 
+export const ASSIGNMENT_REASONS = ['MANUAL', 'ROLE_CHANGE'] as const;
+export type AssignmentReason = (typeof ASSIGNMENT_REASONS)[number];
+
+/** Cambio de responsable. `from`/`to` null = sin asignar. */
+export interface AssignmentHistoryDto {
+  id: string;
+  from: { id: string; name: string } | null;
+  to: { id: string; name: string } | null;
+  changedBy: { id: string; name: string };
+  reason: AssignmentReason;
+  createdAt: string;
+}
+
 export interface StatusHistoryDto {
   id: string;
   from: ReportStatus | null;

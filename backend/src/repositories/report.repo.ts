@@ -32,8 +32,22 @@ export const reportRepo = {
       data: { status: to, history: { create: { changedBy, from, to } } },
       include: reportInclude,
     }),
-  assign: (id: string, assigneeId: string | null) =>
-    prisma.report.update({ where: { id }, data: { assigneeId }, include: reportInclude }),
+  assign: (id: string, fromId: string | null, toId: string | null, changedById: string) =>
+    prisma.report.update({
+      where: { id },
+      data: { assigneeId: toId, assignments: { create: { fromId, toId, changedById, reason: 'MANUAL' } } },
+      include: reportInclude,
+    }),
+  assignments: (reportId: string) =>
+    prisma.assignmentHistory.findMany({
+      where: { reportId },
+      orderBy: { createdAt: 'asc' },
+      include: {
+        from: { select: { id: true, name: true } },
+        to: { select: { id: true, name: true } },
+        changedBy: { select: { id: true, name: true } },
+      },
+    }),
   delete: (id: string) => prisma.report.delete({ where: { id } }),
   history: (reportId: string) =>
     prisma.statusHistory.findMany({

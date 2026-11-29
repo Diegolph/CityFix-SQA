@@ -4,9 +4,10 @@ import { REPORT_STATUSES, type ReportStatus } from '@cityfix/shared';
 import { imageUrl } from '../api/client';
 import { StatusBadge } from '../components/StatusBadge';
 import {
-  useAddComment, useAssign, useChangeStatus, useComments, useDeleteComment, useDeleteReport, useHistory, useReport, useStaff,
+  useAddComment, useAssign, useAssignments, useChangeStatus, useComments, useDeleteComment, useDeleteReport, useHistory, useReport, useStaff,
 } from '../hooks/queries';
 import { can, useCurrentUser } from '../lib/permissions';
+import { buildTimeline } from '../lib/timeline';
 import { ROLE_LABEL, STATUS_LABEL, errorMessage, formatDate } from '../lib/format';
 
 export function ReportDetailPage() {
@@ -14,6 +15,7 @@ export function ReportDetailPage() {
   const navigate = useNavigate();
   const report = useReport(id);
   const history = useHistory(id);
+  const assignments = useAssignments(id);
   const comments = useComments(id);
   const changeStatus = useChangeStatus(id);
   const deleteReport = useDeleteReport();
@@ -112,10 +114,10 @@ export function ReportDetailPage() {
           <section className="card">
             <h2>Historial</h2>
             <ol className="timeline">
-              {history.data?.map((h) => (
-                <li key={h.id}>
-                  <strong>{h.from ? `${STATUS_LABEL[h.from]} → ${STATUS_LABEL[h.to]}` : `Creado como ${STATUS_LABEL[h.to]}`}</strong>
-                  <span className="muted small">{h.changedBy.name} · {formatDate(h.createdAt)}</span>
+              {buildTimeline(history.data, assignments.data).map((e) => (
+                <li key={e.id} className={`timeline-${e.kind}`}>
+                  <strong>{e.title}</strong>
+                  <span className="muted small">{e.by} · {formatDate(e.at)}</span>
                 </li>
               ))}
             </ol>

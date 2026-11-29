@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ROLES, type Role } from '@cityfix/shared';
+import { ROLES, type Role, type UserDto } from '@cityfix/shared';
+import { reportsApi } from '../api/endpoints';
 import { Pagination } from '../components/Pagination';
 import { useUpdateRole, useUsers } from '../hooks/queries';
 import { ROLE_LABEL, errorMessage, formatDate } from '../lib/format';
 import { useCurrentUser } from '../lib/permissions';
+import { roleChangeMessage } from '../lib/timeline';
 
 export function UsersPage() {
   const me = useCurrentUser();
@@ -19,9 +21,18 @@ export function UsersPage() {
     return () => clearTimeout(t);
   }, [search]);
 
-  const onRole = (id: string, name: string, next: Role) => {
-    if (!confirm(`¿Cambiar a ${name} a ${ROLE_LABEL[next]}? Tendrá que volver a iniciar sesión.`)) return;
-    updateRole.mutate({ id, role: next });
+  const [checking, setChecking] = useState<string | null>(null);
+
+  const onRole = async (u: UserDto, next: Role) => {
+    let assigned: number | null = 0;
+    if (next === 'CITIZEN' && u.role !== 'CITIZEN') {
+      // Antes de bajarlo, contar cuántos reportes se le van a quitar.
+      setChecking(u.id);
+      assigned = await reportsApi.list({ assigneeId: u.id, limit: 1 }).then((r) => r.meta.total, () => null);
+      setChecking(null);
+    }
+    if (!confirm(roleChangeMessage(u.name, u.role, next, assigned))) return;
+    updateRole.mutate({ id: u.id, role: next });
   };
 
   return (
@@ -57,8 +68,8 @@ export function UsersPage() {
                   <select
                     aria-label={`Rol de ${u.name}`}
                     value={u.role}
-                    disabled={u.id === me?.id || updateRole.isPending}
-                    onChange={(e) => onRole(u.id, u.name, e.target.value as Role)}
+                    disabled={u.id === me?.id || updateRole.isPending || checking === u.id}
+                    onChange={(e) => void onRole(u, e.target.value as Role)}
                   >
                     {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
                   </select>

@@ -7,7 +7,7 @@ export const api = () => request(app);
 
 export async function resetDb() {
   await prisma.$executeRawUnsafe(
-    'TRUNCATE "RefreshToken","StatusHistory","Comment","Report","Category","User" RESTART IDENTITY CASCADE',
+    'TRUNCATE "RefreshToken","AssignmentHistory","StatusHistory","Comment","Report","Category","User" RESTART IDENTITY CASCADE',
   );
 }
 

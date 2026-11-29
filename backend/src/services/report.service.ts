@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import type {
-  AssignReportDto, CreateReportDto, ListReportsQuery, ReportDto, Role, StatusHistoryDto, UpdateReportDto, UpdateStatusDto,
+  AssignmentHistoryDto, AssignReportDto, CreateReportDto, ListReportsQuery, ReportDto, Role, StatusHistoryDto, UpdateReportDto, UpdateStatusDto,
 } from '@cityfix/shared';
 import { AppError } from '../lib/AppError';
 import { imageUrlFor, removeUpload } from '../lib/files';
@@ -76,14 +76,16 @@ export const reportService = {
     return toReportDto(await reportRepo.changeStatus(id, report.status, dto.status, actor.id));
   },
 
-  async assign(id: string, dto: AssignReportDto) {
-    await getOrThrow(id);
+  async assign(id: string, dto: AssignReportDto, actor: Actor) {
+    const report = await getOrThrow(id);
+    const current = report.assignee?.id ?? null;
+    if (current === dto.assigneeId) return toReportDto(report); // sin cambio: no ensucia el historial
     if (dto.assigneeId) {
       const user = await userRepo.findById(dto.assigneeId);
       if (!user) throw AppError.badRequest('El usuario no existe');
       if (user.role === 'CITIZEN') throw AppError.badRequest('Solo se puede asignar a operadores o administradores');
     }
-    return toReportDto(await reportRepo.assign(id, dto.assigneeId));
+    return toReportDto(await reportRepo.assign(id, current, dto.assigneeId, actor.id));
   },
 
   async remove(id: string, actor: Actor) {
@@ -91,6 +93,13 @@ export const reportService = {
     assertCanModify(report, actor);
     await reportRepo.delete(id);
     await removeUpload(report.imageUrl);
+  },
+
+  async assignments(id: string): Promise<AssignmentHistoryDto[]> {
+    await getOrThrow(id);
+    return (await reportRepo.assignments(id)).map((a) => ({
+      id: a.id, from: a.from, to: a.to, changedBy: a.changedBy, reason: a.reason, createdAt: a.createdAt.toISOString(),
+    }));
   },
 
   async history(id: string): Promise<StatusHistoryDto[]> {
