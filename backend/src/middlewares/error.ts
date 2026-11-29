@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import { AppError } from '../lib/AppError';
 import { env } from '../config/env';
@@ -10,6 +11,10 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if (req.file) void removeUpload(req.file.filename);
   if (err instanceof AppError) {
     return res.status(err.statusCode).json({ error: { code: err.code, message: err.message, details: err.details } });
+  }
+  // carreras que pasan la comprobación previa y chocan con una restricción única
+  if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+    return res.status(409).json({ error: { code: 'CONFLICT', message: 'El registro ya existe' } });
   }
   if (err?.name === 'MulterError') {
     const message = err.code === 'LIMIT_FILE_SIZE' ? 'La imagen excede 5 MB' : err.message;

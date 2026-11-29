@@ -114,7 +114,7 @@ curl -X POST http://localhost:3000/api/reports \
 | Ruta | Notas |
 |---|---|
 | `GET /users` | Paginado. Filtros: `role`, `q` (nombre/email) → `UserDto[]` |
-| `PATCH /users/:id/role` | `{ role }`. 400 si es tu propio usuario. Revoca sus refresh tokens: el rol nuevo aplica al volver a entrar (su access token actual dura hasta 15 min) |
+| `PATCH /users/:id/role` | `{ role }`. 400 si es tu propio usuario. Al pasar a `CITIZEN` se quitan sus reportes asignados. Revoca sus refresh tokens: el rol nuevo aplica al volver a entrar (su access token actual dura hasta 15 min) |
 
 ## Stats (admin u operador)
 

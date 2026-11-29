@@ -11,6 +11,15 @@ export const userRepo = {
     ]);
     return { rows, total };
   },
-  updateRole: (id: string, role: Role) => prisma.user.update({ where: { id }, data: { role } }),
+  /** Un ciudadano no puede ser responsable: al bajar a ese rol se quitan sus asignaciones. */
+  async updateRole(id: string, role: Role) {
+    const [user] = await prisma.$transaction([
+      prisma.user.update({ where: { id }, data: { role } }),
+      ...(role === 'CITIZEN'
+        ? [prisma.report.updateMany({ where: { assigneeId: id }, data: { assigneeId: null } })]
+        : []),
+    ]);
+    return user;
+  },
   create: (data: { name: string; email: string; passwordHash: string }) => prisma.user.create({ data }),
 };
