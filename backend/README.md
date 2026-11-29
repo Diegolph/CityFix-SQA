@@ -91,8 +91,8 @@ relativa (`/uploads/<uuid>.png`); se sirve desde el mismo host de la API: `http:
 ```bash
 curl -X POST http://localhost:3000/api/reports \
   -H "Authorization: Bearer $TOKEN" \
-  -F title="Bache en la esquina" -F description="Bache profundo frente al parque" \
-  -F categoryId=$CAT -F latitude=19.43 -F longitude=-99.13 -F image=@foto.png
+  -F title="Bache en la esquina" -F description="Bache profundo frente al Zócalo" \
+  -F categoryId=$CAT -F latitude=17.0607 -F longitude=-96.7253 -F image=@foto.png
 ```
 
 ## Comments

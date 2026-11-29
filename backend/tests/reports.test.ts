@@ -28,9 +28,9 @@ describe('reports + comments', () => {
     expect((await create(alice, 'ab')).status).toBe(400);
     expect((await create(alice, 'Bache grande', '00000000-0000-4000-8000-000000000000')).status).toBe(400);
 
-    const res = await create(alice, 'Bache grande').field('latitude', '19.43').field('longitude', '-99.13');
+    const res = await create(alice, 'Bache grande').field('latitude', '17.0607').field('longitude', '-96.7253');
     expect(res.status).toBe(201);
-    expect(res.body).toMatchObject({ status: 'PENDING', latitude: 19.43, imageUrl: null, author: { id: alice.user.id } });
+    expect(res.body).toMatchObject({ status: 'PENDING', latitude: 17.0607, imageUrl: null, author: { id: alice.user.id } });
     reportId = res.body.id;
 
     const hist = await api().get(`/api/reports/${reportId}/history`);
