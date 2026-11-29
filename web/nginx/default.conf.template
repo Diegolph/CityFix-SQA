@@ -1,0 +1,55 @@
+# BACKEND_URL se sustituye al arrancar el contenedor (p. ej. http://backend:3000).
+server {
+  listen 80;
+  server_name _;
+  root /usr/share/nginx/html;
+
+  # Fotos de hasta 5 MB (más el resto del multipart).
+  client_max_body_size 6m;
+
+  gzip on;
+  gzip_types text/css application/javascript application/json image/svg+xml;
+
+  # Ojo: un location con su propio add_header NO hereda estos; por eso se repiten abajo.
+  add_header X-Content-Type-Options nosniff always;
+  add_header X-Frame-Options DENY always;
+  add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+  location = /healthz {
+    access_log off;
+    default_type text/plain;
+    return 200 'ok';
+  }
+
+  # API e imágenes subidas: mismo origen para el navegador, sin CORS.
+  # En el backend usar TRUST_PROXY=1 para que el rate limit vea la IP real.
+  location /api/ {
+    proxy_pass ${BACKEND_URL};
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+  location /uploads/ {
+    proxy_pass ${BACKEND_URL};
+  }
+
+  # Archivos con hash en el nombre: caché larga.
+  location /assets/ {
+    expires 1y;
+    add_header Cache-Control "public, immutable";
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    try_files $uri =404;
+  }
+
+  # SPA: cualquier otra ruta (/reports/123, /mis-reportes…) sirve index.html.
+  location / {
+    add_header Cache-Control "no-cache";
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    try_files $uri $uri/ /index.html;
+  }
+}

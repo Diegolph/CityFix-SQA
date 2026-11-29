@@ -1,0 +1,11 @@
+# Contexto de build = raíz del monorepo
+.git
+**/node_modules
+**/dist
+**/coverage
+**/.env
+backend/uploads
+backend/tests/.uploads
+web/test-results
+web/playwright-report
+mobile
