@@ -5,11 +5,11 @@ La ciudadanía reporta con foto y ubicación desde el celular (o la web) y el mu
 
 ```mermaid
 flowchart LR
-  M["📱 App móvil<br/>Expo · React Native"] -->|REST + JWT| API
-  W["🖥️ Web<br/>React · Vite<br/>panel + vista ciudadana"] -->|/api vía proxy| API
-  API["⚙️ API REST<br/>Express · Zod · Prisma"] --> DB[("PostgreSQL")]
+  M["App móvil<br/>Expo · React Native"] -->|REST + JWT| API
+  W["Web<br/>React · Vite<br/>panel + vista ciudadana"] -->|/api vía proxy| API
+  API["API REST<br/>Express · Zod · Prisma"] --> DB[("PostgreSQL")]
   API --> F[["Fotos<br/>backend/uploads"]]
-  S["📦 shared/<br/>tipos, DTOs y schemas Zod"] -.-> M & W & API
+  S["shared/<br/>tipos, DTOs y schemas Zod"] -.-> M & W & API
 ```
 
 ## Roles
@@ -108,8 +108,8 @@ Cobertura del web: `npm run test:coverage -w @cityfix/web` (mínimo 80 %).
 
 | Parte | Estado |
 |---|---|
-| API (auth, reportes, categorías, comentarios, asignación, estadísticas, usuarios) | ✅ con tests de integración |
-| Web: panel del municipio y vista ciudadana | ✅ con tests unitarios (98 % de cobertura) y E2E |
-| Docker del web | ✅ |
-| App móvil: login, registro e inicio | 🚧 en progreso (falta cámara, GPS, modo sin conexión y conectar el registro a la API) |
-| Compose completo y GitHub Actions | 🚧 pendiente |
+| API (auth, reportes, categorías, comentarios, asignación, estadísticas, usuarios) | Listo (con tests de integración) |
+| Web: panel del municipio y vista ciudadana | Listo (con tests unitarios, 98 % de cobertura, y E2E) |
+| Docker del web | Listo |
+| App móvil: login, registro e inicio | En progreso (falta cámara, GPS, modo sin conexión y conectar el registro a la API) |
+| Compose completo y GitHub Actions | Pendiente |
