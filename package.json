@@ -1,5 +1,5 @@
 {
   "name": "cityfix",
   "private": true,
-  "workspaces": ["shared", "backend"]
+  "workspaces": ["shared", "backend", "web"]
 }

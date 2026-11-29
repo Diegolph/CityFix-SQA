@@ -1,0 +1,122 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { ReportStatus, Role } from '@cityfix/shared';
+import { categoriesApi, reportsApi, statsApi, usersApi, type ReportFilters, type UserFilters } from '../api/endpoints';
+
+export const keys = {
+  reports: ['reports'] as const,
+  reportList: (f: ReportFilters) => ['reports', 'list', f] as const,
+  report: (id: string) => ['reports', 'detail', id] as const,
+  history: (id: string) => ['reports', 'history', id] as const,
+  comments: (id: string) => ['reports', 'comments', id] as const,
+  stats: ['reports', 'stats'] as const,
+  categories: ['categories'] as const,
+  users: ['users'] as const,
+  userList: (f: UserFilters) => ['users', 'list', f] as const,
+};
+
+export const useReports = (filters: ReportFilters) =>
+  useQuery({ queryKey: keys.reportList(filters), queryFn: () => reportsApi.list(filters), placeholderData: keepPreviousData });
+
+export const useReport = (id: string) => useQuery({ queryKey: keys.report(id), queryFn: () => reportsApi.get(id) });
+export const useHistory = (id: string) => useQuery({ queryKey: keys.history(id), queryFn: () => reportsApi.history(id) });
+export const useComments = (id: string) => useQuery({ queryKey: keys.comments(id), queryFn: () => reportsApi.comments(id, 1) });
+export const useCategories = () =>
+  useQuery({ queryKey: keys.categories, queryFn: categoriesApi.list, staleTime: 5 * 60_000 });
+
+export const useStatusStats = () => useQuery({ queryKey: [...keys.stats, 'status'], queryFn: statsApi.byStatus });
+export const useCategoryStats = () => useQuery({ queryKey: [...keys.stats, 'category'], queryFn: statsApi.byCategory });
+
+export const useUsers = (filters: UserFilters) =>
+  useQuery({ queryKey: keys.userList(filters), queryFn: () => usersApi.list(filters), placeholderData: keepPreviousData });
+
+/** Personal al que se le puede asignar un reporte (operadores y admins). Solo lo pide un admin. */
+export function useStaff(enabled: boolean) {
+  return useQuery({
+    queryKey: [...keys.users, 'staff'],
+    enabled,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const [ops, admins] = await Promise.all([
+        usersApi.list({ role: 'OPERATOR', limit: 100 }),
+        usersApi.list({ role: 'ADMIN', limit: 100 }),
+      ]);
+      return [...ops.data, ...admins.data];
+    },
+  });
+}
+
+export function useAssign(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (assigneeId: string | null) => reportsApi.assign(id, assigneeId),
+    onSuccess: (report) => {
+      qc.setQueryData(keys.report(id), report);
+      void qc.invalidateQueries({ queryKey: keys.reports });
+    },
+  });
+}
+
+export function useUpdateRole() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; role: Role }) => usersApi.updateRole(v.id, v.role),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: keys.users }),
+  });
+}
+
+export function useChangeStatus(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (status: ReportStatus) => reportsApi.changeStatus(id, status),
+    onSuccess: (report) => {
+      qc.setQueryData(keys.report(id), report);
+      void qc.invalidateQueries({ queryKey: keys.reports });
+    },
+  });
+}
+
+export function useDeleteReport() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: reportsApi.remove,
+    onSuccess: (_d, id) => {
+      qc.removeQueries({ queryKey: keys.report(id) });
+      void qc.invalidateQueries({ queryKey: keys.reports });
+    },
+  });
+}
+
+export function useAddComment(reportId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (content: string) => reportsApi.addComment(reportId, content),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: keys.comments(reportId) });
+      void qc.invalidateQueries({ queryKey: keys.report(reportId) });
+    },
+  });
+}
+
+export function useDeleteComment(reportId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: reportsApi.removeComment,
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: keys.comments(reportId) });
+      void qc.invalidateQueries({ queryKey: keys.report(reportId) });
+    },
+  });
+}
+
+export function useCategoryMutations() {
+  const qc = useQueryClient();
+  const onSuccess = () => {
+    void qc.invalidateQueries({ queryKey: keys.categories });
+    void qc.invalidateQueries({ queryKey: keys.stats });
+  };
+  return {
+    create: useMutation({ mutationFn: categoriesApi.create, onSuccess }),
+    update: useMutation({ mutationFn: (v: { id: string; name: string }) => categoriesApi.update(v.id, v.name), onSuccess }),
+    remove: useMutation({ mutationFn: categoriesApi.remove, onSuccess }),
+  };
+}

@@ -1,0 +1,77 @@
+import { Link } from 'react-router-dom';
+import { REPORT_STATUSES, type ReportDto } from '@cityfix/shared';
+import { StatusBadge } from '../components/StatusBadge';
+import { useCategoryStats, useReports, useStatusStats } from '../hooks/queries';
+import { STATUS_LABEL, formatDate } from '../lib/format';
+import { useCurrentUser } from '../lib/permissions';
+
+export function DashboardPage() {
+  const user = useCurrentUser();
+  const status = useStatusStats();
+  const categories = useCategoryStats();
+  const recent = useReports({ limit: 5, sortBy: 'createdAt', order: 'desc' });
+  const mine = useReports({ limit: 5, assigneeId: user?.id, sortBy: 'updatedAt', order: 'desc' });
+  const maxCat = Math.max(1, ...(categories.data ?? []).map((c) => c.count));
+  const s = status.data;
+
+  return (
+    <>
+      <header className="page-header"><h1>Dashboard</h1></header>
+      {(status.isError || categories.isError) && <p className="error">No se pudieron cargar las estadísticas.</p>}
+
+      <section className="stat-grid" aria-busy={status.isLoading}>
+        <div className="card stat"><span className="stat-label">Total</span><span className="stat-value">{s?.total ?? '–'}</span></div>
+        {REPORT_STATUSES.map((st) => (
+          <Link key={st} to={`/reports?status=${st}`} className={`card stat stat-${st.toLowerCase()}`}>
+            <span className="stat-label">{STATUS_LABEL[st]}</span>
+            <span className="stat-value">{s?.byStatus[st] ?? '–'}</span>
+          </Link>
+        ))}
+        <Link to="/reports?assigneeId=none" className="card stat stat-unassigned">
+          <span className="stat-label">Sin asignar</span>
+          <span className="stat-value">{s?.unassigned ?? '–'}</span>
+        </Link>
+      </section>
+
+      <div className="two-col">
+        <section className="card">
+          <h2>Por categoría</h2>
+          <ul className="bars">
+            {categories.data?.map((c) => (
+              <li key={c.id}>
+                <Link to={`/reports?categoryId=${c.id}`}>{c.name}</Link>
+                <div className="bar"><div style={{ width: `${(c.count / maxCat) * 100}%` }} /></div>
+                <span className="bar-num">{c.count}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <div className="stack">
+          <ReportList title="Asignados a mí" link={`/reports?assigneeId=${user?.id ?? ''}`} empty="No tienes reportes asignados." data={mine.data?.data} />
+          <ReportList title="Reportes recientes" link="/reports" empty="Todavía no hay reportes." data={recent.data?.data} />
+        </div>
+      </div>
+    </>
+  );
+}
+
+function ReportList({ title, link, empty, data }: {
+  title: string; link: string; empty: string; data?: ReportDto[];
+}) {
+  return (
+    <section className="card">
+      <h2><Link to={link}>{title}</Link></h2>
+      {data?.length === 0 && <p className="muted">{empty}</p>}
+      <ul className="recent">
+        {data?.map((r) => (
+          <li key={r.id}>
+            <Link to={`/reports/${r.id}`}>{r.title}</Link>
+            <StatusBadge status={r.status} />
+            <span className="muted small">{r.category.name} · {formatDate(r.createdAt)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
