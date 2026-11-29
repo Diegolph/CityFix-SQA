@@ -1,7 +1,8 @@
 node_modules
 dist
 .env
-uploads/*
-!uploads/.gitkeep
+# Imágenes subidas (backend/uploads/); se conserva solo el .gitkeep
+**/uploads/*
+!**/uploads/.gitkeep
 coverage
-tests/.uploads
+**/tests/.uploads
