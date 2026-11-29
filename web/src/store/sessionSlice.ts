@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { UserDto } from '@cityfix/shared';
+import type { RegisterDto, UserDto } from '@cityfix/shared';
 import { ApiError, refreshSession } from '../api/client';
 import { authApi } from '../api/endpoints';
 import { tokenStorage } from '../api/tokenStorage';
@@ -11,37 +11,47 @@ export interface SessionState {
   user: UserDto | null;
   status: SessionStatus;
   error: string | null;
+  /** true tras cerrar sesión a propósito: el siguiente login va a su inicio, no a la página del usuario anterior. */
+  loggedOut: boolean;
 }
 
-const initialState: SessionState = { user: null, status: 'idle', error: null };
+const initialState: SessionState = { user: null, status: 'idle', error: null, loggedOut: false };
 
-export const NOT_STAFF = 'Solo operadores y administradores pueden entrar al panel.';
-const isStaff = (u: UserDto) => u.role === 'ADMIN' || u.role === 'OPERATOR';
+export const isStaff = (u: UserDto | null) => u?.role === 'ADMIN' || u?.role === 'OPERATOR';
+/** A dónde va cada quien al entrar: el personal al panel, el ciudadano a sus reportes. */
+export const homeFor = (u: UserDto | null) => (isStaff(u) ? '/' : '/mis-reportes');
 
 export const restoreSession = createAsyncThunk('session/restore', async () => {
   if (!tokenStorage.getRefresh() || !(await refreshSession())) return null;
-  const user = await authApi.me();
-  if (!isStaff(user)) {
-    await authApi.logout();
-    return null;
-  }
-  return user;
+  return authApi.me();
 });
+
+function authErrorMessage(e: unknown): string {
+  if (e instanceof ApiError && e.status === 401) return 'Correo o contraseña incorrectos.';
+  if (e instanceof ApiError && e.status === 409) return 'Ese correo ya está registrado.';
+  if (e instanceof ApiError && e.status === 429) return 'Demasiados intentos. Espera unos minutos.';
+  if (e instanceof ApiError && e.status === 400) return 'Revisa los datos del formulario.';
+  return 'No se pudo conectar con el servidor.';
+}
 
 export const login = createAsyncThunk<UserDto, { email: string; password: string }, { rejectValue: string }>(
   'session/login',
   async ({ email, password }, { rejectWithValue }) => {
     try {
-      const user = await authApi.login(email, password);
-      if (!isStaff(user)) {
-        await authApi.logout();
-        return rejectWithValue(NOT_STAFF);
-      }
-      return user;
+      return await authApi.login(email, password);
     } catch (e) {
-      if (e instanceof ApiError && e.status === 401) return rejectWithValue('Correo o contraseña incorrectos.');
-      if (e instanceof ApiError && e.status === 429) return rejectWithValue('Demasiados intentos. Espera unos minutos.');
-      return rejectWithValue('No se pudo conectar con el servidor.');
+      return rejectWithValue(authErrorMessage(e));
+    }
+  },
+);
+
+export const register = createAsyncThunk<UserDto, RegisterDto, { rejectValue: string }>(
+  'session/register',
+  async (dto, { rejectWithValue }) => {
+    try {
+      return await authApi.register(dto);
+    } catch (e) {
+      return rejectWithValue(authErrorMessage(e));
     }
   },
 );
@@ -56,6 +66,7 @@ const sessionSlice = createSlice({
       state.user = null;
       state.status = 'anonymous';
       state.error = action.payload ?? 'Tu sesión expiró. Vuelve a iniciar sesión.';
+      state.loggedOut = false;
     },
   },
   extraReducers: (b) => {
@@ -77,14 +88,28 @@ const sessionSlice = createSlice({
         s.user = a.payload;
         s.status = 'authenticated';
         s.error = null;
+        s.loggedOut = false;
       })
       .addCase(login.rejected, (s, a) => {
         s.error = a.payload ?? 'Error al iniciar sesión.';
+      })
+      .addCase(register.pending, (s) => {
+        s.error = null;
+      })
+      .addCase(register.fulfilled, (s, a) => {
+        s.user = a.payload;
+        s.status = 'authenticated';
+        s.error = null;
+        s.loggedOut = false;
+      })
+      .addCase(register.rejected, (s, a) => {
+        s.error = a.payload ?? 'Error al crear la cuenta.';
       })
       .addCase(logout.fulfilled, (s) => {
         s.user = null;
         s.status = 'anonymous';
         s.error = null;
+        s.loggedOut = true;
       });
   },
 });

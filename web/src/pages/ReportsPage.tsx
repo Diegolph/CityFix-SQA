@@ -4,9 +4,20 @@ import { REPORT_STATUSES, type ReportStatus } from '@cityfix/shared';
 import { Pagination } from '../components/Pagination';
 import { StatusBadge } from '../components/StatusBadge';
 import { useCategories, useReports, useStaff } from '../hooks/queries';
+import { useDebounced } from '../hooks/useDebounced';
 import { can, useCurrentUser } from '../lib/permissions';
 import type { ReportFilters } from '../api/endpoints';
 import { STATUS_LABEL, formatDate } from '../lib/format';
+
+function applyPatch(prev: URLSearchParams, patch: Record<string, string | undefined>) {
+  const next = new URLSearchParams(prev);
+  for (const [k, v] of Object.entries(patch)) {
+    if (v) next.set(k, v);
+    else next.delete(k);
+  }
+  if (!('page' in patch)) next.delete('page'); // cualquier filtro nuevo vuelve a la página 1
+  return next;
+}
 
 const SORTS = { createdAt: 'Fecha de creación', updatedAt: 'Última actualización', status: 'Estado' } as const;
 
@@ -29,23 +40,16 @@ export function ReportsPage() {
   const staff = useStaff(can.manageCatalog(user));
   const [search, setSearch] = useState(filters.q ?? '');
 
-  const update = (patch: Record<string, string | undefined>) => {
-    const next = new URLSearchParams(params);
-    for (const [k, v] of Object.entries(patch)) {
-      if (v) next.set(k, v);
-      else next.delete(k);
-    }
-    if (!('page' in patch)) next.delete('page');
-    setParams(next);
-  };
+  const update = (patch: Record<string, string | undefined>) =>
+    setParams((prev) => applyPatch(prev, patch));
 
-  // Búsqueda con debounce de 300 ms.
+  // Búsqueda con debounce: la URL (y la petición) cambia 300 ms después de dejar de escribir.
+  const debouncedSearch = useDebounced(search.trim());
   useEffect(() => {
-    const t = setTimeout(() => {
-      if ((filters.q ?? '') !== search.trim()) update({ q: search.trim() || undefined });
-    }, 300);
-    return () => clearTimeout(t);
-  }, [search]);
+    setParams((prev) =>
+      (prev.get('q') ?? '') === debouncedSearch ? prev : applyPatch(prev, { q: debouncedSearch || undefined }),
+    );
+  }, [debouncedSearch, setParams]);
 
   return (
     <>

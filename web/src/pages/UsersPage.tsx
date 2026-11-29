@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ROLES, type Role, type UserDto } from '@cityfix/shared';
 import { reportsApi } from '../api/endpoints';
 import { Pagination } from '../components/Pagination';
 import { useUpdateRole, useUsers } from '../hooks/queries';
+import { useDebounced } from '../hooks/useDebounced';
 import { ROLE_LABEL, errorMessage, formatDate } from '../lib/format';
 import { useCurrentUser } from '../lib/permissions';
 import { roleChangeMessage } from '../lib/timeline';
@@ -11,15 +12,11 @@ export function UsersPage() {
   const me = useCurrentUser();
   const [role, setRole] = useState<Role | ''>('');
   const [search, setSearch] = useState('');
-  const [q, setQ] = useState('');
+  const q = useDebounced(search.trim());
   const [page, setPage] = useState(1);
   const users = useUsers({ role: role || undefined, q: q || undefined, page, limit: 20 });
   const updateRole = useUpdateRole();
 
-  useEffect(() => {
-    const t = setTimeout(() => { setQ(search.trim()); setPage(1); }, 300);
-    return () => clearTimeout(t);
-  }, [search]);
 
   const [checking, setChecking] = useState<string | null>(null);
 
@@ -46,7 +43,7 @@ export function UsersPage() {
       </p>
 
       <div className="filters filters-2 card">
-        <input type="search" placeholder="Buscar por nombre o correo" aria-label="Buscar usuario" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input type="search" placeholder="Buscar por nombre o correo" aria-label="Buscar usuario" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
         <select aria-label="Rol" value={role} onChange={(e) => { setRole(e.target.value as Role | ''); setPage(1); }}>
           <option value="">Todos los roles</option>
           {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}

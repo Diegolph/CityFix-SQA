@@ -1,6 +1,6 @@
 import type {
   AssignmentHistoryDto, AuthResponse, CategoryDto, CommentDto, ListReportsQuery, ListUsersQuery, Paginated, ReportDto,
-  ReportsByCategoryDto, ReportsByStatusDto, ReportStatus, Role, StatusHistoryDto, UserDto,
+  RegisterDto, ReportsByCategoryDto, ReportsByStatusDto, ReportStatus, Role, StatusHistoryDto, UserDto,
 } from '@cityfix/shared';
 import { request } from './client';
 import { tokenStorage } from './tokenStorage';
@@ -11,6 +11,11 @@ export type UserFilters = Partial<ListUsersQuery>;
 export const authApi = {
   async login(email: string, password: string) {
     const res = await request<AuthResponse>('/auth/login', { method: 'POST', body: { email, password }, auth: false });
+    tokenStorage.set(res);
+    return res.user;
+  },
+  async register(dto: RegisterDto) {
+    const res = await request<AuthResponse>('/auth/register', { method: 'POST', body: dto, auth: false });
     tokenStorage.set(res);
     return res.user;
   },
@@ -34,6 +39,8 @@ export const reportsApi = {
   assign: (id: string, assigneeId: string | null) =>
     request<ReportDto>(`/reports/${id}/assignee`, { method: 'PATCH', body: { assigneeId } }),
   remove: (id: string) => request<void>(`/reports/${id}`, { method: 'DELETE' }),
+  /** multipart/form-data: title, description, categoryId, latitude?, longitude?, image? */
+  create: (form: FormData) => request<ReportDto>('/reports', { method: 'POST', body: form }),
   comments: (id: string, page: number) =>
     request<Paginated<CommentDto>>(`/reports/${id}/comments`, { query: { page, limit: 50 } }),
   addComment: (id: string, content: string) =>

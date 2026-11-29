@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { setOnSessionExpired } from './api/client';
+import { CitizenLayout } from './components/CitizenLayout';
 import { Layout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { RequireRole } from './components/RequireRole';
@@ -9,6 +10,10 @@ import { CategoriesPage } from './pages/CategoriesPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { RegisterPage } from './pages/RegisterPage';
+import { CitizenReportPage } from './pages/citizen/CitizenReportPage';
+import { MyReportsPage } from './pages/citizen/MyReportsPage';
+import { NewReportPage } from './pages/citizen/NewReportPage';
 import { ReportDetailPage } from './pages/ReportDetailPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { UsersPage } from './pages/UsersPage';
@@ -25,7 +30,7 @@ export function App() {
     void dispatch(restoreSession());
   }, [dispatch]);
 
-  // Al salir, no dejar datos del admin en caché.
+  // Al salir, no dejar datos de la sesión anterior en caché.
   useEffect(() => {
     if (status === 'anonymous') qc.clear();
   }, [status, qc]);
@@ -33,7 +38,17 @@ export function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+      <Route path="/registro" element={<RegisterPage />} />
+
+      {/* Ciudadanos (y cualquier usuario con sesión): levantar y seguir sus reportes. */}
+      <Route path="mis-reportes" element={<ProtectedRoute><CitizenLayout /></ProtectedRoute>}>
+        <Route index element={<MyReportsPage />} />
+        <Route path="nuevo" element={<NewReportPage />} />
+        <Route path=":id" element={<CitizenReportPage />} />
+      </Route>
+
+      {/* Panel del municipio: operadores y administradores. */}
+      <Route element={<ProtectedRoute><RequireRole roles={['ADMIN', 'OPERATOR']} redirectTo="/mis-reportes"><Layout /></RequireRole></ProtectedRoute>}>
         <Route index element={<DashboardPage />} />
         <Route path="reports" element={<ReportsPage />} />
         <Route path="reports/:id" element={<ReportDetailPage />} />

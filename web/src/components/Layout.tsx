@@ -18,6 +18,7 @@ export function Layout() {
           <NavLink to="/reports" end>Reportes</NavLink>
           {admin && <NavLink to="/categories">Categorías</NavLink>}
           {admin && <NavLink to="/users">Usuarios</NavLink>}
+          <NavLink to="/mis-reportes">Vista ciudadana</NavLink>
         </nav>
         <div className="sidebar-user">
           <span title={user?.email}>{user?.name} <small>· {user && ROLE_LABEL[user.role]}</small></span>

@@ -15,5 +15,14 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./tests/setup.ts'],
+    include: ['tests/**/*.test.{ts,tsx}'], // e2e/ es de Playwright
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/main.tsx', 'src/vite-env.d.ts'],
+      reporter: ['text-summary', 'text', 'html', 'lcov'],
+      // Mínimo que pide la rúbrica; `npm run test:coverage` falla si baja de aquí.
+      thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
+    },
   },
 });

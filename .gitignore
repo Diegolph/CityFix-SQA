@@ -6,3 +6,6 @@ dist
 !**/uploads/.gitkeep
 coverage
 **/tests/.uploads
+# Playwright
+playwright-report
+test-results

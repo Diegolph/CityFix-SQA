@@ -1,0 +1,98 @@
+import { useState, type FormEvent } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { imageUrl } from '../../api/client';
+import { StatusBadge } from '../../components/StatusBadge';
+import { useAddComment, useComments, useDeleteReport, useHistory, useReport } from '../../hooks/queries';
+import { errorMessage, formatDate } from '../../lib/format';
+import { useCurrentUser } from '../../lib/permissions';
+import { buildTimeline } from '../../lib/timeline';
+
+/** Vista del ciudadano: estado, historial y conversación con el municipio. Sin herramientas de gestión. */
+export function CitizenReportPage() {
+  const { id = '' } = useParams();
+  const navigate = useNavigate();
+  const user = useCurrentUser();
+  const report = useReport(id);
+  const history = useHistory(id);
+  const comments = useComments(id);
+  const addComment = useAddComment(id);
+  const deleteReport = useDeleteReport();
+  const [comment, setComment] = useState('');
+
+  if (report.isLoading) return <p className="muted">Cargando…</p>;
+  if (report.isError || !report.data) {
+    return <p className="error">No se encontró el reporte. <Link to="/mis-reportes">Volver</Link></p>;
+  }
+  const r = report.data;
+  const img = imageUrl(r.imageUrl);
+  const mine = r.author.id === user?.id;
+
+  const onComment = (e: FormEvent) => {
+    e.preventDefault();
+    if (comment.trim()) addComment.mutate(comment.trim(), { onSuccess: () => setComment('') });
+  };
+
+  const onDelete = () => {
+    if (!confirm(`¿Eliminar tu reporte "${r.title}"? No se puede deshacer.`)) return;
+    deleteReport.mutate(r.id, { onSuccess: () => navigate('/mis-reportes', { replace: true }) });
+  };
+
+  return (
+    <>
+      <header className="page-header">
+        <div>
+          <Link to="/mis-reportes" className="muted small">← Mis reportes</Link>
+          <h1>{r.title}</h1>
+          <p className="muted small">{r.category.name} · {formatDate(r.createdAt)}</p>
+        </div>
+        <StatusBadge status={r.status} />
+      </header>
+
+      <section className="card">
+        {img && <img src={img} alt={`Foto del reporte ${r.title}`} className="report-img" />}
+        <p className="description">{r.description}</p>
+        {r.latitude != null && r.longitude != null && (
+          <p className="small">
+            Ubicación: {r.latitude.toFixed(5)}, {r.longitude.toFixed(5)} ·{' '}
+            <a href={`https://www.openstreetmap.org/?mlat=${r.latitude}&mlon=${r.longitude}#map=18/${r.latitude}/${r.longitude}`} target="_blank" rel="noreferrer">Ver en mapa</a>
+          </p>
+        )}
+        <p className="small">{r.assignee ? `Lo atiende: ${r.assignee.name}` : 'Aún no tiene responsable asignado.'}</p>
+        {mine && <button className="btn btn-danger" onClick={onDelete} disabled={deleteReport.isPending}>Eliminar reporte</button>}
+        {deleteReport.isError && <p className="error">{errorMessage(deleteReport.error)}</p>}
+      </section>
+
+      <section className="card">
+        <h2>Seguimiento</h2>
+        <ol className="timeline">
+          {buildTimeline(history.data).map((e) => (
+            <li key={e.id}>
+              <strong>{e.title}</strong>
+              <span className="muted small">{formatDate(e.at)}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="card">
+        <h2>Comentarios ({comments.data?.meta.total ?? r.commentsCount})</h2>
+        {comments.data?.data.length === 0 && <p className="muted">Sin comentarios todavía.</p>}
+        <ul className="comments">
+          {comments.data?.data.map((c) => (
+            <li key={c.id}>
+              <div>
+                <strong>{c.author.name}</strong> <span className="muted small">{formatDate(c.createdAt)}</span>
+                <p>{c.content}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <form onSubmit={onComment} className="comment-form">
+          <textarea aria-label="Nuevo comentario" placeholder="Agrega información o pregunta por tu reporte…" maxLength={1000} value={comment} onChange={(e) => setComment(e.target.value)} />
+          <button className="btn btn-primary" disabled={addComment.isPending || !comment.trim()}>Comentar</button>
+        </form>
+        {addComment.isError && <p className="error">{errorMessage(addComment.error)}</p>}
+      </section>
+    </>
+  );
+}

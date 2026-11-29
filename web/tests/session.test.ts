@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createStore } from '../src/store';
-import { NOT_STAFF, login, sessionExpired } from '../src/store/sessionSlice';
+import { homeFor, login, register, sessionExpired } from '../src/store/sessionSlice';
 
 const user = (role: 'ADMIN' | 'OPERATOR' | 'CITIZEN') => ({ id: 'u1', name: 'Ana', email: 'a@b.c', role, createdAt: '' });
 const authRes = (role: 'ADMIN' | 'OPERATOR' | 'CITIZEN') =>
@@ -27,12 +27,27 @@ describe('session slice', () => {
     expect(store.getState().session).toMatchObject({ status: 'authenticated', user: { role: 'OPERATOR' } });
   });
 
-  it('rechaza a un ciudadano y cierra su sesión', async () => {
-    fetchMock.mockResolvedValueOnce(authRes('CITIZEN')).mockResolvedValueOnce(new Response(null, { status: 204 }));
+  it('un ciudadano también inicia sesión y va a sus reportes', async () => {
+    fetchMock.mockResolvedValueOnce(authRes('CITIZEN'));
     const store = createStore();
     await store.dispatch(login({ email: 'a@b.c', password: 'x' }));
-    expect(store.getState().session).toMatchObject({ user: null, error: NOT_STAFF });
-    expect(String(fetchMock.mock.calls[1]![0])).toMatch(/\/auth\/logout$/);
+    const { user, status } = store.getState().session;
+    expect(status).toBe('authenticated');
+    expect(homeFor(user)).toBe('/mis-reportes');
+    expect(homeFor({ ...user!, role: 'OPERATOR' })).toBe('/');
+  });
+
+  it('registrarse deja la sesión iniciada; correo repetido da mensaje claro', async () => {
+    fetchMock.mockResolvedValueOnce(authRes('CITIZEN'));
+    const store = createStore();
+    await store.dispatch(register({ name: 'Ana', email: 'a@b.c', password: 'Password123' }));
+    expect(store.getState().session).toMatchObject({ status: 'authenticated', user: { role: 'CITIZEN' } });
+    expect(String(fetchMock.mock.calls[0]![0])).toMatch(/\/auth\/register$/);
+
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: 'CONFLICT', message: 'x' } }), { status: 409 }));
+    const other = createStore();
+    await other.dispatch(register({ name: 'Ana', email: 'a@b.c', password: 'Password123' }));
+    expect(other.getState().session.error).toBe('Ese correo ya está registrado.');
   });
 
   it('muestra mensaje claro con credenciales incorrectas', async () => {

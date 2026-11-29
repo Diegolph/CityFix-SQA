@@ -82,6 +82,17 @@ export function useChangeStatus(id: string) {
   });
 }
 
+export function useCreateReport() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: reportsApi.create,
+    onSuccess: (report) => {
+      qc.setQueryData(keys.report(report.id), report);
+      void qc.invalidateQueries({ queryKey: keys.reports });
+    },
+  });
+}
+
 export function useDeleteReport() {
   const qc = useQueryClient();
   return useMutation({

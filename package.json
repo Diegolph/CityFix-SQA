@@ -8,10 +8,13 @@
   ],
   "scripts": {
     "dev": "npm run dev --workspace @cityfix/backend",
+    "dev:web": "npm run dev --workspace @cityfix/web",
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "db:migrate": "npm run db:migrate --workspace @cityfix/backend",
-    "db:seed": "npm run db:seed --workspace @cityfix/backend"
+    "db:seed": "npm run db:seed --workspace @cityfix/backend",
+    "lint": "npm run lint --workspaces --if-present",
+    "test:e2e": "npm run test:e2e --workspace @cityfix/web"
   },
   "allowScripts": {
     "@prisma/client@6.19.3": true,
