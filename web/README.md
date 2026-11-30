@@ -46,14 +46,14 @@ Desde la raíz también: `npm run lint`, `npm test`, `npm run build` y `npm run 
 |---|---|---|
 | `/login`, `/registro` | Entrar o crear cuenta de ciudadano. Cada quien cae en su inicio | — |
 | `/` | Dashboard: conteo por estado, sin asignar, por categoría; asignados a mí y recientes | personal |
-| `/reports` | Lista con búsqueda, filtros (estado, categoría, responsable), orden y paginación | personal |
-| `/reports/:id` | Detalle, historial (estados + asignaciones), comentarios. Cambiar estado (operador: solo si es suyo) | personal |
-| `/reports/:id` | Asignar responsable y eliminar reporte | admin |
+| `/reports` | Lista con búsqueda, filtros (estado, categoría, responsable), botón para limpiar filtros activos, orden y paginación | personal |
+| `/reports/:id` | Detalle, foto ampliable en lightbox, historial (estados + asignaciones), comentarios. Cambiar estado (operador: solo si es suyo) | personal |
+| `/reports/:id` | Edición en línea del reporte (cualquier estado), asignar responsable y eliminar reporte | admin |
 | `/categories` | Alta, edición y baja de categorías | admin |
 | `/users` | Buscar usuarios y cambiar su rol; avisa cuántos reportes pierde quien baja a ciudadano | admin |
-| `/mis-reportes` | Mis reportes, con su estado | cualquiera con sesión |
-| `/mis-reportes/nuevo` | Nuevo reporte: título, categoría, descripción, ubicación (GPS o a mano) y foto (JPG/PNG/WebP, 5 MB) | cualquiera con sesión |
-| `/mis-reportes/:id` | Seguimiento del reporte y comentarios con el municipio | cualquiera con sesión |
+| `/mis-reportes` | Mis reportes con filtros, opción para limpiar filtros activos y paginación | cualquiera con sesión |
+| `/mis-reportes/nuevo` | Nuevo reporte: título, categoría, descripción, ubicación (GPS o a mano) y foto (JPG/PNG/WebP, 5 MB) con vista previa y opción para quitarla antes de enviar | cualquiera con sesión |
+| `/mis-reportes/:id` | Seguimiento del reporte, foto ampliable en lightbox, edición en línea si está `PENDING` y comentarios (con opción para borrar los propios) | cualquiera con sesión |
 
 Un ciudadano que abre una ruta del panel termina en `/mis-reportes`; un operador que abre una de admin, en `/`.
 
@@ -89,7 +89,7 @@ Si falla, `test-results/` guarda captura y trace (`npx playwright show-trace <ru
 ## Docker
 
 `web/Dockerfile` construye con Node y sirve con nginx (imagen final ~75 MB). nginx sirve la SPA, reenvía `/api` y
-`/uploads` al backend (mismo origen, sin CORS), comprime, cachea `/assets` un año y agrega headers de seguridad.
+`/uploads` al backend (mismo origen, sin CORS), comprime, cachea `/assets` y `/uploads` un año y agrega headers de seguridad.
 El contexto de build es la **raíz** del monorepo:
 
 ```bash
@@ -102,7 +102,7 @@ docker run -p 8080:80 -e BACKEND_URL=http://backend:3000 cityfix-web
 | `BACKEND_URL` | runtime | `http://backend:3000` | A dónde reenvía nginx `/api` y `/uploads` |
 | `VITE_API_URL` | build (`--build-arg`) | vacío | Solo si la API vive en otro dominio |
 
-Para el compose completo, algo así (el backend detrás de nginx con `TRUST_PROXY=1`):
+En el stack completo (`docker-compose.yml` en la raíz) se configura así (con `TRUST_PROXY=1` en el backend):
 
 ```yaml
 web:

@@ -11,6 +11,7 @@ export function Layout() {
 
   return (
     <div className="shell">
+      <a href="#main-content" className="skip-link">Saltar al contenido</a>
       <aside className="sidebar">
         <div className="brand">CityFix <small>Panel</small></div>
         <nav>
@@ -25,7 +26,7 @@ export function Layout() {
           <button className="btn btn-ghost" onClick={() => void dispatch(logout())}>Cerrar sesión</button>
         </div>
       </aside>
-      <main className="content">
+      <main id="main-content" className="content" tabIndex={-1}>
         <Outlet />
       </main>
     </div>

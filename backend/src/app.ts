@@ -12,7 +12,7 @@ if (env.TRUST_PROXY) app.set('trust proxy', env.TRUST_PROXY);
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors());
 app.use(express.json({ limit: '100kb' }));
-app.use('/uploads', express.static(path.resolve(env.UPLOAD_DIR)));
+app.use('/uploads', express.static(path.resolve(env.UPLOAD_DIR), { maxAge: '365d', immutable: true }));
 app.use('/api', apiLimiter, apiRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);

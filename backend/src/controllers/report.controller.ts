@@ -1,9 +1,10 @@
+import type { ListReportsQuery } from '@cityfix/shared';
 import { asyncHandler } from '../lib/asyncHandler';
 import { commentService } from '../services/comment.service';
 import { reportService } from '../services/report.service';
 
 export const reportController = {
-  list: asyncHandler(async (req, res) => res.json(await reportService.list(req.query as any))),
+  list: asyncHandler(async (req, res) => res.json(await reportService.list(req.query as unknown as ListReportsQuery))),
   get: asyncHandler(async (req, res) => res.json(await reportService.get(req.params.id))),
   create: asyncHandler(async (req, res) =>
     res.status(201).json(await reportService.create(req.body, req.user!.id, req.file?.filename))),
@@ -16,7 +17,7 @@ export const reportController = {
   history: asyncHandler(async (req, res) => res.json(await reportService.history(req.params.id))),
 
   listComments: asyncHandler(async (req, res) => {
-    const { page, limit } = req.query as any;
+    const { page, limit } = req.query as unknown as { page: number; limit: number };
     res.json(await commentService.list(req.params.id, page, limit));
   }),
   createComment: asyncHandler(async (req, res) =>

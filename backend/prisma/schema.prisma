@@ -68,6 +68,8 @@ model Report {
   @@index([categoryId])
   @@index([authorId])
   @@index([assigneeId])
+  @@index([createdAt])
+  @@index([updatedAt])
 }
 
 model Comment {
@@ -132,4 +134,5 @@ model RefreshToken {
 
   @@index([userId])
   @@index([familyId])
+  @@index([expiresAt])
 }

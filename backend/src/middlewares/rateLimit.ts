@@ -1,9 +1,10 @@
+import type { Request, Response } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { env } from '../config/env';
 
-const handler = (message: string) =>
-  ((_req: unknown, res: any) =>
-    res.status(429).json({ error: { code: 'RATE_LIMITED', message } })) as any;
+const handler = (message: string) => (_req: Request, res: Response) => {
+  res.status(429).json({ error: { code: 'RATE_LIMITED', message } });
+};
 
 const make = (windowMs: number, limit: number, message: string) =>
   rateLimit({

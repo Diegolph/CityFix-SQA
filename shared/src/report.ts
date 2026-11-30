@@ -4,20 +4,54 @@ import { paginationSchema } from './common';
 export const REPORT_STATUSES = ['PENDING', 'IN_PROGRESS', 'RESOLVED', 'REJECTED'] as const;
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
 
+const coerceCoord = (emptyValue: undefined | null) => (v: unknown) => {
+  if (v === undefined) return undefined;
+  if (v === null) return emptyValue;
+  if (typeof v === 'string') {
+    const trimmed = v.trim();
+    return trimmed === '' ? emptyValue : Number(trimmed);
+  }
+  return v;
+};
+
+const optionalCoord = (min: number, max: number) =>
+  z.preprocess(coerceCoord(undefined), z.number().finite().min(min).max(max).optional());
+
+const nullableCoord = (min: number, max: number) =>
+  z.preprocess(coerceCoord(null), z.number().finite().min(min).max(max).nullable().optional());
+
 // Se usa también con multipart/form-data, por eso coerce en lat/lng.
-export const createReportSchema = z.object({
-  title: z.string().trim().min(3).max(120),
-  description: z.string().trim().min(10).max(2000),
-  categoryId: z.string().uuid(),
-  latitude: z.coerce.number().min(-90).max(90).optional(),
-  longitude: z.coerce.number().min(-180).max(180).optional(),
-});
+export const createReportSchema = z
+  .object({
+    title: z.string().trim().min(3).max(120),
+    description: z.string().trim().min(10).max(2000),
+    categoryId: z.string().uuid(),
+    latitude: optionalCoord(-90, 90),
+    longitude: optionalCoord(-180, 180),
+  })
+  .refine((v) => (v.latitude === undefined) === (v.longitude === undefined), {
+    message: 'Indica latitud y longitud juntas',
+    path: ['longitude'],
+  });
 export type CreateReportDto = z.infer<typeof createReportSchema>;
 
-export const updateReportSchema = createReportSchema
-  .pick({ title: true, description: true, categoryId: true })
-  .partial()
-  .refine((v) => Object.keys(v).length > 0, 'Nada que actualizar');
+export const updateReportSchema = z
+  .object({
+    title: z.string().trim().min(3).max(120).optional(),
+    description: z.string().trim().min(10).max(2000).optional(),
+    categoryId: z.string().uuid().optional(),
+    latitude: nullableCoord(-90, 90),
+    longitude: nullableCoord(-180, 180),
+  })
+  .refine((v) => Object.values(v).some((x) => x !== undefined), 'Nada que actualizar')
+  .refine(
+    (v) => {
+      if (v.latitude === undefined && v.longitude === undefined) return true;
+      if (v.latitude === null && v.longitude === null) return true;
+      return typeof v.latitude === 'number' && typeof v.longitude === 'number';
+    },
+    { message: 'Indica latitud y longitud juntas', path: ['longitude'] },
+  );
 export type UpdateReportDto = z.infer<typeof updateReportSchema>;
 
 export const updateStatusSchema = z.object({ status: z.enum(REPORT_STATUSES) });

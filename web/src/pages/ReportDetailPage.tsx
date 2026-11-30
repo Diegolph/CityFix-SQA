@@ -1,11 +1,15 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { REPORT_STATUSES, type ReportStatus } from '@cityfix/shared';
 import { imageUrl } from '../api/client';
+import { EditReportForm } from '../components/EditReportForm';
+import { Pagination } from '../components/Pagination';
+import { ReportImage } from '../components/ReportImage';
 import { StatusBadge } from '../components/StatusBadge';
 import {
   useAddComment, useAssign, useAssignments, useChangeStatus, useComments, useDeleteComment, useDeleteReport, useHistory, useReport, useStaff,
 } from '../hooks/queries';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { can, useCurrentUser } from '../lib/permissions';
 import { buildTimeline } from '../lib/timeline';
 import { ROLE_LABEL, STATUS_LABEL, errorMessage, formatDate } from '../lib/format';
@@ -16,16 +20,31 @@ export function ReportDetailPage() {
   const report = useReport(id);
   const history = useHistory(id);
   const assignments = useAssignments(id);
-  const comments = useComments(id);
+  const [commentPage, setCommentPage] = useState(1);
+  const comments = useComments(id, commentPage);
   const changeStatus = useChangeStatus(id);
   const deleteReport = useDeleteReport();
   const addComment = useAddComment(id);
   const deleteComment = useDeleteComment(id);
   const [comment, setComment] = useState('');
+  const [editing, setEditing] = useState(false);
   const user = useCurrentUser();
   const isAdmin = can.manageCatalog(user);
   const staff = useStaff(isAdmin);
   const assign = useAssign(id);
+
+  useDocumentTitle(report.data ? report.data.title : 'Detalle del reporte');
+
+  useEffect(() => {
+    setCommentPage(1);
+    setEditing(false);
+  }, [id]);
+
+  useEffect(() => {
+    if (comments.data && commentPage > 1 && commentPage > comments.data.meta.totalPages) {
+      setCommentPage(Math.max(1, comments.data.meta.totalPages));
+    }
+  }, [comments.data, commentPage]);
 
   if (report.isLoading) return <p className="muted">Cargando…</p>;
   if (report.isError || !report.data) {
@@ -60,15 +79,28 @@ export function ReportDetailPage() {
 
       <div className="two-col">
         <section className="card">
-          {img && <img src={img} alt={`Foto del reporte ${r.title}`} className="report-img" />}
-          <p className="description">{r.description}</p>
-          {r.latitude != null && r.longitude != null && (
-            <p className="small">
-              Ubicación: {r.latitude.toFixed(5)}, {r.longitude.toFixed(5)} ·{' '}
-              <a href={`https://www.openstreetmap.org/?mlat=${r.latitude}&mlon=${r.longitude}#map=18/${r.latitude}/${r.longitude}`} target="_blank" rel="noreferrer">
-                Ver en mapa
-              </a>
-            </p>
+          {img && <ReportImage src={img} alt={`Foto del reporte ${r.title}`} />}
+          {editing ? (
+            <EditReportForm key={r.id} report={r} onClose={() => setEditing(false)} />
+          ) : (
+            <>
+              <p className="description">{r.description}</p>
+              {r.latitude != null && r.longitude != null && (
+                <p className="small">
+                  Ubicación: {r.latitude.toFixed(5)}, {r.longitude.toFixed(5)} ·{' '}
+                  <a href={`https://www.openstreetmap.org/?mlat=${r.latitude}&mlon=${r.longitude}#map=18/${r.latitude}/${r.longitude}`} target="_blank" rel="noreferrer">
+                    Ver en mapa
+                  </a>
+                </p>
+              )}
+            </>
+          )}
+          {isAdmin && !editing && (
+            <div className="row">
+              <button type="button" className="btn" onClick={() => setEditing(true)}>
+                Editar reporte
+              </button>
+            </div>
           )}
         </section>
 
@@ -127,6 +159,7 @@ export function ReportDetailPage() {
 
       <section className="card">
         <h2>Comentarios ({comments.data?.meta.total ?? r.commentsCount})</h2>
+        {comments.data?.data.length === 0 && <p className="muted">Sin comentarios todavía.</p>}
         <ul className="comments">
           {comments.data?.data.map((c) => (
             <li key={c.id}>
@@ -135,8 +168,10 @@ export function ReportDetailPage() {
                 <p>{c.content}</p>
               </div>
               {(isAdmin || c.author.id === user?.id) && <button
+                type="button"
                 className="btn btn-ghost small"
                 aria-label={`Eliminar comentario de ${c.author.name}`}
+                disabled={deleteComment.isPending}
                 onClick={() => confirm('¿Eliminar este comentario?') && deleteComment.mutate(c.id)}
               >
                 Eliminar
@@ -144,6 +179,8 @@ export function ReportDetailPage() {
             </li>
           ))}
         </ul>
+        {deleteComment.isError && <p className="error" role="alert">{errorMessage(deleteComment.error)}</p>}
+        {comments.data && <Pagination meta={comments.data.meta} onChange={setCommentPage} />}
         <form onSubmit={onComment} className="comment-form">
           <textarea
             aria-label="Nuevo comentario"
@@ -152,9 +189,12 @@ export function ReportDetailPage() {
             value={comment}
             onChange={(e) => setComment(e.target.value)}
           />
-          <button className="btn btn-primary" disabled={addComment.isPending || !comment.trim()}>Comentar</button>
+          <div className="comment-actions">
+            <span className="muted small char-count">{comment.length}/1000</span>
+            <button className="btn btn-primary" disabled={addComment.isPending || !comment.trim()}>Comentar</button>
+          </div>
         </form>
-        {addComment.isError && <p className="error">{errorMessage(addComment.error)}</p>}
+        {addComment.isError && <p className="error" role="alert">{errorMessage(addComment.error)}</p>}
       </section>
     </>
   );

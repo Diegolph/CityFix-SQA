@@ -1,6 +1,6 @@
 import type {
   AssignmentHistoryDto, AuthResponse, CategoryDto, CommentDto, ListReportsQuery, ListUsersQuery, Paginated, ReportDto,
-  RegisterDto, ReportsByCategoryDto, ReportsByStatusDto, ReportStatus, Role, StatusHistoryDto, UserDto,
+  RegisterDto, ReportsByCategoryDto, ReportsByStatusDto, ReportStatus, Role, StatusHistoryDto, UpdateReportDto, UserDto,
 } from '@cityfix/shared';
 import { request } from './client';
 import { tokenStorage } from './tokenStorage';
@@ -41,6 +41,7 @@ export const reportsApi = {
   remove: (id: string) => request<void>(`/reports/${id}`, { method: 'DELETE' }),
   /** multipart/form-data: title, description, categoryId, latitude?, longitude?, image? */
   create: (form: FormData) => request<ReportDto>('/reports', { method: 'POST', body: form }),
+  update: (id: string, dto: UpdateReportDto) => request<ReportDto>(`/reports/${id}`, { method: 'PUT', body: dto }),
   comments: (id: string, page: number) =>
     request<Paginated<CommentDto>>(`/reports/${id}/comments`, { query: { page, limit: 50 } }),
   addComment: (id: string, content: string) =>

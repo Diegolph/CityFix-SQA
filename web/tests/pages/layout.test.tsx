@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
@@ -8,18 +8,28 @@ import { App } from '../../src/App';
 import { tokenStorage } from '../../src/api/tokenStorage';
 import { CitizenLayout } from '../../src/components/CitizenLayout';
 import { Layout } from '../../src/components/Layout';
+import { useDocumentTitle } from '../../src/hooks/useDocumentTitle';
 import { createStore } from '../../src/store';
 import { ADMIN, CITIZEN, OPERATOR, mockApi, ok, paged, renderPage } from '../utils';
 
 describe('Layout del panel', () => {
   it('el admin ve todo; el operador no ve categorías ni usuarios', () => {
     const { unmount } = renderPage(<Layout />, { path: '/', as: ADMIN });
+    expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toHaveAttribute('href', '#main-content');
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
     expect(screen.getByRole('link', { name: 'Usuarios' })).toBeInTheDocument();
     expect(screen.getByText(/Administrador/)).toBeInTheDocument();
     unmount();
     renderPage(<Layout />, { path: '/', as: OPERATOR });
     expect(screen.queryByRole('link', { name: 'Categorías' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Vista ciudadana' })).toHaveAttribute('href', '/mis-reportes');
+  });
+
+  it('useDocumentTitle actualiza document.title', () => {
+    const { rerender } = renderHook(({ title }) => useDocumentTitle(title), { initialProps: { title: 'Reportes' } });
+    expect(document.title).toBe('Reportes · CityFix');
+    rerender({ title: '' });
+    expect(document.title).toBe('CityFix');
   });
 
   it('cerrar sesión deja la sesión anónima', async () => {
@@ -33,6 +43,8 @@ describe('Layout del panel', () => {
 
   it('la barra ciudadana enlaza al panel solo para el personal', async () => {
     const { unmount } = renderPage(<CitizenLayout />, { path: '/mis-reportes', as: CITIZEN });
+    expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toHaveAttribute('href', '#main-content');
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
     expect(screen.queryByRole('link', { name: 'Panel' })).not.toBeInTheDocument();
     unmount();
     mockApi({ 'POST /auth/logout': { status: 204 } });

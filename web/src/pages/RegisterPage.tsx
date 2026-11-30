@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { registerSchema } from '@cityfix/shared';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useAppDispatch, useAppSelector } from '../store';
 import { homeFor, register } from '../store/sessionSlice';
 
@@ -13,6 +14,7 @@ const MESSAGES: Record<Exclude<Field, 'confirm'>, string> = {
 };
 
 export function RegisterPage() {
+  useDocumentTitle('Crear cuenta');
   const dispatch = useAppDispatch();
   const { status, error, user } = useAppSelector((s) => s.session);
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });

@@ -1,12 +1,15 @@
 import crypto from 'node:crypto';
-import jwt from 'jsonwebtoken';
+import jwt, { type SignOptions } from 'jsonwebtoken';
 import type { Role } from '@cityfix/shared';
 import { env } from '../config/env';
 
 export interface AccessPayload { sub: string; role: Role }
 
 export const signAccessToken = (userId: string, role: Role) =>
-  jwt.sign({ role }, env.JWT_ACCESS_SECRET, { subject: userId, expiresIn: env.ACCESS_TTL as any });
+  jwt.sign({ role }, env.JWT_ACCESS_SECRET, {
+    subject: userId,
+    expiresIn: env.ACCESS_TTL as SignOptions['expiresIn'],
+  });
 
 export const verifyAccessToken = (token: string): AccessPayload =>
   jwt.verify(token, env.JWT_ACCESS_SECRET) as AccessPayload;

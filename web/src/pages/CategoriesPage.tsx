@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { categorySchema, type CategoryDto } from '@cityfix/shared';
 import { ApiError } from '../api/client';
 import { useCategories, useCategoryMutations } from '../hooks/queries';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { errorMessage } from '../lib/format';
 
 function validate(name: string): string | null {
@@ -56,6 +57,7 @@ function CategoryRow({ category }: { category: CategoryDto }) {
 }
 
 export function CategoriesPage() {
+  useDocumentTitle('Categorías');
   const categories = useCategories();
   const { create } = useCategoryMutations();
   const [name, setName] = useState('');
@@ -81,6 +83,9 @@ export function CategoriesPage() {
         </form>
         {error && <p className="error small">{error}</p>}
         <p className="muted small">Una categoría con reportes no se puede eliminar.</p>
+        {categories.isLoading && <p className="muted">Cargando…</p>}
+        {categories.isError && <p className="error">No se pudieron cargar las categorías.</p>}
+        {categories.data?.length === 0 && <p className="muted">Todavía no hay categorías.</p>}
         <ul className="category-list">
           {categories.data?.map((c) => <CategoryRow key={c.id} category={c} />)}
         </ul>

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import type { StatusHistoryDto } from '@cityfix/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api, makeUser, PNG, resetDb } from './helpers';
 
@@ -98,7 +99,7 @@ describe('reports + comments', () => {
     expect((await patch(admin, 'IN_PROGRESS')).body.status).toBe('IN_PROGRESS');
 
     const hist = (await api().get(`/api/reports/${reportId}/history`)).body;
-    expect(hist.map((h: any) => h.to)).toEqual(['PENDING', 'IN_PROGRESS']);
+    expect(hist.map((h: StatusHistoryDto) => h.to)).toEqual(['PENDING', 'IN_PROGRESS']);
     expect(hist[1]).toMatchObject({ from: 'PENDING', changedBy: { id: admin.user.id } });
 
     // ya no pendiente: el ciudadano no puede editar

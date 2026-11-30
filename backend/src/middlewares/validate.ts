@@ -9,7 +9,9 @@ export const validate =
   (req, _res, next) => {
     const result = schema.safeParse(req[source]);
     if (!result.success) {
-      return next(new AppError(400, 'Datos inválidos', 'VALIDATION_ERROR', result.error.flatten().fieldErrors));
+      const flat = result.error.flatten();
+      const details = flat.formErrors.length ? { ...flat.fieldErrors, _form: flat.formErrors } : flat.fieldErrors;
+      return next(new AppError(400, 'Datos inválidos', 'VALIDATION_ERROR', details));
     }
     Object.defineProperty(req, source, { value: result.data, writable: true, configurable: true });
     next();

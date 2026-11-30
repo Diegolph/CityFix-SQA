@@ -2,10 +2,12 @@ import { Link } from 'react-router-dom';
 import { REPORT_STATUSES, type ReportDto } from '@cityfix/shared';
 import { StatusBadge } from '../components/StatusBadge';
 import { useCategoryStats, useReports, useStatusStats } from '../hooks/queries';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { STATUS_LABEL, formatDate } from '../lib/format';
 import { useCurrentUser } from '../lib/permissions';
 
 export function DashboardPage() {
+  useDocumentTitle('Dashboard');
   const user = useCurrentUser();
   const status = useStatusStats();
   const categories = useCategoryStats();

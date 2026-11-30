@@ -1,6 +1,6 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { prisma } from '../src/lib/prisma';
-import { api, makeUser, resetDb } from './helpers';
+import { api, makeUser, PNG, resetDb } from './helpers';
 
 describe('regresiones', () => {
   beforeAll(resetDb);
@@ -26,5 +26,95 @@ describe('regresiones', () => {
     const body = { name: 'Dup', email: 'dup@r.local', password: 'Password123' };
     const results = await Promise.all(Array.from({ length: 5 }, () => api().post('/api/auth/register').send(body)));
     expect(results.map((r) => r.status).sort()).toEqual([201, 409, 409, 409, 409]);
+  });
+
+  it('GET /api/health verifica conectividad con la base de datos', async () => {
+    const ok = await api().get('/api/health');
+    expect(ok.status).toBe(200);
+    expect(ok.body).toEqual({ status: 'ok' });
+
+    const spy = vi.spyOn(prisma, '$queryRaw').mockRejectedValueOnce(new Error('db unavailable'));
+    try {
+      const fail = await api().get('/api/health');
+      expect(fail.status).toBe(503);
+      expect(fail.body).toEqual({ status: 'error', message: 'Database unavailable' });
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('coordenadas opcionales/pareadas y validación de formulario en reportes', async () => {
+    const citizen = await makeUser('CITIZEN', 'coords@r.local');
+    const cat = await prisma.category.create({ data: { name: 'Coordenadas' } });
+
+    const emptyCoords = await api()
+      .post('/api/reports')
+      .set(citizen.auth)
+      .field('title', 'Sin coordenadas')
+      .field('description', 'Descripción suficientemente larga')
+      .field('categoryId', cat.id)
+      .field('latitude', '')
+      .field('longitude', '');
+    expect(emptyCoords.status).toBe(201);
+    expect(emptyCoords.body.latitude).toBeNull();
+    expect(emptyCoords.body.longitude).toBeNull();
+
+    const partialCreate = await api()
+      .post('/api/reports')
+      .set(citizen.auth)
+      .field('title', 'Solo latitud')
+      .field('description', 'Descripción suficientemente larga')
+      .field('categoryId', cat.id)
+      .field('latitude', '17.0607');
+    expect(partialCreate.status).toBe(400);
+    expect(partialCreate.body.error.code).toBe('VALIDATION_ERROR');
+
+    const reportId = emptyCoords.body.id as string;
+
+    const emptyUpdate = await api().put(`/api/reports/${reportId}`).set(citizen.auth).send({});
+    expect(emptyUpdate.status).toBe(400);
+    expect(emptyUpdate.body.error.details._form).toContain('Nada que actualizar');
+
+    const partialUpdate = await api().put(`/api/reports/${reportId}`).set(citizen.auth).send({ latitude: 17.06 });
+    expect(partialUpdate.status).toBe(400);
+
+    const setCoords = await api()
+      .put(`/api/reports/${reportId}`)
+      .set(citizen.auth)
+      .send({ latitude: 17.0607, longitude: -96.7253 });
+    expect(setCoords.status).toBe(200);
+    expect(setCoords.body.latitude).toBe(17.0607);
+    expect(setCoords.body.longitude).toBe(-96.7253);
+
+    const partialClear = await api().put(`/api/reports/${reportId}`).set(citizen.auth).send({ latitude: null });
+    expect(partialClear.status).toBe(400);
+
+    const clearCoords = await api()
+      .put(`/api/reports/${reportId}`)
+      .set(citizen.auth)
+      .send({ latitude: null, longitude: null });
+    expect(clearCoords.status).toBe(200);
+    expect(clearCoords.body.latitude).toBeNull();
+    expect(clearCoords.body.longitude).toBeNull();
+  });
+
+  it('/uploads sirve archivos con Cache-Control immutable', async () => {
+    const citizen = await makeUser('CITIZEN', 'uploads@r.local');
+    const cat = await prisma.category.create({ data: { name: 'Uploads' } });
+
+    const created = await api()
+      .post('/api/reports')
+      .set(citizen.auth)
+      .field('title', 'Con imagen cacheable')
+      .field('description', 'Descripción suficientemente larga')
+      .field('categoryId', cat.id)
+      .attach('image', PNG, { filename: 'cache.png', contentType: 'image/png' });
+    expect(created.status).toBe(201);
+
+    const fileRes = await api().get(created.body.imageUrl);
+    expect(fileRes.status).toBe(200);
+    expect(fileRes.headers['cache-control']).toContain('immutable');
+
+    expect((await api().delete(`/api/reports/${created.body.id}`).set(citizen.auth)).status).toBe(204);
   });
 });

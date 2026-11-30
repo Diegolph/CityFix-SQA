@@ -78,7 +78,7 @@ para que el celular alcance la API.
 |---|---|
 | `npm run dev` / `npm run dev:web` | API / web en modo desarrollo |
 | `npm run build` | Typecheck y build de todos los workspaces |
-| `npm run lint` | ESLint (web) |
+| `npm run lint` | ESLint (`backend`, `shared` y `web`) |
 | `npm test` | Tests de backend (Supertest + BD aislada `cityfix_test`) y web (Vitest) |
 | `npm run test:e2e` | E2E con Playwright contra backend y BD reales (`cityfix_e2e`) |
 | `npm run db:migrate` / `npm run db:seed` | Migraciones y datos de prueba |
@@ -87,9 +87,16 @@ Cobertura del web: `npm run test:coverage -w @cityfix/web` (mínimo 80 %).
 
 ## Docker
 
-- `docker-compose.dev.yml`: solo PostgreSQL para desarrollo.
-- `web/Dockerfile`: build del web servido por nginx, que reenvía `/api` y `/uploads` al backend.
-  Ver [web/README.md](web/README.md#docker).
+Stack completo con un comando (PostgreSQL + API + Web en `http://localhost:8080`, ejecuta migraciones al iniciar):
+
+```bash
+docker compose up -d --build
+docker compose exec backend npm run db:seed   # opcional: categorías y cuentas de prueba
+```
+
+- `docker-compose.yml`: stack completo (`db`, `backend`, `web`), configurable con `WEB_PORT`, `JWT_ACCESS_SECRET` y credenciales de PostgreSQL.
+- `docker-compose.dev.yml`: solo PostgreSQL para desarrollo local.
+- `backend/Dockerfile` y `web/Dockerfile`: imágenes independientes (contexto = raíz del monorepo). Ver [backend/README.md](backend/README.md#docker) y [web/README.md](web/README.md#docker).
 
 ## Equipo y reglas de trabajo
 
@@ -110,6 +117,6 @@ Cobertura del web: `npm run test:coverage -w @cityfix/web` (mínimo 80 %).
 |---|---|
 | API (auth, reportes, categorías, comentarios, asignación, estadísticas, usuarios) | Listo (con tests de integración) |
 | Web: panel del municipio y vista ciudadana | Listo (con tests unitarios, 98 % de cobertura, y E2E) |
-| Docker del web | Listo |
+| Docker (backend, web y compose completo) | Listo |
 | App móvil: login, registro e inicio | En progreso (falta cámara, GPS, modo sin conexión y conectar el registro a la API) |
-| Compose completo y GitHub Actions | Pendiente |
+| GitHub Actions | Pendiente |

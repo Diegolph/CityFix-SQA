@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ReportStatus, Role } from '@cityfix/shared';
+import type { ReportStatus, Role, UpdateReportDto } from '@cityfix/shared';
 import { categoriesApi, reportsApi, statsApi, usersApi, type ReportFilters, type UserFilters } from '../api/endpoints';
 
 export const keys = {
@@ -8,7 +8,7 @@ export const keys = {
   report: (id: string) => ['reports', 'detail', id] as const,
   history: (id: string) => ['reports', 'history', id] as const,
   assignments: (id: string) => ['reports', 'assignments', id] as const,
-  comments: (id: string) => ['reports', 'comments', id] as const,
+  comments: (id: string, page = 1) => ['reports', 'comments', id, page] as const,
   stats: ['reports', 'stats'] as const,
   categories: ['categories'] as const,
   users: ['users'] as const,
@@ -22,7 +22,12 @@ export const useReport = (id: string) => useQuery({ queryKey: keys.report(id), q
 export const useHistory = (id: string) => useQuery({ queryKey: keys.history(id), queryFn: () => reportsApi.history(id) });
 export const useAssignments = (id: string) =>
   useQuery({ queryKey: keys.assignments(id), queryFn: () => reportsApi.assignments(id) });
-export const useComments = (id: string) => useQuery({ queryKey: keys.comments(id), queryFn: () => reportsApi.comments(id, 1) });
+export const useComments = (id: string, page = 1) =>
+  useQuery({
+    queryKey: keys.comments(id, page),
+    queryFn: () => reportsApi.comments(id, page),
+    placeholderData: keepPreviousData,
+  });
 export const useCategories = () =>
   useQuery({ queryKey: keys.categories, queryFn: categoriesApi.list, staleTime: 5 * 60_000 });
 
@@ -93,6 +98,17 @@ export function useCreateReport() {
   });
 }
 
+export function useUpdateReport(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (dto: UpdateReportDto) => reportsApi.update(id, dto),
+    onSuccess: (report) => {
+      qc.setQueryData(keys.report(id), report);
+      void qc.invalidateQueries({ queryKey: keys.reports });
+    },
+  });
+}
+
 export function useDeleteReport() {
   const qc = useQueryClient();
   return useMutation({
@@ -109,8 +125,9 @@ export function useAddComment(reportId: string) {
   return useMutation({
     mutationFn: (content: string) => reportsApi.addComment(reportId, content),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: keys.comments(reportId) });
+      void qc.invalidateQueries({ queryKey: ['reports', 'comments', reportId] });
       void qc.invalidateQueries({ queryKey: keys.report(reportId) });
+      void qc.invalidateQueries({ queryKey: ['reports', 'list'] });
     },
   });
 }
@@ -120,8 +137,9 @@ export function useDeleteComment(reportId: string) {
   return useMutation({
     mutationFn: reportsApi.removeComment,
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: keys.comments(reportId) });
+      void qc.invalidateQueries({ queryKey: ['reports', 'comments', reportId] });
       void qc.invalidateQueries({ queryKey: keys.report(reportId) });
+      void qc.invalidateQueries({ queryKey: ['reports', 'list'] });
     },
   });
 }
@@ -134,7 +152,13 @@ export function useCategoryMutations() {
   };
   return {
     create: useMutation({ mutationFn: categoriesApi.create, onSuccess }),
-    update: useMutation({ mutationFn: (v: { id: string; name: string }) => categoriesApi.update(v.id, v.name), onSuccess }),
+    update: useMutation({
+      mutationFn: (v: { id: string; name: string }) => categoriesApi.update(v.id, v.name),
+      onSuccess: () => {
+        onSuccess();
+        void qc.invalidateQueries({ queryKey: keys.reports });
+      },
+    }),
     remove: useMutation({ mutationFn: categoriesApi.remove, onSuccess }),
   };
 }

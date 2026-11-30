@@ -9,6 +9,7 @@ export function CitizenLayout() {
 
   return (
     <div className="citizen-shell">
+      <a href="#main-content" className="skip-link">Saltar al contenido</a>
       <header className="topbar">
         <div className="brand">CityFix</div>
         <nav>
@@ -21,7 +22,7 @@ export function CitizenLayout() {
           <button className="btn btn-ghost" onClick={() => void dispatch(logout())}>Cerrar sesión</button>
         </div>
       </header>
-      <main className="content citizen-content">
+      <main id="main-content" className="content citizen-content" tabIndex={-1}>
         <Outlet />
       </main>
     </div>

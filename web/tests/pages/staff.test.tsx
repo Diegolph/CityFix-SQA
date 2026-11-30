@@ -5,7 +5,9 @@ import { DashboardPage } from '../../src/pages/DashboardPage';
 import { ReportDetailPage } from '../../src/pages/ReportDetailPage';
 import { ReportsPage } from '../../src/pages/ReportsPage';
 import { NotFoundPage } from '../../src/pages/NotFoundPage';
-import { ADMIN, CATEGORIES, OPERATOR, apiError, mockApi, ok, paged, renderPage, report } from '../utils';
+import { ADMIN, CATEGORIES, CITIZEN, OPERATOR, apiError, mockApi, ok, paged, renderPage, report } from '../utils';
+
+const CAT_UUID = '11111111-1111-4111-8111-111111111111';
 
 beforeEach(() => {
   vi.spyOn(window, 'confirm').mockReturnValue(true);
@@ -91,11 +93,34 @@ describe('ReportsPage', () => {
     renderPage(<ReportsPage />, { path: '/reports', as: OPERATOR });
     expect(await screen.findByText('No se pudieron cargar los reportes.')).toBeInTheDocument();
   });
+
+  it('sanitiza parámetros inválidos en la URL y limpia filtros activos', async () => {
+    const api = mockApi(routes());
+    renderPage(<ReportsPage />, {
+      path: '/reports',
+      url: '/reports?status=INVALID&sortBy=nope&order=sideways&page=-5&q=bache',
+    });
+    await screen.findByRole('link', { name: 'Luminaria' });
+
+    const q0 = lastQuery(api);
+    expect(q0.get('status')).toBeNull();
+    expect(q0.get('sortBy')).toBe('createdAt');
+    expect(q0.get('order')).toBe('desc');
+    expect(q0.get('page')).toBe('1');
+    expect(q0.get('q')).toBe('bache');
+    expect(screen.getByLabelText('Buscar')).toHaveValue('bache');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
+    await waitFor(() => expect(lastQuery(api).get('q')).toBeNull());
+    expect(screen.getByLabelText('Buscar')).toHaveValue('');
+    expect(screen.queryByRole('button', { name: 'Limpiar filtros' })).not.toBeInTheDocument();
+  });
 });
 
 describe('ReportDetailPage', () => {
-  const base = (r = report({ imageUrl: '/uploads/x.png' })) => ({
+  const base = (r = report({ imageUrl: '/uploads/x.png', category: { id: CAT_UUID, name: 'Bache' } })) => ({
     'GET /reports/:id': ok(r),
+    'GET /categories': ok([{ id: CAT_UUID, name: 'Bache' }]),
     'GET /reports/:id/history': ok([{ id: 'h1', from: null, to: 'PENDING', changedBy: { id: 'ana', name: 'Ana' }, createdAt: r.createdAt }]),
     'GET /reports/:id/assignments': ok([]),
     'GET /reports/:id/comments': ok(paged([{ id: 'k1', content: 'Sigue igual', reportId: r.id, author: { id: 'ana', name: 'Ana' }, createdAt: r.createdAt }])),
@@ -150,6 +175,7 @@ describe('ReportDetailPage', () => {
     expect(screen.getByText('Solo puedes cambiar el estado de reportes asignados a ti.')).toBeInTheDocument();
     expect(screen.getByText('Otro')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Eliminar reporte' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Editar reporte' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Eliminar comentario/ })).not.toBeInTheDocument();
   });
 
@@ -157,6 +183,74 @@ describe('ReportDetailPage', () => {
     mockApi(base(report({ assignee: { id: 'op', name: 'Operador' } })));
     renderPage(<ReportDetailPage />, { path: '/reports/:id', url: '/reports/r1', as: OPERATOR });
     expect(await screen.findByLabelText('Cambiar estado')).toBeEnabled();
+  });
+
+  it('admin edita los datos del reporte y abre/cierra el lightbox de la foto', async () => {
+    let current = report({ imageUrl: '/uploads/x.png', category: { id: CAT_UUID, name: 'Bache' } });
+    const api = mockApi({
+      ...base(),
+      'GET /reports/:id': () => ok(current),
+      'PUT /reports/:id': (c) => {
+        current = {
+          ...current,
+          ...(c.body as Record<string, unknown>),
+        };
+        return ok(current);
+      },
+    });
+    renderPage(<ReportDetailPage />, { path: '/reports/:id', url: '/reports/r1' });
+    await screen.findByRole('heading', { name: 'Bache en Av. Juárez' });
+
+    // Lightbox: abrir, clicar contenido sin cerrar, Escape, volver a abrir y clic en backdrop / Cerrar
+    await userEvent.click(screen.getByRole('button', { name: 'Ampliar foto' }));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    const fullImg = within(dialog).getByRole('img');
+    await userEvent.click(fullImg);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByAltText('Foto del reporte Bache en Av. Juárez'));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('dialog'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ampliar foto' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // Admin edita el reporte
+    await userEvent.click(screen.getByRole('button', { name: 'Editar reporte' }));
+    await userEvent.clear(screen.getByLabelText(/^Título/));
+    await userEvent.type(screen.getByLabelText(/^Título/), 'Bache reparado parcialmente');
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await waitFor(() => expect(api.find('PUT', '/reports/r1')).toHaveLength(1));
+    expect(await screen.findByRole('heading', { name: 'Bache reparado parcialmente' })).toBeInTheDocument();
+  });
+
+  it('muestra error si falla eliminar comentario y pagina comentarios', async () => {
+    const api = mockApi({
+      ...base(),
+      'GET /reports/:id/comments': (c) => {
+        const p = Number(c.query.get('page') ?? 1);
+        return ok({
+          data: [{ id: `k${p}`, content: `Comentario ${p}`, reportId: 'r1', author: { id: 'ana', name: 'Ana' }, createdAt: '2026-11-20T10:00:00.000Z' }],
+          meta: { page: p, limit: 50, total: 55, totalPages: 2 },
+        });
+      },
+      'DELETE /comments/:id': apiError(500, 'ERROR', 'Error al eliminar comentario'),
+    });
+    renderPage(<ReportDetailPage />, { path: '/reports/:id', url: '/reports/r1' });
+    expect(await screen.findByText('Comentario 1')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+    expect(await screen.findByText('Comentario 2')).toBeInTheDocument();
+    expect(api.find('GET', '/reports/r1/comments').at(-1)!.query.get('page')).toBe('2');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Eliminar comentario de Ana' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Error al eliminar comentario');
   });
 
   it('404 muestra mensaje', async () => {
@@ -167,8 +261,16 @@ describe('ReportDetailPage', () => {
 });
 
 describe('NotFoundPage', () => {
-  it('enlaza al dashboard', () => {
-    renderPage(<NotFoundPage />, { path: '/no-existe' });
+  it('enlaza según el rol o sesión', () => {
+    const { unmount } = renderPage(<NotFoundPage />, { path: '/no-existe' });
     expect(screen.getByRole('link', { name: 'Ir al dashboard' })).toHaveAttribute('href', '/');
+    unmount();
+
+    const { unmount: unmountCitizen } = renderPage(<NotFoundPage />, { path: '/no-existe', as: CITIZEN });
+    expect(screen.getByRole('link', { name: 'Ir a mis reportes' })).toHaveAttribute('href', '/mis-reportes');
+    unmountCitizen();
+
+    renderPage(<NotFoundPage />, { path: '/no-existe', as: null });
+    expect(screen.getByRole('link', { name: 'Ir a iniciar sesión' })).toHaveAttribute('href', '/login');
   });
 });

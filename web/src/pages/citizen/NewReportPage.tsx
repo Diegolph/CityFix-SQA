@@ -1,8 +1,9 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createReportSchema } from '@cityfix/shared';
 import { ApiError } from '../../api/client';
 import { useCategories, useCreateReport } from '../../hooks/queries';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 
 type Field = 'title' | 'description' | 'categoryId' | 'latitude' | 'longitude' | 'image';
 
@@ -25,9 +26,12 @@ export function validateImage(file: File | null): string | null {
 }
 
 export function NewReportPage() {
+  useDocumentTitle('Nuevo reporte');
+  const uid = useId();
   const navigate = useNavigate();
   const categories = useCategories();
   const create = useCreateReport();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState({ title: '', description: '', categoryId: '', latitude: '', longitude: '' });
   const [image, setImage] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -42,8 +46,19 @@ export function NewReportPage() {
     return () => URL.revokeObjectURL(url);
   }, [image]);
 
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+  const set = (k: keyof typeof form) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm({ ...form, [k]: e.target.value });
+
+  const clearImage = () => {
+    setImage(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+    setErrors((prev) => {
+      if (!prev.image) return prev;
+      const rest = { ...prev };
+      delete rest.image;
+      return rest;
+    });
+  };
 
   const useMyLocation = () => {
     if (!navigator.geolocation) return setGeoError('Tu navegador no permite obtener la ubicación.');
@@ -73,7 +88,9 @@ export function NewReportPage() {
     if (!parsed.success) {
       for (const k of Object.keys(parsed.error.flatten().fieldErrors) as (keyof typeof MESSAGES)[]) next[k] = MESSAGES[k];
     }
-    if ((form.latitude === '') !== (form.longitude === '')) next.longitude = 'Escribe latitud y longitud, o deja ambas vacías.';
+    if ((form.latitude.trim() === '') !== (form.longitude.trim() === '')) {
+      next.longitude = 'Escribe latitud y longitud, o deja ambas vacías.';
+    }
     const imageError = validateImage(image);
     if (imageError) next.image = imageError;
     setErrors(next);
@@ -97,11 +114,14 @@ export function NewReportPage() {
     <>
       <header className="page-header"><h1>Nuevo reporte</h1></header>
       <form className="card report-form" onSubmit={onSubmit} noValidate>
-        <label>
-          Título
-          <input value={form.title} onChange={set('title')} maxLength={120} placeholder="Ej. Bache frente al mercado" {...aria('title')} />
-          {err('title')}
-        </label>
+        <div className="field">
+          <label htmlFor={`${uid}-title`}>Título</label>
+          <input id={`${uid}-title`} value={form.title} onChange={set('title')} maxLength={120} placeholder="Ej. Bache frente al mercado" {...aria('title')} />
+          <div className="field-meta">
+            {err('title')}
+            <span className="muted small char-count">{form.title.length}/120</span>
+          </div>
+        </div>
         <label>
           Categoría
           <select value={form.categoryId} onChange={set('categoryId')} {...aria('categoryId')}>
@@ -110,11 +130,14 @@ export function NewReportPage() {
           </select>
           {err('categoryId')}
         </label>
-        <label>
-          Descripción
-          <textarea value={form.description} onChange={set('description')} maxLength={2000} placeholder="¿Qué pasa y desde cuándo? Da referencias del lugar." {...aria('description')} />
-          {err('description')}
-        </label>
+        <div className="field">
+          <label htmlFor={`${uid}-description`}>Descripción</label>
+          <textarea id={`${uid}-description`} value={form.description} onChange={set('description')} maxLength={2000} placeholder="¿Qué pasa y desde cuándo? Da referencias del lugar." {...aria('description')} />
+          <div className="field-meta">
+            {err('description')}
+            <span className="muted small char-count">{form.description.length}/2000</span>
+          </div>
+        </div>
 
         <fieldset>
           <legend>Ubicación (opcional)</legend>
@@ -146,10 +169,15 @@ export function NewReportPage() {
 
         <label>
           Foto (opcional · JPG, PNG o WebP, máx. 5 MB)
-          <input type="file" accept={IMAGE_TYPES.join(',')} onChange={(e) => setImage(e.target.files?.[0] ?? null)} {...aria('image')} />
+          <input ref={fileInputRef} type="file" accept={IMAGE_TYPES.join(',')} onChange={(e) => setImage(e.target.files?.[0] ?? null)} {...aria('image')} />
           {err('image')}
         </label>
-        {preview && <img src={preview} alt="Vista previa de la foto" className="report-img preview" />}
+        {(image || preview) && (
+          <div className="preview-wrap">
+            {preview && <img src={preview} alt="Vista previa de la foto" className="report-img preview" />}
+            <button type="button" className="btn btn-ghost small" onClick={clearImage}>Quitar foto</button>
+          </div>
+        )}
 
         {serverError && <p className="error" role="alert">{serverError}</p>}
         <button className="btn btn-primary" type="submit" disabled={create.isPending}>

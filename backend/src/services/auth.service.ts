@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import crypto from 'node:crypto';
 import type { AuthResponse, LoginDto, RegisterDto, TokenPair, UserDto } from '@cityfix/shared';
-import type { User } from '@prisma/client';
+import type { Prisma, User } from '@prisma/client';
 import { env } from '../config/env';
 import { AppError } from '../lib/AppError';
 import { prisma } from '../lib/prisma';
@@ -17,14 +17,21 @@ export const toUserDto = (u: User): UserDto => ({
   id: u.id, name: u.name, email: u.email, role: u.role, createdAt: u.createdAt.toISOString(),
 });
 
-async function issueTokens(user: User, familyId: string): Promise<TokenPair & { id: string }> {
+async function issueTokens(
+  user: User,
+  familyId: string,
+  db: Prisma.TransactionClient = prisma,
+): Promise<TokenPair & { id: string }> {
   const refreshToken = generateRefreshToken();
-  const row = await refreshTokenRepo.create({
-    userId: user.id,
-    familyId,
-    tokenHash: hashToken(refreshToken),
-    expiresAt: new Date(Date.now() + env.REFRESH_TTL_DAYS * 86_400_000),
-  });
+  const row = await refreshTokenRepo.create(
+    {
+      userId: user.id,
+      familyId,
+      tokenHash: hashToken(refreshToken),
+      expiresAt: new Date(Date.now() + env.REFRESH_TTL_DAYS * 86_400_000),
+    },
+    db,
+  );
   return { id: row.id, accessToken: signAccessToken(user.id, user.role), refreshToken };
 }
 
@@ -65,8 +72,11 @@ export const authService = {
       await refreshTokenRepo.revokeFamily(stored.familyId);
       throw AppError.unauthorized('Refresh token reutilizado; sesión revocada');
     }
-    const next = await issueTokens(stored.user, stored.familyId);
-    await prisma.refreshToken.update({ where: { id: stored.id }, data: { replacedById: next.id } });
+    const next = await prisma.$transaction(async (tx) => {
+      const issued = await issueTokens(stored.user, stored.familyId, tx);
+      await tx.refreshToken.update({ where: { id: stored.id }, data: { replacedById: issued.id } });
+      return issued;
+    });
     return { accessToken: next.accessToken, refreshToken: next.refreshToken };
   },
 

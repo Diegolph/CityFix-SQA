@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useAppDispatch, useAppSelector } from '../store';
 import { homeFor, login } from '../store/sessionSlice';
 
 export function LoginPage() {
+  useDocumentTitle('Iniciar sesión');
   const dispatch = useAppDispatch();
   const { status, error, user } = useAppSelector((s) => s.session);
   const location = useLocation();

@@ -1,0 +1,50 @@
+# Stack completo de CityFix (PostgreSQL + API + Web). Para solo BD en dev usar docker-compose.dev.yml.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-cityfix}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cityfix}
+      POSTGRES_DB: ${POSTGRES_DB:-cityfix}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-cityfix} -d $${POSTGRES_DB:-cityfix}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-cityfix}:${POSTGRES_PASSWORD:-cityfix}@db:5432/${POSTGRES_DB:-cityfix}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-cityfix-dev-compose-secret-min-32-chars}
+      PORT: 3000
+      UPLOAD_DIR: /app/backend/uploads
+      TRUST_PROXY: 1
+    volumes:
+      - uploads:/app/backend/uploads
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    environment:
+      BACKEND_URL: http://backend:3000
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  uploads:

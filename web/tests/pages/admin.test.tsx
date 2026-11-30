@@ -68,6 +68,18 @@ describe('CategoriesPage', () => {
     await userEvent.click(screen.getAllByRole('button', { name: 'Eliminar' })[1]!);
     await waitFor(() => expect(api.find('DELETE', '/categories/c2')).toHaveLength(1));
   });
+
+  it('muestra carga, vacío y error si falla la petición', async () => {
+    mockApi({ 'GET /categories': ok([]) });
+    const { unmount } = renderPage(<CategoriesPage />, { path: '/categories' });
+    expect(screen.getByText('Cargando…')).toBeInTheDocument();
+    expect(await screen.findByText('Todavía no hay categorías.')).toBeInTheDocument();
+    unmount();
+
+    mockApi({ 'GET /categories': apiError(500, 'ERROR') });
+    renderPage(<CategoriesPage />, { path: '/categories' });
+    expect(await screen.findByText('No se pudieron cargar las categorías.')).toBeInTheDocument();
+  });
 });
 
 describe('UsersPage', () => {

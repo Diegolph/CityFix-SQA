@@ -25,6 +25,7 @@ export const userRepo = {
           await tx.report.updateMany({ where: { id: { in: reports.map((r) => r.id) } }, data: { assigneeId: null } });
         }
       }
+      await tx.refreshToken.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } });
       return user;
     }),
   create: (data: { name: string; email: string; passwordHash: string }) => prisma.user.create({ data }),

@@ -4,11 +4,13 @@ import { reportsApi } from '../api/endpoints';
 import { Pagination } from '../components/Pagination';
 import { useUpdateRole, useUsers } from '../hooks/queries';
 import { useDebounced } from '../hooks/useDebounced';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { ROLE_LABEL, errorMessage, formatDate } from '../lib/format';
 import { useCurrentUser } from '../lib/permissions';
 import { roleChangeMessage } from '../lib/timeline';
 
 export function UsersPage() {
+  useDocumentTitle('Usuarios');
   const me = useCurrentUser();
   const [role, setRole] = useState<Role | ''>('');
   const [search, setSearch] = useState('');

@@ -26,7 +26,7 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
-      command: 'npx tsx src/server.ts',
+      command: 'npx prisma migrate deploy && npx tsx src/server.ts',
       cwd: '../backend',
       url: `${API_URL}/health`,
       reuseExistingServer: !process.env.CI,

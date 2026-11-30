@@ -1,55 +1,47 @@
-import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { REPORT_STATUSES, type ReportStatus } from '@cityfix/shared';
+import { REPORT_STATUSES } from '@cityfix/shared';
 import { Pagination } from '../components/Pagination';
 import { StatusBadge } from '../components/StatusBadge';
 import { useCategories, useReports, useStaff } from '../hooks/queries';
-import { useDebounced } from '../hooks/useDebounced';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useSearchSync } from '../hooks/useSearchSync';
 import { can, useCurrentUser } from '../lib/permissions';
 import type { ReportFilters } from '../api/endpoints';
 import { STATUS_LABEL, formatDate } from '../lib/format';
+import { applyPatch, oneOf, sanitizePage } from '../lib/urlParams';
 
-function applyPatch(prev: URLSearchParams, patch: Record<string, string | undefined>) {
-  const next = new URLSearchParams(prev);
-  for (const [k, v] of Object.entries(patch)) {
-    if (v) next.set(k, v);
-    else next.delete(k);
-  }
-  if (!('page' in patch)) next.delete('page'); // cualquier filtro nuevo vuelve a la página 1
-  return next;
-}
-
+const SORT_FIELDS = ['createdAt', 'updatedAt', 'status'] as const;
+const ORDERS = ['asc', 'desc'] as const;
 const SORTS = { createdAt: 'Fecha de creación', updatedAt: 'Última actualización', status: 'Estado' } as const;
 
 export function ReportsPage() {
+  useDocumentTitle('Reportes');
   // Los filtros viven en la URL: se pueden compartir y sobreviven al botón "atrás".
   const [params, setParams] = useSearchParams();
   const filters: ReportFilters = {
-    status: (params.get('status') as ReportStatus | null) ?? undefined,
-    categoryId: params.get('categoryId') ?? undefined,
-    assigneeId: params.get('assigneeId') ?? undefined,
-    q: params.get('q') ?? undefined,
-    sortBy: (params.get('sortBy') as ReportFilters['sortBy']) ?? 'createdAt',
-    order: (params.get('order') as ReportFilters['order']) ?? 'desc',
-    page: Number(params.get('page') ?? 1),
+    status: oneOf(params.get('status'), REPORT_STATUSES),
+    categoryId: params.get('categoryId') || undefined,
+    assigneeId: params.get('assigneeId') || undefined,
+    q: params.get('q')?.trim() || undefined,
+    sortBy: oneOf(params.get('sortBy'), SORT_FIELDS) ?? 'createdAt',
+    order: oneOf(params.get('order'), ORDERS) ?? 'desc',
+    page: sanitizePage(params.get('page')),
     limit: 20,
   };
   const reports = useReports(filters);
   const categories = useCategories();
   const user = useCurrentUser();
   const staff = useStaff(can.manageCatalog(user));
-  const [search, setSearch] = useState(filters.q ?? '');
+  const [search, setSearch] = useSearchSync(filters.q, setParams);
 
   const update = (patch: Record<string, string | undefined>) =>
     setParams((prev) => applyPatch(prev, patch));
 
-  // Búsqueda con debounce: la URL (y la petición) cambia 300 ms después de dejar de escribir.
-  const debouncedSearch = useDebounced(search.trim());
-  useEffect(() => {
-    setParams((prev) =>
-      (prev.get('q') ?? '') === debouncedSearch ? prev : applyPatch(prev, { q: debouncedSearch || undefined }),
-    );
-  }, [debouncedSearch, setParams]);
+  const hasFilters = Boolean(filters.status || filters.categoryId || filters.assigneeId || filters.q);
+  const clearFilters = () => {
+    setSearch('');
+    update({ status: undefined, categoryId: undefined, assigneeId: undefined, q: undefined, page: undefined });
+  };
 
   return (
     <>
@@ -80,6 +72,11 @@ export function ReportsPage() {
         <button className="btn" onClick={() => update({ order: filters.order === 'desc' ? 'asc' : 'desc' })} aria-label="Cambiar orden">
           {filters.order === 'desc' ? '↓ Desc' : '↑ Asc'}
         </button>
+        {hasFilters && (
+          <button type="button" className="btn btn-ghost filters-clear" onClick={clearFilters}>
+            Limpiar filtros
+          </button>
+        )}
       </div>
 
       {reports.isError && <p className="error">No se pudieron cargar los reportes.</p>}

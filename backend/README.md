@@ -21,6 +21,7 @@ Variables de entorno (validadas con Zod al arrancar): `DATABASE_URL`, `JWT_ACCES
 ## Convenciones
 
 - Base URL: `/api`. JSON salvo `POST /reports` (multipart).
+- Healthcheck: `GET /api/health` (público) verifica conexión con PostgreSQL (`200 { "status": "ok" }` o `503` si la BD no responde).
 - Autenticación: `Authorization: Bearer <accessToken>`.
 - IDs: UUID. Fechas: ISO 8601.
 - Paginación: `?page=1&limit=20` (limit máx. 100) → `{ data: [...], meta: { page, limit, total, totalPages } }`.
@@ -78,8 +79,8 @@ Variables de entorno (validadas con Zod al arrancar): `DATABASE_URL`, `JWT_ACCES
 |---|---|---|
 | `GET /reports` | público | Filtros: `status`, `categoryId`, `authorId`, `assigneeId` (UUID o `none` = sin asignar), `q` (título/descripción), `sortBy` (`createdAt\|updatedAt\|status`), `order` (`asc\|desc`), `page`, `limit` |
 | `GET /reports/:id` | público | |
-| `POST /reports` | ciudadano/admin | **multipart/form-data**: `title` (3–120), `description` (10–2000), `categoryId`, `latitude?`, `longitude?`, `image?` |
-| `PUT /reports/:id` | dueño o admin | `{ title?, description?, categoryId? }`. El dueño solo mientras esté `PENDING` |
+| `POST /reports` | autenticado | **multipart/form-data**: `title` (3–120), `description` (10–2000), `categoryId`, `latitude?`, `longitude?`, `image?` |
+| `PUT /reports/:id` | dueño o admin | `{ title?, description?, categoryId?, latitude?, longitude? }` (`null` limpia la coordenada). El dueño solo mientras esté `PENDING` |
 | `PATCH /reports/:id/status` | admin u operador | `{ status }`; registra historial. 400 si ya tiene ese estado. El operador solo en reportes asignados a él |
 | `PATCH /reports/:id/assignee` | admin | `{ assigneeId }` (UUID de un operador/admin, o `null` para quitar). 400 si es ciudadano o no existe |
 | `DELETE /reports/:id` | dueño o admin | 204; borra también la imagen |
@@ -134,3 +135,19 @@ src/middlewares   authenticate, requireRole, validate(zod), upload, rateLimit, e
 src/lib           AppError, asyncHandler, paginación, archivos
 tests/            Supertest contra cityfix_test
 ```
+
+## Docker
+
+`backend/Dockerfile` usa build multi-stage con `node:22-alpine`, ejecuta como usuario no-root (`node`), aplica
+`prisma migrate deploy` al arrancar y expone el puerto `3000`. El contexto de build es la **raíz** del monorepo:
+
+```bash
+docker build -f backend/Dockerfile -t cityfix-backend .
+docker run -p 3000:3000 \
+  -e DATABASE_URL=postgresql://cityfix:cityfix@host.docker.internal:5432/cityfix \
+  -e JWT_ACCESS_SECRET=cambia-este-secreto-de-al-menos-32-caracteres \
+  cityfix-backend
+```
+
+En el stack completo (`docker-compose.yml` en la raíz) se levanta junto con PostgreSQL y nginx;
+para ejecutar el seed dentro del contenedor: `docker compose exec backend npm run db:seed`.

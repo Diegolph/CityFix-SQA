@@ -1,9 +1,12 @@
+import type { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 
 export const refreshTokenRepo = {
   findByHash: (tokenHash: string) => prisma.refreshToken.findUnique({ where: { tokenHash }, include: { user: true } }),
-  create: (data: { userId: string; familyId: string; tokenHash: string; expiresAt: Date }) =>
-    prisma.refreshToken.create({ data }),
+  create: (
+    data: { userId: string; familyId: string; tokenHash: string; expiresAt: Date },
+    db: Prisma.TransactionClient = prisma,
+  ) => db.refreshToken.create({ data }),
   revokeFamily: (familyId: string) =>
     prisma.refreshToken.updateMany({ where: { familyId, revokedAt: null }, data: { revokedAt: new Date() } }),
   revokeAllForUser: (userId: string) =>
