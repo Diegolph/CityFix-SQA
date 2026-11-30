@@ -1,4 +1,6 @@
 # Stack completo de CityFix (PostgreSQL + API + Web). Para solo BD en dev usar docker-compose.dev.yml.
+name: cityfix-stack
+
 services:
   db:
     image: postgres:16-alpine
@@ -25,7 +27,7 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-cityfix}:${POSTGRES_PASSWORD:-cityfix}@db:5432/${POSTGRES_DB:-cityfix}
-      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-cityfix-dev-compose-secret-min-32-chars}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Define JWT_ACCESS_SECRET (32 caracteres o más) en el archivo .env de la raíz}
       PORT: 3000
       UPLOAD_DIR: /app/backend/uploads
       TRUST_PROXY: 1
