@@ -2,6 +2,7 @@
 // Requiere antes `seed.ts` (categorías, admin y operador). NO usar en producción: contraseñas conocidas.
 import { PrismaClient, type ReportStatus } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import municipalities from '../src/data/municipios.json';
 
 const prisma = new PrismaClient();
 const PASSWORD = 'Demo1234!';
@@ -23,6 +24,12 @@ const places: [string, number, number][] = [
   ['Ciudad Universitaria', 17.0467, -96.7106],
   ['la avenida Símbolos Patrios', 17.0418, -96.7224],
   ['el barrio de Trinidad de las Huertas', 17.0525, -96.7189],
+  // centros de municipios vecinos, tomados de los datos de límites
+  ...(['Santa Lucía del Camino', 'Santa Cruz Xoxocotlán', 'San Antonio de la Cal', 'Santa María Atzompa', 'Santa María del Tule']
+    .map((name): [string, number, number] => {
+      const [lat, lng] = municipalities.features.find((f) => f.properties.name === name)!.properties.center;
+      return [name, lat, lng];
+    })),
 ];
 
 const problems: Record<string, [string, string][]> = {

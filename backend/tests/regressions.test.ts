@@ -6,6 +6,13 @@ describe('regresiones', () => {
   beforeAll(resetDb);
   afterAll(() => prisma.$disconnect());
 
+  it('entrega los límites municipales como GeoJSON', async () => {
+    const res = await api().get('/api/geo/municipalities');
+    expect(res.status).toBe(200);
+    expect(res.body.features).toHaveLength(15);
+    expect(res.body.features[0].properties.name).toBe('Oaxaca de Juárez');
+  });
+
   it('el mapa solo trae reportes con ubicación y respeta los filtros', async () => {
     const a = await makeUser('CITIZEN', 'map@r.local');
     const cat = await prisma.category.create({ data: { name: 'Mapa' } });

@@ -98,6 +98,11 @@ curl -X POST http://localhost:3000/api/reports \
   -F categoryId=$CAT -F latitude=17.0607 -F longitude=-96.7253 -F image=@foto.png
 ```
 
+## Límites municipales
+
+`GET /geo/municipalities` (público): GeoJSON de 15 municipios de la zona metropolitana de Oaxaca
+(`properties: { name, osmId, center:[lat,lng] }`). Fuente: OpenStreetMap, licencia ODbL (mostrar atribución).
+
 ## Comments
 
 `CommentDto`: `{ id, content, reportId, author:{id,name}, createdAt }`.

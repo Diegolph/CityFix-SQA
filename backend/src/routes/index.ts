@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma';
+import { geoRouter } from './geo.routes';
 import { authRouter } from './auth.routes';
 import { categoryRouter } from './category.routes';
 import { commentRouter, reportRouter } from './report.routes';
@@ -21,3 +22,4 @@ apiRouter.use('/reports', reportRouter);
 apiRouter.use('/comments', commentRouter);
 apiRouter.use('/stats', statsRouter);
 apiRouter.use('/users', userRouter);
+apiRouter.use('/geo', geoRouter);
