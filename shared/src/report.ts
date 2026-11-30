@@ -28,6 +28,8 @@ export const createReportSchema = z
     categoryId: z.string().uuid(),
     latitude: optionalCoord(-90, 90),
     longitude: optionalCoord(-180, 180),
+    /** Clave de idempotencia opcional para reintentos desde móvil. */
+    clientId: z.string().uuid().optional(),
   })
   .refine((v) => (v.latitude === undefined) === (v.longitude === undefined), {
     message: 'Indica latitud y longitud juntas',
@@ -72,6 +74,11 @@ export const listReportsSchema = paginationSchema.extend({
   order: z.enum(['asc', 'desc']).default('desc'),
 });
 export type ListReportsQuery = z.infer<typeof listReportsSchema>;
+
+/** Mapa: mismos filtros, sin paginación. */
+export const mapReportsSchema = listReportsSchema.omit({ page: true, limit: true, sortBy: true, order: true });
+export type MapReportsQuery = z.infer<typeof mapReportsSchema>;
+export const MAP_REPORTS_LIMIT = 1000;
 
 export interface ReportDto {
   id: string;

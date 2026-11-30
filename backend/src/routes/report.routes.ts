@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import {
-  assignReportSchema, createCommentSchema, createReportSchema, idParamSchema, listReportsSchema, paginationSchema,
+  assignReportSchema, createCommentSchema, createReportSchema, idParamSchema, listReportsSchema, mapReportsSchema, paginationSchema,
   updateReportSchema, updateStatusSchema,
 } from '@cityfix/shared';
 import { reportController as c } from '../controllers/report.controller';
@@ -12,6 +12,7 @@ export const reportRouter = Router();
 const id = validate(idParamSchema, 'params');
 
 reportRouter.get('/', validate(listReportsSchema, 'query'), c.list);
+reportRouter.get('/map', validate(mapReportsSchema, 'query'), c.map);
 reportRouter.post('/', authenticate, ...uploadImage, validate(createReportSchema), c.create);
 reportRouter.get('/:id', id, c.get);
 reportRouter.put('/:id', authenticate, id, validate(updateReportSchema), c.update);

@@ -18,6 +18,8 @@ export const reportRepo = {
     ]);
     return { rows, total };
   },
+  findByClientId: (authorId: string, clientId: string) =>
+    prisma.report.findUnique({ where: { authorId_clientId: { authorId, clientId } }, include: reportInclude }),
   findById: (id: string) => prisma.report.findUnique({ where: { id }, include: reportInclude }),
   create: (data: Prisma.ReportUncheckedCreateInput) =>
     prisma.report.create({

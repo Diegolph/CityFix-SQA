@@ -1,7 +1,8 @@
 import type { Prisma } from '@prisma/client';
 import type {
-  AssignmentHistoryDto, AssignReportDto, CreateReportDto, ListReportsQuery, ReportDto, Role, StatusHistoryDto, UpdateReportDto, UpdateStatusDto,
+  AssignmentHistoryDto, AssignReportDto, MapReportsQuery, CreateReportDto, ListReportsQuery, ReportDto, Role, StatusHistoryDto, UpdateReportDto, UpdateStatusDto,
 } from '@cityfix/shared';
+import { MAP_REPORTS_LIMIT } from '@cityfix/shared';
 import { AppError } from '../lib/AppError';
 import { imageUrlFor, removeUpload } from '../lib/files';
 import { paginate } from '../lib/pagination';
@@ -28,25 +29,42 @@ function assertCanModify(report: ReportRow, actor: Actor) {
   if (actor.role !== 'ADMIN' && report.author.id !== actor.id) throw AppError.forbidden('No es tu reporte');
 }
 
+function buildWhere(q: MapReportsQuery): Prisma.ReportWhereInput {
+  return {
+    status: q.status, categoryId: q.categoryId, authorId: q.authorId,
+    ...(q.assigneeId && { assigneeId: q.assigneeId === 'none' ? null : q.assigneeId }),
+    ...(q.q && {
+      OR: [
+        { title: { contains: q.q, mode: 'insensitive' } },
+        { description: { contains: q.q, mode: 'insensitive' } },
+      ],
+    }),
+  };
+}
+
 export const reportService = {
   async list(q: ListReportsQuery) {
-    const where: Prisma.ReportWhereInput = {
-      status: q.status, categoryId: q.categoryId, authorId: q.authorId,
-      ...(q.assigneeId && { assigneeId: q.assigneeId === 'none' ? null : q.assigneeId }),
-      ...(q.q && {
-        OR: [
-          { title: { contains: q.q, mode: 'insensitive' } },
-          { description: { contains: q.q, mode: 'insensitive' } },
-        ],
-      }),
-    };
+    const where = buildWhere(q);
     const { rows, total } = await reportRepo.list(where, { [q.sortBy]: q.order }, (q.page - 1) * q.limit, q.limit);
     return paginate(rows.map(toReportDto), total, q.page, q.limit);
+  },
+
+  /** Reportes con ubicación, para pintar el mapa (los más recientes primero). */
+  async map(q: MapReportsQuery) {
+    const where = { ...buildWhere(q), latitude: { not: null }, longitude: { not: null } };
+    const { rows } = await reportRepo.list(where, { createdAt: 'desc' }, 0, MAP_REPORTS_LIMIT);
+    return rows.map(toReportDto);
   },
 
   async get(id: string) { return toReportDto(await getOrThrow(id)); },
 
   async create(dto: CreateReportDto, authorId: string, filename?: string) {
+    // reintento de un envío que ya llegó: se devuelve el original y se descarta la foto repetida
+    const existing = dto.clientId ? await reportRepo.findByClientId(authorId, dto.clientId) : null;
+    if (existing) {
+      if (filename) await removeUpload(imageUrlFor(filename));
+      return toReportDto(existing);
+    }
     if (!(await categoryRepo.findById(dto.categoryId))) throw AppError.badRequest('La categoría no existe');
     const created = await reportRepo.create({
       ...dto, authorId, imageUrl: filename ? imageUrlFor(filename) : null,

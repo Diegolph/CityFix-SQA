@@ -6,6 +6,37 @@ describe('regresiones', () => {
   beforeAll(resetDb);
   afterAll(() => prisma.$disconnect());
 
+  it('el mapa solo trae reportes con ubicación y respeta los filtros', async () => {
+    const a = await makeUser('CITIZEN', 'map@r.local');
+    const cat = await prisma.category.create({ data: { name: 'Mapa' } });
+    const base = { description: 'Descripción de prueba', categoryId: cat.id, authorId: a.user.id };
+    await prisma.report.create({ data: { ...base, title: 'Con punto', latitude: 17.06, longitude: -96.72 } });
+    await prisma.report.create({ data: { ...base, title: 'Sin punto' } });
+
+    const res = await api().get(`/api/reports/map?categoryId=${cat.id}`);
+    expect(res.status).toBe(200);
+    expect(res.body.map((r: { title: string }) => r.title)).toEqual(['Con punto']);
+    expect((await api().get(`/api/reports/map?categoryId=${cat.id}&status=RESOLVED`)).body).toEqual([]);
+    expect((await api().get('/api/reports/map?status=NOPE')).status).toBe(400);
+  });
+
+  it('reintentar con el mismo clientId no duplica el reporte; otro usuario sí crea el suyo', async () => {
+    const a = await makeUser('CITIZEN', 'idem-a@r.local');
+    const b = await makeUser('CITIZEN', 'idem-b@r.local');
+    const cat = await prisma.category.create({ data: { name: 'Idempotencia' } });
+    const clientId = '11111111-1111-4111-8111-111111111111';
+    const send = (u: typeof a) =>
+      api().post('/api/reports').set(u.auth).field('title', 'Offline')
+        .field('description', 'Creado sin conexión').field('categoryId', cat.id).field('clientId', clientId);
+
+    const first = await send(a);
+    const retry = await send(a);
+    expect(first.status).toBe(201);
+    expect(retry.body.id).toBe(first.body.id);
+    expect((await send(b)).body.id).not.toBe(first.body.id);
+    expect(await prisma.report.count({ where: { categoryId: cat.id } })).toBe(2);
+  });
+
   it('bajar a ciudadano quita sus asignaciones y ya no puede cambiar estados', async () => {
     const admin = await makeUser('ADMIN', 'admin@r.local');
     const op = await makeUser('OPERATOR', 'op@r.local');

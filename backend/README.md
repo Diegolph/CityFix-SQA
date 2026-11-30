@@ -78,8 +78,9 @@ Variables de entorno (validadas con Zod al arrancar): `DATABASE_URL`, `JWT_ACCES
 | Ruta | Acceso | Notas |
 |---|---|---|
 | `GET /reports` | público | Filtros: `status`, `categoryId`, `authorId`, `assigneeId` (UUID o `none` = sin asignar), `q` (título/descripción), `sortBy` (`createdAt\|updatedAt\|status`), `order` (`asc\|desc`), `page`, `limit` |
+| `GET /reports/map` | público | Reportes con ubicación, sin paginar (máx. 1000, recientes primero) → `ReportDto[]`. Filtros: `status`, `categoryId`, `authorId`, `assigneeId`, `q` |
 | `GET /reports/:id` | público | |
-| `POST /reports` | autenticado | **multipart/form-data**: `title` (3–120), `description` (10–2000), `categoryId`, `latitude?`, `longitude?`, `image?` |
+| `POST /reports` | autenticado | **multipart/form-data**: `title` (3–120), `description` (10–2000), `categoryId`, `latitude?`, `longitude?`, `image?`, `clientId?` (UUID; si se repite, devuelve el reporte ya creado en vez de duplicarlo) |
 | `PUT /reports/:id` | dueño o admin | `{ title?, description?, categoryId?, latitude?, longitude? }` (`null` limpia la coordenada). El dueño solo mientras esté `PENDING` |
 | `PATCH /reports/:id/status` | admin u operador | `{ status }`; registra historial. 400 si ya tiene ese estado. El operador solo en reportes asignados a él |
 | `PATCH /reports/:id/assignee` | admin | `{ assigneeId }` (UUID de un operador/admin, o `null` para quitar). 400 si es ciudadano o no existe |

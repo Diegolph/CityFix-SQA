@@ -48,6 +48,8 @@ model Report {
   title       String
   description String
   imageUrl    String?
+  // Id generado por el cliente: reintentar un envío (modo sin conexión) no duplica el reporte.
+  clientId    String?
   latitude    Float?
   longitude   Float?
   status      ReportStatus    @default(PENDING)
@@ -70,6 +72,7 @@ model Report {
   @@index([assigneeId])
   @@index([createdAt])
   @@index([updatedAt])
+  @@unique([authorId, clientId])
 }
 
 model Comment {

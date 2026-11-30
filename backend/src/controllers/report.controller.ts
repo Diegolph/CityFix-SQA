@@ -1,10 +1,11 @@
-import type { ListReportsQuery } from '@cityfix/shared';
+import type { ListReportsQuery, MapReportsQuery } from '@cityfix/shared';
 import { asyncHandler } from '../lib/asyncHandler';
 import { commentService } from '../services/comment.service';
 import { reportService } from '../services/report.service';
 
 export const reportController = {
   list: asyncHandler(async (req, res) => res.json(await reportService.list(req.query as unknown as ListReportsQuery))),
+  map: asyncHandler(async (req, res) => res.json(await reportService.map(req.query as unknown as MapReportsQuery))),
   get: asyncHandler(async (req, res) => res.json(await reportService.get(req.params.id))),
   create: asyncHandler(async (req, res) =>
     res.status(201).json(await reportService.create(req.body, req.user!.id, req.file?.filename))),
