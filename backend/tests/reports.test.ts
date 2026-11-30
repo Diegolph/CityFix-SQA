@@ -31,12 +31,12 @@ describe('reports + comments', () => {
 
     const res = await create(alice, 'Bache grande').field('latitude', '17.0607').field('longitude', '-96.7253');
     expect(res.status).toBe(201);
-    expect(res.body).toMatchObject({ status: 'PENDING', latitude: 17.0607, imageUrl: null, author: { id: alice.user.id } });
+    expect(res.body).toMatchObject({ status: 'OPEN', latitude: 17.0607, imageUrl: null, author: { id: alice.user.id } });
     reportId = res.body.id;
 
-    const hist = await api().get(`/api/reports/${reportId}/history`);
+    const hist = await api().get(`/api/reports/${reportId}/history`).set(alice.auth);
     expect(hist.body).toHaveLength(1);
-    expect(hist.body[0]).toMatchObject({ from: null, to: 'PENDING' });
+    expect(hist.body[0]).toMatchObject({ from: null, to: 'OPEN' });
   });
 
   it('sube imagen válida y rechaza falsas / tipos no permitidos', async () => {
@@ -44,7 +44,7 @@ describe('reports + comments', () => {
     expect(ok.status).toBe(201);
     expect(ok.body.imageUrl).toMatch(/^\/uploads\/.+\.png$/);
     expect(fs.existsSync(path.join('tests/.uploads', path.basename(ok.body.imageUrl)))).toBe(true);
-    expect((await api().get(ok.body.imageUrl)).status).toBe(200);
+    expect((await api().get(ok.body.imageUrl)).status).toBe(200); // las fotos siguen públicas
 
     const fake = await create(alice, 'Falsa').attach('image', Buffer.from('no soy png'), { filename: 'a.png', contentType: 'image/png' });
     expect(fake.status).toBe(400);
@@ -64,25 +64,25 @@ describe('reports + comments', () => {
     await create(bob, 'Basura acumulada', otherCatId);
     await create(bob, 'Otra basura', otherCatId);
 
-    const all = await api().get('/api/reports?limit=2&page=1');
+    const all = await api().get('/api/reports?limit=2&page=1').set(bob.auth);
     expect(all.body.data).toHaveLength(2);
     expect(all.body.meta).toMatchObject({ page: 1, limit: 2, total: 3, totalPages: 2 });
 
-    expect((await api().get(`/api/reports?categoryId=${otherCatId}`)).body.meta.total).toBe(2);
-    expect((await api().get(`/api/reports?authorId=${alice.user.id}`)).body.meta.total).toBe(1);
-    expect((await api().get('/api/reports?q=BACHE')).body.data[0].title).toBe('Bache grande');
-    expect((await api().get('/api/reports?status=RESOLVED')).body.meta.total).toBe(0);
-    const asc = await api().get('/api/reports?order=asc');
+    expect((await api().get(`/api/reports?categoryId=${otherCatId}`).set(bob.auth)).body.meta.total).toBe(2);
+    expect((await api().get(`/api/reports?authorId=${alice.user.id}`).set(bob.auth)).body.meta.total).toBe(1);
+    expect((await api().get('/api/reports?q=BACHE').set(bob.auth)).body.data[0].title).toBe('Bache grande');
+    expect((await api().get('/api/reports?status=RESOLVED').set(bob.auth)).body.meta.total).toBe(0);
+    const asc = await api().get('/api/reports?order=asc').set(bob.auth);
     expect(asc.body.data[0].title).toBe('Bache grande');
-    expect((await api().get('/api/reports?limit=1000')).status).toBe(400);
+    expect((await api().get('/api/reports?limit=1000').set(bob.auth)).status).toBe(400);
   });
 
   it('get por id y 404', async () => {
-    expect((await api().get(`/api/reports/${reportId}`)).body.id).toBe(reportId);
-    expect((await api().get('/api/reports/00000000-0000-4000-8000-000000000000')).status).toBe(404);
+    expect((await api().get(`/api/reports/${reportId}`).set(bob.auth)).body.id).toBe(reportId);
+    expect((await api().get('/api/reports/00000000-0000-4000-8000-000000000000').set(bob.auth)).status).toBe(404);
   });
 
-  it('solo el dueño (o admin) edita; ciudadano solo si está pendiente', async () => {
+  it('solo el dueño (o admin) edita; ciudadano solo si está abierto', async () => {
     const put = (u: U, body: object) => api().put(`/api/reports/${reportId}`).set(u.auth).send(body);
     expect((await put(bob, { title: 'Hack' })).status).toBe(403);
     expect((await put(alice, {})).status).toBe(400);
@@ -90,19 +90,20 @@ describe('reports + comments', () => {
     expect((await put(admin, { title: 'Bache admin' })).status).toBe(200);
   });
 
-  it('cambio de estado: solo admin, genera historial', async () => {
+  it('cambio de estado: solo personal, genera historial', async () => {
     const patch = (u: U, status: string) =>
       api().patch(`/api/reports/${reportId}/status`).set(u.auth).send({ status });
     expect((await patch(alice, 'RESOLVED')).status).toBe(403);
-    expect((await patch(admin, 'PENDING')).status).toBe(400);
+    expect((await patch(admin, 'OPEN')).status).toBe(400); // ya está abierto
+    expect((await patch(admin, 'ASSIGNED')).status).toBe(400); // sin responsable
     expect((await patch(admin, 'BOGUS')).status).toBe(400);
     expect((await patch(admin, 'IN_PROGRESS')).body.status).toBe('IN_PROGRESS');
 
-    const hist = (await api().get(`/api/reports/${reportId}/history`)).body;
-    expect(hist.map((h: StatusHistoryDto) => h.to)).toEqual(['PENDING', 'IN_PROGRESS']);
-    expect(hist[1]).toMatchObject({ from: 'PENDING', changedBy: { id: admin.user.id } });
+    const hist = (await api().get(`/api/reports/${reportId}/history`).set(admin.auth)).body;
+    expect(hist.map((h: StatusHistoryDto) => h.to)).toEqual(['OPEN', 'IN_PROGRESS']);
+    expect(hist[1]).toMatchObject({ from: 'OPEN', changedBy: { id: admin.user.id } });
 
-    // ya no pendiente: el ciudadano no puede editar
+    // ya no está abierto: el ciudadano no puede editar
     expect((await api().put(`/api/reports/${reportId}`).set(alice.auth).send({ title: 'Nuevo' })).status).toBe(403);
   });
 
@@ -116,10 +117,10 @@ describe('reports + comments', () => {
     await post(alice, 'Gracias');
     expect((await api().post('/api/reports/00000000-0000-4000-8000-000000000000/comments').set(bob.auth).send({ content: 'x' })).status).toBe(404);
 
-    const list = await api().get(`/api/reports/${reportId}/comments?limit=1`);
+    const list = await api().get(`/api/reports/${reportId}/comments?limit=1`).set(bob.auth);
     expect(list.body.data).toHaveLength(1);
     expect(list.body.meta.total).toBe(2);
-    expect((await api().get(`/api/reports/${reportId}`)).body.commentsCount).toBe(2);
+    expect((await api().get(`/api/reports/${reportId}`).set(bob.auth)).body.commentsCount).toBe(2);
 
     expect((await api().delete(`/api/comments/${c1.body.id}`).set(alice.auth)).status).toBe(403);
     expect((await api().delete(`/api/comments/${c1.body.id}`).set(bob.auth)).status).toBe(204);

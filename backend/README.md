@@ -65,7 +65,7 @@ Variables de entorno (validadas con Zod al arrancar): `DATABASE_URL`, `JWT_ACCES
 
 | Ruta | Acceso | Body |
 |---|---|---|
-| `GET /categories` | público | — → `[{ id, name }]` |
+| `GET /categories` | autenticado | — → `[{ id, name }]` |
 | `POST /categories` | admin | `{ name }` → 201 |
 | `PUT /categories/:id` | admin | `{ name }` |
 | `DELETE /categories/:id` | admin | 204; 409 si tiene reportes |
@@ -73,19 +73,26 @@ Variables de entorno (validadas con Zod al arrancar): `DATABASE_URL`, `JWT_ACCES
 ## Reports
 
 `ReportDto`: `{ id, title, description, imageUrl, latitude, longitude, status, category:{id,name}, author:{id,name}, assignee:{id,name}|null, commentsCount, createdAt, updatedAt }`.
-`status`: `PENDING | IN_PROGRESS | RESOLVED | REJECTED`.
+`status`: `OPEN | ASSIGNED | IN_PROGRESS | RESOLVED | REJECTED`.
+
+**Ciclo de estados**
+- Un reporte nuevo es `OPEN` (sin responsable).
+- Asignar un responsable a un `OPEN` lo pasa a `ASSIGNED`; quitárselo a un `ASSIGNED` lo regresa a `OPEN`. Ambos cambios
+  quedan en el historial. Lo mismo ocurre si bajar a un usuario a `CITIZEN` le quita sus asignaciones.
+- Cambiar o quitar el responsable de un reporte en otro estado no modifica el estado.
+- Por `PATCH /reports/:id/status`: `ASSIGNED` exige que haya responsable y `OPEN` exige que no lo haya (400).
 
 | Ruta | Acceso | Notas |
 |---|---|---|
-| `GET /reports` | público | Filtros: `status`, `categoryId`, `authorId`, `assigneeId` (UUID o `none` = sin asignar), `q` (título/descripción), `sortBy` (`createdAt\|updatedAt\|status`), `order` (`asc\|desc`), `page`, `limit` |
-| `GET /reports/map` | público | Reportes con ubicación, sin paginar (máx. 1000; primero los abiertos y, dentro de cada estado, los recientes) → `ReportDto[]`. Filtros: `status`, `categoryId`, `authorId`, `assigneeId`, `q` |
-| `GET /reports/:id` | público | |
-| `POST /reports` | autenticado | **multipart/form-data**: `title` (3–120), `description` (10–2000), `categoryId`, `latitude?`, `longitude?`, `image?`, `clientId?` (UUID; si se repite, devuelve el reporte ya creado en vez de duplicarlo) |
-| `PUT /reports/:id` | dueño o admin | `{ title?, description?, categoryId?, latitude?, longitude? }` (`null` limpia la coordenada). El dueño solo mientras esté `PENDING` |
-| `PATCH /reports/:id/status` | admin u operador | `{ status }`; registra historial. 400 si ya tiene ese estado. El operador solo en reportes asignados a él |
+| `GET /reports` | autenticado | Filtros: `status`, `categoryId`, `authorId`, `assigneeId` (UUID o `none` = sin asignar), `q` (título/descripción), `sortBy` (`createdAt\|updatedAt\|status`), `order` (`asc\|desc`), `page`, `limit` |
+| `GET /reports/map` | autenticado | Reportes con ubicación, sin paginar (máx. 1000; primero los abiertos y, dentro de cada estado, los recientes) → `ReportDto[]`. Filtros: `status`, `categoryId`, `authorId`, `assigneeId`, `q` |
+| `GET /reports/:id` | autenticado | |
+| `POST /reports` | ciudadano | **multipart/form-data**: `title` (3–120), `description` (10–2000), `categoryId`, `latitude?`, `longitude?`, `image?`, `clientId?` (UUID; si se repite, devuelve el reporte ya creado en vez de duplicarlo) |
+| `PUT /reports/:id` | dueño o admin | `{ title?, description?, categoryId?, latitude?, longitude? }` (`null` limpia la coordenada). El dueño solo mientras esté `OPEN` |
+| `PATCH /reports/:id/status` | admin u operador | `{ status }`; registra historial. 400 si ya tiene ese estado o rompe la regla de `ASSIGNED`/`OPEN`. El operador solo en reportes asignados a él |
 | `PATCH /reports/:id/assignee` | admin | `{ assigneeId }` (UUID de un operador/admin, o `null` para quitar). 400 si es ciudadano o no existe |
 | `DELETE /reports/:id` | dueño o admin | 204; borra también la imagen |
-| `GET /reports/:id/history` | público | `[{ id, from, to, changedBy:{id,name}, createdAt }]` (`from` es `null` en la creación) |
+| `GET /reports/:id/history` | operador, admin o autor del reporte | `[{ id, from, to, changedBy:{id,name}, createdAt }]` (`from` es `null` en la creación) |
 | `GET /reports/:id/assignments` | admin u operador | `[{ id, from, to, changedBy:{id,name}, reason, createdAt }]`. `from`/`to` son `{id,name}` o `null` (sin asignar). `reason`: `MANUAL` (un admin lo cambió) o `ROLE_CHANGE` (se quitó al bajar al responsable a ciudadano). Reasignar al mismo responsable no agrega entrada |
 
 **Imagen**: campo `image`, JPEG/PNG/WebP, máx. 5 MB (se valida el contenido real, no solo el MIME). `imageUrl` es una ruta
@@ -109,7 +116,7 @@ curl -X POST http://localhost:3000/api/reports \
 
 | Ruta | Acceso | Notas |
 |---|---|---|
-| `GET /reports/:id/comments` | público | Paginado, más antiguos primero |
+| `GET /reports/:id/comments` | autenticado | Paginado, más antiguos primero |
 | `POST /reports/:id/comments` | autenticado | `{ content }` (1–1000) → 201 |
 | `DELETE /comments/:id` | autor o admin | 204 |
 
@@ -128,10 +135,11 @@ curl -X POST http://localhost:3000/api/reports \
 
 | Ruta | Respuesta |
 |---|---|
-| `GET /stats/reports-by-status` | `{ total, unassigned, byStatus: { PENDING, IN_PROGRESS, RESOLVED, REJECTED } }` |
+| `GET /stats/reports-by-status` | `{ total, unassigned, byStatus: { OPEN, ASSIGNED, IN_PROGRESS, RESOLVED, REJECTED } }` |
 | `GET /stats/reports-by-category` | `[{ id, name, count }]` (incluye categorías con 0) |
 
-Toda ruta que no esté marcada como pública requiere `Authorization: Bearer <accessToken>`.
+Son públicas únicamente `POST /auth/register|login|refresh|logout`, `GET /health`, `GET /geo/municipalities` y las fotos
+de `/uploads`. El resto requiere `Authorization: Bearer <accessToken>`.
 
 ## Estructura
 

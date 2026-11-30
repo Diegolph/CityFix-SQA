@@ -20,11 +20,11 @@ describe('regresiones', () => {
     await prisma.report.create({ data: { ...base, title: 'Con punto', latitude: 17.06, longitude: -96.72 } });
     await prisma.report.create({ data: { ...base, title: 'Sin punto' } });
 
-    const res = await api().get(`/api/reports/map?categoryId=${cat.id}`);
+    const res = await api().get(`/api/reports/map?categoryId=${cat.id}`).set(a.auth);
     expect(res.status).toBe(200);
     expect(res.body.map((r: { title: string }) => r.title)).toEqual(['Con punto']);
-    expect((await api().get(`/api/reports/map?categoryId=${cat.id}&status=RESOLVED`)).body).toEqual([]);
-    expect((await api().get('/api/reports/map?status=NOPE')).status).toBe(400);
+    expect((await api().get(`/api/reports/map?categoryId=${cat.id}&status=RESOLVED`).set(a.auth)).body).toEqual([]);
+    expect((await api().get('/api/reports/map?status=NOPE').set(a.auth)).status).toBe(400);
   });
 
   it('reintentar con el mismo clientId no duplica el reporte; otro usuario sí crea el suyo', async () => {

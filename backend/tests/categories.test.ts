@@ -11,8 +11,9 @@ describe('categories', () => {
     citizen = await makeUser('CITIZEN', 'cit@t.local');
   });
 
-  it('lista es pública', async () => {
-    expect((await api().get('/api/categories')).status).toBe(200);
+  it('lista requiere sesión y la ve cualquier rol', async () => {
+    expect((await api().get('/api/categories')).status).toBe(401);
+    expect((await api().get('/api/categories').set(citizen.auth)).status).toBe(200);
   });
 
   it('solo admin crea/edita/borra (requireRole)', async () => {

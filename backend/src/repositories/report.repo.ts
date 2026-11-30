@@ -23,7 +23,7 @@ export const reportRepo = {
   findById: (id: string) => prisma.report.findUnique({ where: { id }, include: reportInclude }),
   create: (data: Prisma.ReportUncheckedCreateInput) =>
     prisma.report.create({
-      data: { ...data, history: { create: { changedBy: data.authorId, from: null, to: 'PENDING' } } },
+      data: { ...data, history: { create: { changedBy: data.authorId, from: null, to: 'OPEN' } } },
       include: reportInclude,
     }),
   update: (id: string, data: Prisma.ReportUncheckedUpdateInput) =>
@@ -34,11 +34,22 @@ export const reportRepo = {
       data: { status: to, history: { create: { changedBy, from, to } } },
       include: reportInclude,
     }),
-  assign: (id: string, fromId: string | null, toId: string | null, changedById: string) =>
-    prisma.report.update({
-      where: { id },
-      data: { assigneeId: toId, assignments: { create: { fromId, toId, changedById, reason: 'MANUAL' } } },
-      include: reportInclude,
+  /** Cambia el responsable y, en la misma transacción, el estado: OPEN pasa a ASSIGNED y viceversa. */
+  assign: (id: string, toId: string | null, changedById: string) =>
+    prisma.$transaction(async (tx) => {
+      const { status, assigneeId: fromId } = await tx.report.findUniqueOrThrow({ where: { id } });
+      const next: ReportStatus =
+        status === 'OPEN' && toId ? 'ASSIGNED' : status === 'ASSIGNED' && !toId ? 'OPEN' : status;
+      return tx.report.update({
+        where: { id },
+        data: {
+          assigneeId: toId,
+          status: next,
+          assignments: { create: { fromId, toId, changedById, reason: 'MANUAL' } },
+          ...(next !== status && { history: { create: { changedBy: changedById, from: status, to: next } } }),
+        },
+        include: reportInclude,
+      });
     }),
   assignments: (reportId: string) =>
     prisma.assignmentHistory.findMany({

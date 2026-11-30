@@ -59,7 +59,9 @@ const problems: Record<string, [string, string][]> = {
   ],
 };
 
-const STATUSES: ReportStatus[] = ['PENDING', 'PENDING', 'PENDING', 'IN_PROGRESS', 'IN_PROGRESS', 'RESOLVED', 'RESOLVED', 'RESOLVED', 'REJECTED'];
+const STATUSES: ReportStatus[] = [
+  'OPEN', 'OPEN', 'OPEN', 'ASSIGNED', 'ASSIGNED', 'IN_PROGRESS', 'IN_PROGRESS', 'RESOLVED', 'RESOLVED', 'RESOLVED', 'REJECTED',
+];
 const comments = [
   'Yo también lo vi hoy en la mañana.',
   'Lleva así más de una semana.',
@@ -101,7 +103,7 @@ async function main() {
     const author = pick(people);
     const status = pick(STATUSES);
     const operator = pick(staff);
-    const assigned = status !== 'PENDING' || random() < 0.3;
+    const assigned = status !== 'OPEN'; // un reporte abierto no tiene responsable
     const latitude = lat + (random() - 0.5) * 0.004;
     const longitude = lng + (random() - 0.5) * 0.004;
     const createdAt = new Date(Date.now() - random() * 60 * DAY);
@@ -112,13 +114,14 @@ async function main() {
 
     const later = (fraction: number) => new Date(createdAt.getTime() + (Date.now() - createdAt.getTime()) * fraction);
     const history: { from: ReportStatus | null; to: ReportStatus; changedBy: string; createdAt: Date }[] = [
-      { from: null, to: 'PENDING', changedBy: author.id, createdAt },
+      { from: null, to: 'OPEN', changedBy: author.id, createdAt },
     ];
+    if (assigned) history.push({ from: 'OPEN', to: 'ASSIGNED', changedBy: admin.id, createdAt: later(0.2) });
     if (status === 'IN_PROGRESS' || status === 'RESOLVED') {
-      history.push({ from: 'PENDING', to: 'IN_PROGRESS', changedBy: operator.id, createdAt: later(0.3) });
+      history.push({ from: 'ASSIGNED', to: 'IN_PROGRESS', changedBy: operator.id, createdAt: later(0.4) });
     }
     if (status === 'RESOLVED') history.push({ from: 'IN_PROGRESS', to: 'RESOLVED', changedBy: operator.id, createdAt: later(0.7) });
-    if (status === 'REJECTED') history.push({ from: 'PENDING', to: 'REJECTED', changedBy: operator.id, createdAt: later(0.4) });
+    if (status === 'REJECTED') history.push({ from: 'ASSIGNED', to: 'REJECTED', changedBy: operator.id, createdAt: later(0.4) });
 
     await prisma.report.create({
       data: {

@@ -28,7 +28,8 @@ describe('asignación, rol operador, estadísticas y usuarios', () => {
   });
 
   it('un reporte nuevo no tiene responsable', async () => {
-    expect((await api().get(`/api/reports/${r1}`)).body.assignee).toBeNull();
+    const res = await api().get(`/api/reports/${r1}`).set(alice.auth);
+    expect(res.body).toMatchObject({ assignee: null, status: 'OPEN' });
   });
 
   it('asignar: solo admin, solo a operador/admin, y se puede quitar', async () => {
@@ -46,15 +47,17 @@ describe('asignación, rol operador, estadísticas y usuarios', () => {
     const ok = await assign(admin, op.user.id);
     expect(ok.status).toBe(200);
     expect(ok.body.assignee).toEqual({ id: op.user.id, name: 'op' });
+    expect(ok.body.status).toBe('ASSIGNED');
 
     expect((await assign(admin, op2.user.id, r2)).status).toBe(200);
-    expect((await assign(admin, null, r2)).body.assignee).toBeNull();
+    expect((await assign(admin, null, r2)).body).toMatchObject({ assignee: null, status: 'OPEN' });
   });
 
   it('filtra por responsable y por sin asignar', async () => {
-    expect((await api().get(`/api/reports?assigneeId=${op.user.id}`)).body.meta.total).toBe(1);
-    expect((await api().get('/api/reports?assigneeId=none')).body.meta.total).toBe(2);
-    expect((await api().get('/api/reports?assigneeId=bogus')).status).toBe(400);
+    const list = (q: string) => api().get(`/api/reports?assigneeId=${q}`).set(admin.auth);
+    expect((await list(op.user.id)).body.meta.total).toBe(1);
+    expect((await list('none')).body.meta.total).toBe(2);
+    expect((await list('bogus')).status).toBe(400);
   });
 
   it('operador cambia el estado solo de sus reportes asignados', async () => {
@@ -65,8 +68,8 @@ describe('asignación, rol operador, estadísticas y usuarios', () => {
 
     const ok = await patch(op, r1, 'IN_PROGRESS');
     expect(ok.status).toBe(200);
-    const hist = (await api().get(`/api/reports/${r1}/history`)).body;
-    expect(hist.at(-1)).toMatchObject({ from: 'PENDING', to: 'IN_PROGRESS', changedBy: { id: op.user.id } });
+    const hist = (await api().get(`/api/reports/${r1}/history`).set(op.auth)).body;
+    expect(hist.at(-1)).toMatchObject({ from: 'ASSIGNED', to: 'IN_PROGRESS', changedBy: { id: op.user.id } });
 
     expect((await patch(admin, r2, 'REJECTED')).status).toBe(200); // admin: cualquiera
   });
@@ -79,7 +82,7 @@ describe('asignación, rol operador, estadísticas y usuarios', () => {
     expect(s.status).toBe(200);
     expect(s.body).toEqual({
       total: 3, unassigned: 2,
-      byStatus: { PENDING: 1, IN_PROGRESS: 1, RESOLVED: 0, REJECTED: 1 },
+      byStatus: { OPEN: 1, ASSIGNED: 0, IN_PROGRESS: 1, RESOLVED: 0, REJECTED: 1 },
     });
 
     const c = await api().get('/api/stats/reports-by-category').set(admin.auth);

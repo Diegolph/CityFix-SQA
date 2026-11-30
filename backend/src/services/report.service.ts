@@ -75,8 +75,8 @@ export const reportService = {
   async update(id: string, dto: UpdateReportDto, actor: Actor) {
     const report = await getOrThrow(id);
     assertCanModify(report, actor);
-    if (actor.role !== 'ADMIN' && report.status !== 'PENDING') {
-      throw AppError.forbidden('Solo puedes editar reportes pendientes');
+    if (actor.role !== 'ADMIN' && report.status !== 'OPEN') {
+      throw AppError.forbidden('Solo puedes editar reportes abiertos');
     }
     if (dto.categoryId && !(await categoryRepo.findById(dto.categoryId))) {
       throw AppError.badRequest('La categoría no existe');
@@ -91,6 +91,12 @@ export const reportService = {
       throw AppError.forbidden('Este reporte no está asignado a ti');
     }
     if (report.status === dto.status) throw AppError.badRequest('El reporte ya tiene ese estado');
+    if (dto.status === 'ASSIGNED' && !report.assignee) {
+      throw AppError.badRequest('Asigna un responsable para marcarlo como asignado');
+    }
+    if (dto.status === 'OPEN' && report.assignee) {
+      throw AppError.badRequest('Quita el responsable para reabrir el reporte');
+    }
     return toReportDto(await reportRepo.changeStatus(id, report.status, dto.status, actor.id));
   },
 
@@ -103,7 +109,7 @@ export const reportService = {
       if (!user) throw AppError.badRequest('El usuario no existe');
       if (user.role === 'CITIZEN') throw AppError.badRequest('Solo se puede asignar a operadores o administradores');
     }
-    return toReportDto(await reportRepo.assign(id, current, dto.assigneeId, actor.id));
+    return toReportDto(await reportRepo.assign(id, dto.assigneeId, actor.id));
   },
 
   async remove(id: string, actor: Actor) {
@@ -120,8 +126,12 @@ export const reportService = {
     }));
   },
 
-  async history(id: string): Promise<StatusHistoryDto[]> {
-    await getOrThrow(id);
+  /** Lo ven el personal del municipio y el autor del reporte (la vista ciudadana muestra el seguimiento). */
+  async history(id: string, actor: Actor): Promise<StatusHistoryDto[]> {
+    const report = await getOrThrow(id);
+    if (actor.role === 'CITIZEN' && report.author.id !== actor.id) {
+      throw AppError.forbidden('Solo el autor puede ver el historial de este reporte');
+    }
     return (await reportRepo.history(id)).map((h) => ({
       id: h.id, from: h.from, to: h.to, changedBy: h.user, createdAt: h.createdAt.toISOString(),
     }));

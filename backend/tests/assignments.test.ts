@@ -55,7 +55,7 @@ describe('historial de asignaciones', () => {
     expect((await api().patch(`/api/users/${op.user.id}/role`).set(admin.auth).send({ role: 'CITIZEN' })).status).toBe(200);
 
     for (const id of [r1, r2]) {
-      expect((await api().get(`/api/reports/${id}`)).body.assignee).toBeNull();
+      expect((await api().get(`/api/reports/${id}`).set(admin.auth)).body.assignee).toBeNull();
       const last = (await history(id)).body.at(-1);
       expect(last).toMatchObject({ from: { id: op.user.id }, to: null, reason: 'ROLE_CHANGE', changedBy: { id: admin.user.id } });
     }
@@ -65,7 +65,7 @@ describe('historial de asignaciones', () => {
     await assign(r2, op2.user.id);
     const before = (await history(r2)).body.length;
     expect((await api().patch(`/api/users/${op2.user.id}/role`).set(admin.auth).send({ role: 'ADMIN' })).status).toBe(200);
-    expect((await api().get(`/api/reports/${r2}`)).body.assignee.id).toBe(op2.user.id);
+    expect((await api().get(`/api/reports/${r2}`).set(admin.auth)).body.assignee.id).toBe(op2.user.id);
     expect((await history(r2)).body).toHaveLength(before);
   });
 });

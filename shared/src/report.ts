@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { paginationSchema } from './common';
 
-export const REPORT_STATUSES = ['PENDING', 'IN_PROGRESS', 'RESOLVED', 'REJECTED'] as const;
+/** Reporte nuevo = OPEN. Asignar responsable lo pasa a ASSIGNED y quitarlo lo regresa a OPEN. */
+export const REPORT_STATUSES = ['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'RESOLVED', 'REJECTED'] as const;
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
 
 const coerceCoord = (emptyValue: undefined | null) => (v: unknown) => {

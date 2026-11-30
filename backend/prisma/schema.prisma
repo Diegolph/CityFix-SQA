@@ -14,7 +14,8 @@ enum Role {
 }
 
 enum ReportStatus {
-  PENDING
+  OPEN
+  ASSIGNED
   IN_PROGRESS
   RESOLVED
   REJECTED
@@ -52,7 +53,7 @@ model Report {
   clientId    String?
   latitude    Float?
   longitude   Float?
-  status      ReportStatus    @default(PENDING)
+  status      ReportStatus    @default(OPEN)
   authorId    String
   author      User            @relation("ReportAuthor", fields: [authorId], references: [id])
   // Operador (o admin) responsable de atenderlo. Si se borra el usuario, el reporte queda sin asignar.
