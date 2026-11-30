@@ -16,14 +16,14 @@ beforeEach(() => {
 describe('DashboardPage', () => {
   it('muestra conteos, categorías y listas', async () => {
     mockApi({
-      'GET /stats/reports-by-status': ok({ total: 9, unassigned: 4, byStatus: { PENDING: 5, IN_PROGRESS: 2, RESOLVED: 1, REJECTED: 1 } }),
+      'GET /stats/reports-by-status': ok({ total: 9, unassigned: 4, byStatus: { OPEN: 5, IN_PROGRESS: 2, RESOLVED: 1, REJECTED: 1 } }),
       'GET /stats/reports-by-category': ok([{ id: 'c1', name: 'Bache', count: 6 }, { id: 'c2', name: 'Alumbrado', count: 0 }]),
       'GET /reports': (c) => ok(paged(c.query.get('assigneeId') ? [] : [report()])),
     });
     renderPage(<DashboardPage />, { path: '/', as: OPERATOR });
     expect(await screen.findByText('9')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Sin asignar\s*4/ })).toHaveAttribute('href', '/reports?assigneeId=none');
-    expect(screen.getByRole('link', { name: /Pendiente\s*5/ })).toHaveAttribute('href', '/reports?status=PENDING');
+    expect(screen.getByRole('link', { name: /Abierto\s*5/ })).toHaveAttribute('href', '/reports?status=OPEN');
     expect(screen.getByRole('link', { name: 'Bache' })).toHaveAttribute('href', '/reports?categoryId=c1');
     expect(await screen.findByText('No tienes reportes asignados.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Bache en Av. Juárez' })).toHaveAttribute('href', '/reports/r1');
@@ -121,7 +121,7 @@ describe('ReportDetailPage', () => {
   const base = (r = report({ imageUrl: '/uploads/x.png', category: { id: CAT_UUID, name: 'Bache' } })) => ({
     'GET /reports/:id': ok(r),
     'GET /categories': ok([{ id: CAT_UUID, name: 'Bache' }]),
-    'GET /reports/:id/history': ok([{ id: 'h1', from: null, to: 'PENDING', changedBy: { id: 'ana', name: 'Ana' }, createdAt: r.createdAt }]),
+    'GET /reports/:id/history': ok([{ id: 'h1', from: null, to: 'OPEN', changedBy: { id: 'ana', name: 'Ana' }, createdAt: r.createdAt }]),
     'GET /reports/:id/assignments': ok([]),
     'GET /reports/:id/comments': ok(paged([{ id: 'k1', content: 'Sigue igual', reportId: r.id, author: { id: 'ana', name: 'Ana' }, createdAt: r.createdAt }])),
     'GET /users': (c: { query: URLSearchParams }) => ok(paged(c.query.get('role') === 'ADMIN' ? [ADMIN] : [OPERATOR])),
@@ -141,7 +141,7 @@ describe('ReportDetailPage', () => {
     expect(await screen.findByRole('heading', { name: 'Bache en Av. Juárez' })).toBeInTheDocument();
     expect(screen.getByRole('img')).toHaveAttribute('src', '/uploads/x.png');
     expect(screen.getByRole('link', { name: 'Ver en mapa' }).getAttribute('href')).toContain('mlat=17.066');
-    expect(screen.getByText('Creado como Pendiente')).toBeInTheDocument();
+    expect(screen.getByText('Creado como Abierto')).toBeInTheDocument();
 
     await screen.findByRole('option', { name: 'Operador (Operador)' });
     await userEvent.selectOptions(screen.getByLabelText('Responsable'), 'op');

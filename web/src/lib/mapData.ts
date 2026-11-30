@@ -3,7 +3,8 @@ import type { ReportDto, ReportStatus } from '@cityfix/shared';
 export const OAXACA: [number, number] = [17.0654, -96.7236];
 
 export const STATUS_COLOR: Record<ReportStatus, string> = {
-  PENDING: '#d97706',
+  OPEN: '#d97706',
+  ASSIGNED: '#7c3aed',
   IN_PROGRESS: '#2563eb',
   RESOLVED: '#15803d',
   REJECTED: '#b91c1c',
@@ -13,7 +14,8 @@ export type MappedReport = ReportDto & { latitude: number; longitude: number };
 
 export const hasPoint = (r: ReportDto): r is MappedReport => r.latitude != null && r.longitude != null;
 
-export const isOpen = (r: ReportDto) => r.status === 'PENDING' || r.status === 'IN_PROGRESS';
+/** Sin resolver: todavía requiere trabajo del municipio. */
+export const isOpen = (r: ReportDto) => r.status === 'OPEN' || r.status === 'ASSIGNED' || r.status === 'IN_PROGRESS';
 
 const DAY = 86_400_000;
 export const ageDays = (iso: string, now = Date.now()) => Math.max(0, Math.floor((now - new Date(iso).getTime()) / DAY));
@@ -23,12 +25,12 @@ export function ageLabel(iso: string, now = Date.now()) {
   return d === 0 ? 'hoy' : d === 1 ? '1 día' : `${d} días`;
 }
 
-/** Los pendientes sin responsable pesan más en el mapa de calor. */
+/** Lo que está sin resolver y sin responsable pesa más en el mapa de calor. */
 export const heatPoints = (reports: ReportDto[]): [number, number, number][] =>
   reports.filter(hasPoint).map((r) => [r.latitude, r.longitude, !isOpen(r) ? 0.3 : r.assignee ? 0.7 : 1]);
 
 export function countByStatus(reports: ReportDto[]): Record<ReportStatus, number> {
-  const counts: Record<ReportStatus, number> = { PENDING: 0, IN_PROGRESS: 0, RESOLVED: 0, REJECTED: 0 };
+  const counts: Record<ReportStatus, number> = { OPEN: 0, ASSIGNED: 0, IN_PROGRESS: 0, RESOLVED: 0, REJECTED: 0 };
   for (const r of reports) counts[r.status]++;
   return counts;
 }

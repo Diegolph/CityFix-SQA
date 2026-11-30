@@ -5,10 +5,14 @@ import 'leaflet.heat';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import type { ReportDto } from '@cityfix/shared';
+import { useBoundaries } from '../../hooks/useBoundaries';
+import { useMunicipalities } from '../../hooks/queries';
 import { STATUS_LABEL } from '../../lib/format';
-import { OAXACA, STATUS_COLOR, hasPoint, heatPoints, type MappedReport } from '../../lib/mapData';
+import { MapKey } from './MapKey';
+import { MapOverlay } from './MapOverlay';
+import { OAXACA, STATUS_COLOR, hasPoint, heatPoints } from '../../lib/mapData';
 import { buildPopup } from './popup';
-import { addBaseLayers, addControls, keepSized, pinIcon } from './leafletSetup';
+import { addBaseLayers, addControls, drawBoundaries, keepSized, pinIcon } from './leafletSetup';
 
 export interface ReportsMapProps {
   reports: ReportDto[];
@@ -22,13 +26,18 @@ export interface ReportsMapProps {
   /** Muestra responsable, autor y antigüedad en el globo. */
   staff?: boolean;
   heat?: boolean;
+  /** Municipio filtrado: se resalta y se encuadra aunque los límites estén ocultos. */
+  municipality?: string;
   className?: string;
   label?: string;
 }
 
 export function ReportsMap(props: ReportsMapProps) {
-  const { reports, selectedId, focusKey = 0, fitKey = '', staff = false, heat = false, className = '', label = 'Mapa de reportes' } = props;
+  const { reports, selectedId, focusKey = 0, fitKey = '', staff = false, heat = false, className = '', label = 'Mapa de reportes', municipality } = props;
   const el = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const [boundaries, setBoundaries] = useBoundaries();
+  const geo = useMunicipalities(boundaries || Boolean(municipality));
   const map = useRef<L.Map | null>(null);
   const cluster = useRef<L.MarkerClusterGroup | null>(null);
   const heatLayer = useRef<L.Layer | null>(null);
@@ -42,7 +51,7 @@ export function ReportsMap(props: ReportsMapProps) {
   useEffect(() => {
     const m = L.map(el.current!, { center: OAXACA, zoom: 13, zoomControl: false });
     addBaseLayers(m);
-    addControls(m, el.current!);
+    addControls(m, frame.current!); // pantalla completa con leyenda incluida
     cluster.current = L.markerClusterGroup({
       showCoverageOnHover: false,
       maxClusterRadius: 45,
@@ -56,7 +65,7 @@ export function ReportsMap(props: ReportsMapProps) {
       stop();
       // si se sale durante un zoom, el temporizador de Leaflet fallaría sobre un mapa ya destruido
       m.stop();
-      (m as L.Map & { _animatingZoom?: boolean })._animatingZoom = false;
+      Object.assign(m, { _animatingZoom: false });
       m.remove();
       map.current = null;
       fitted.current = null;
@@ -66,17 +75,17 @@ export function ReportsMap(props: ReportsMapProps) {
   useEffect(() => {
     const m = map.current!;
     const group = cluster.current!;
-    const points = reports.filter(hasPoint) as MappedReport[];
+    const points = reports.filter(hasPoint);
     const reopen = openId.current; // clearLayers cierra el globo
     group.clearLayers();
     markers.current.clear();
     for (const r of points) {
       const marker = L.marker([r.latitude, r.longitude], {
-        icon: pinIcon(STATUS_COLOR[r.status], r.category.name.charAt(0)),
+        icon: pinIcon(STATUS_COLOR[r.status], r.category.name),
         title: r.title,
         alt: r.title,
       });
-      marker.bindPopup(() => buildPopup(r, { staff, onOpen: () => handlers.current.onOpen(r.id) }), { minWidth: 230 });
+      marker.bindPopup(() => buildPopup(r, { staff, onOpen: () => handlers.current.onOpen(r.id) }), { minWidth: 230, autoPanPaddingTopLeft: [20, 70] });
       marker.on('click', () => handlers.current.onSelect?.(r.id));
       marker.on('popupopen', () => { openId.current = r.id; });
       marker.on('popupclose', () => { openId.current = null; });
@@ -116,5 +125,21 @@ export function ReportsMap(props: ReportsMapProps) {
     // sin `reports`: un refetch no debe devolver al usuario al reporte seleccionado
   }, [selectedId, focusKey, heat]);
 
-  return <div ref={el} className={`map ${className}`} role="region" aria-label={label} />;
+  // después de encuadrar los reportes, para que el municipio elegido tenga la última palabra
+  useEffect(() => {
+    if (!geo.data || !(boundaries || municipality)) return;
+    const shown = boundaries ? geo.data.features : geo.data.features.filter((f) => f.properties.name === municipality);
+    const drawn = drawBoundaries(map.current!, shown, municipality);
+    if (drawn.focus) map.current!.fitBounds(drawn.focus, { padding: [20, 20], animate: false });
+    return () => drawn.remove();
+  }, [geo.data, boundaries, municipality]);
+
+  return (
+    <div ref={frame} className={`map-frame ${className}`}>
+      <div ref={el} className="map" role="region" aria-label={label} />
+      <MapOverlay boundaries={boundaries} onBoundaries={setBoundaries} failed={geo.isError}>
+        <MapKey categories={reports.map((r) => r.category.name)} />
+      </MapOverlay>
+    </div>
+  );
 }

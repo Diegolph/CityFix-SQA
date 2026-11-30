@@ -41,13 +41,18 @@ export async function createCitizen(tag = uid()) {
 }
 
 export async function createReport(api: APIRequestContext, auth: Record<string, string>, title: string, categoryId?: string) {
-  const cats = await (await api.get('categories')).json();
+  const cats = await (await api.get('categories', { headers: auth })).json();
   const res = await api.post('reports', {
     headers: auth,
     multipart: { title, description: 'Reporte creado por la prueba E2E', categoryId: categoryId ?? cats[0].id, latitude: '17.0607', longitude: '-96.7253' },
   });
   expect(res.status()).toBe(201);
   return (await res.json()) as { id: string; title: string };
+}
+
+/** Solo los ciudadanos pueden crear reportes: este es uno recién registrado, listo para usar su sesión. */
+export async function citizenApi() {
+  return apiAs(await createCitizen());
 }
 
 /** PNG 1x1 válido. */

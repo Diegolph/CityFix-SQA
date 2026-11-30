@@ -52,9 +52,21 @@ export const CITIZEN = user('CITIZEN', 'ana', 'Ana');
 
 export const CATEGORIES: CategoryDto[] = [{ id: 'c1', name: 'Bache' }, { id: 'c2', name: 'Alumbrado' }];
 
+/** Dos "municipios" cuadrados: Centro contiene el punto por defecto de `report()`. */
+const square = (name: string, lng: number, lat: number) => ({
+  type: 'Feature' as const,
+  properties: { name, osmId: 1, center: [lat, lng] as [number, number] },
+  geometry: { type: 'Polygon' as const, coordinates: [[[lng - 0.05, lat - 0.05], [lng + 0.05, lat - 0.05], [lng + 0.05, lat + 0.05], [lng - 0.05, lat + 0.05], [lng - 0.05, lat - 0.05]]] },
+});
+export const MUNICIPALITIES = {
+  type: 'FeatureCollection' as const,
+  attribution: 'OpenStreetMap',
+  features: [square('Centro', -96.72, 17.06), square('Norte', -96.72, 17.2)],
+};
+
 export const report = (p: Partial<ReportDto> = {}): ReportDto => ({
   id: 'r1', title: 'Bache en Av. Juárez', description: 'Bache profundo frente al parque', imageUrl: null,
-  latitude: 17.066, longitude: -96.723, status: 'PENDING', category: { id: 'c1', name: 'Bache' },
+  latitude: 17.066, longitude: -96.723, status: 'OPEN', category: { id: 'c1', name: 'Bache' },
   author: { id: 'ana', name: 'Ana' }, assignee: null, commentsCount: 0,
   createdAt: '2026-11-20T10:00:00.000Z', updatedAt: '2026-11-21T10:00:00.000Z', ...p,
 });

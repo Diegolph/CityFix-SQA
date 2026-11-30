@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { REPORT_STATUSES, type ReportDto } from '@cityfix/shared';
 import { ReportsMap } from '../components/map/ReportsMap';
+import { Empty, Loading } from '../components/States';
 import { StatusBadge } from '../components/StatusBadge';
 import { useCategoryStats, useMapReports, useReports, useStatusStats } from '../hooks/queries';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -24,7 +25,13 @@ export function DashboardPage() {
 
   return (
     <>
-      <header className="page-header"><h1>Dashboard</h1></header>
+      <header className="page-header">
+        <div>
+          <h1>Dashboard</h1>
+          <p className="page-subtitle">Resumen de las incidencias reportadas en la zona metropolitana.</p>
+        </div>
+        <Link className="btn btn-primary" to="/mapa">Abrir mapa operativo</Link>
+      </header>
       {(status.isError || categories.isError) && <p className="error">No se pudieron cargar las estadísticas.</p>}
       {mapData.isError && <p className="error">No se pudieron cargar los reportes del mapa.</p>}
 
@@ -43,13 +50,14 @@ export function DashboardPage() {
       </section>
 
       <section className="card">
-        <h2><Link to="/mapa">Reportes abiertos en el mapa</Link></h2>
-        <ReportsMap reports={openReports} onOpen={(id) => navigate(`/reports/${id}`)} staff className="map-medium" label="Reportes abiertos" />
+        <h2><Link to="/mapa">Sin resolver en el mapa</Link></h2>
+        <ReportsMap reports={openReports} onOpen={(id) => navigate(`/reports/${id}`)} staff className="map-medium" label="Reportes sin resolver" />
       </section>
 
       <div className="two-col">
         <section className="card">
           <h2>Por categoría</h2>
+          {categories.isLoading && <Loading />}
           <ul className="bars">
             {categories.data?.map((c) => (
               <li key={c.id}>
@@ -76,7 +84,8 @@ function ReportList({ title, link, empty, data }: {
   return (
     <section className="card">
       <h2><Link to={link}>{title}</Link></h2>
-      {data?.length === 0 && <p className="muted">{empty}</p>}
+      {!data && <Loading />}
+      {data?.length === 0 && <Empty><p className="muted">{empty}</p></Empty>}
       <ul className="recent">
         {data?.map((r) => (
           <li key={r.id}>

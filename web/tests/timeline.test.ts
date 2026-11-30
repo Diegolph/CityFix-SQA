@@ -18,11 +18,11 @@ describe('timeline', () => {
 
   it('mezcla estados y asignaciones en orden cronológico', () => {
     const status: StatusHistoryDto[] = [
-      { id: 's1', from: null, to: 'PENDING', changedBy: ana, createdAt: '2026-01-01T09:00:00.000Z' },
-      { id: 's2', from: 'PENDING', to: 'IN_PROGRESS', changedBy: beto, createdAt: '2026-01-01T11:00:00.000Z' },
+      { id: 's1', from: null, to: 'OPEN', changedBy: ana, createdAt: '2026-01-01T09:00:00.000Z' },
+      { id: 's2', from: 'OPEN', to: 'IN_PROGRESS', changedBy: beto, createdAt: '2026-01-01T11:00:00.000Z' },
     ];
     const t = buildTimeline(status, [asg({ to: beto })]);
-    expect(t.map((e) => e.title)).toEqual(['Creado como Pendiente', 'Asignado a Beto', 'Pendiente → En proceso']);
+    expect(t.map((e) => e.title)).toEqual(['Creado como Abierto', 'Asignado a Beto', 'Abierto → En proceso']);
     expect(t.map((e) => e.kind)).toEqual(['status', 'assignment', 'status']);
     expect(buildTimeline()).toEqual([]);
   });

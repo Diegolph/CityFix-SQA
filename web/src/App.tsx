@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, useEffect } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { setOnSessionExpired } from './api/client';
@@ -7,20 +7,22 @@ import { Layout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { RequireRole } from './components/RequireRole';
 import { CategoriesPage } from './pages/CategoriesPage';
-import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RegisterPage } from './pages/RegisterPage';
-import { CitizenReportPage } from './pages/citizen/CitizenReportPage';
 import { MyReportsPage } from './pages/citizen/MyReportsPage';
-import { CityMapPage } from './pages/citizen/CityMapPage';
-import { MapPage } from './pages/MapPage';
-import { NewReportPage } from './pages/citizen/NewReportPage';
-import { ReportDetailPage } from './pages/ReportDetailPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { UsersPage } from './pages/UsersPage';
 import { useAppDispatch, useAppSelector } from './store';
 import { restoreSession, sessionExpired } from './store/sessionSlice';
+
+// Las vistas con mapa se descargan al entrar: Leaflet no pesa en el login.
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const CitizenReportPage = lazy(() => import('./pages/citizen/CitizenReportPage').then((m) => ({ default: m.CitizenReportPage })));
+const CityMapPage = lazy(() => import('./pages/citizen/CityMapPage').then((m) => ({ default: m.CityMapPage })));
+const MapPage = lazy(() => import('./pages/MapPage').then((m) => ({ default: m.MapPage })));
+const NewReportPage = lazy(() => import('./pages/citizen/NewReportPage').then((m) => ({ default: m.NewReportPage })));
+const ReportDetailPage = lazy(() => import('./pages/ReportDetailPage').then((m) => ({ default: m.ReportDetailPage })));
 
 export function App() {
   const dispatch = useAppDispatch();
@@ -45,7 +47,7 @@ export function App() {
       {/* Ciudadanos (y cualquier usuario con sesión): levantar y seguir sus reportes. */}
       <Route path="mis-reportes" element={<ProtectedRoute><CitizenLayout /></ProtectedRoute>}>
         <Route index element={<MyReportsPage />} />
-        <Route path="nuevo" element={<NewReportPage />} />
+        <Route path="nuevo" element={<RequireRole roles={['CITIZEN']} redirectTo="/"><NewReportPage /></RequireRole>} />
         <Route path="mapa" element={<CityMapPage />} />
         <Route path=":id" element={<CitizenReportPage />} />
       </Route>

@@ -8,6 +8,11 @@ Leaflet con teselas de OpenStreetMap (calles) y Esri (satélite); no requieren A
   responsable y periodo, indicadores (abiertos, sin asignar, antigüedad) y cambio de estado o asignación desde el mapa.
 - `/mis-reportes/mapa` (ciudadano): reportes de la ciudad, filtro por categoría, estado y "solo mis reportes".
 - Al crear un reporte se marca el lugar tocando el mapa o con el GPS del navegador.
+- Cada mapa lleva su leyenda de colores por estado (con "Símbolos" para categorías, grupos y calor) y el interruptor
+  "Límites municipales" (preferencia recordada por usuario en el navegador).
+- Filtro por municipio en ambos mapas y resumen de reportes sin resolver por municipio en el panel. Límites de
+  `GET /api/geo/municipalities` (OpenStreetMap, ODbL); la asignación de cada reporte se calcula en el navegador.
+- `e2e/a11y.spec.ts` revisa con axe (WCAG 2 A/AA, claro y oscuro) que no haya problemas graves ni críticos.
 
 App web en React + TypeScript (Vite) con dos partes:
 

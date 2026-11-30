@@ -30,7 +30,7 @@ test('un ciudadano se registra, reporta con foto y ve cuando el municipio lo ati
   await page.getByRole('button', { name: 'Enviar reporte' }).click();
 
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
-  await expect(page.getByText('Pendiente', { exact: true })).toBeVisible();
+  await expect(page.getByText('Abierto', { exact: true })).toBeVisible();
   await expect(page.getByAltText(`Foto del reporte ${title}`)).toBeVisible();
   const reportUrl = page.url();
 
@@ -46,7 +46,7 @@ test('un ciudadano se registra, reporta con foto y ve cuando el municipio lo ati
   await page.getByLabel('Buscar').fill(tag);
   await page.getByRole('link', { name: title }).click();
   await page.getByLabel('Cambiar estado').selectOption('IN_PROGRESS');
-  await expect(page.getByText('Pendiente → En proceso')).toBeVisible();
+  await expect(page.getByText('Abierto → En proceso')).toBeVisible();
   await page.getByLabel('Nuevo comentario').fill('Ya va una cuadrilla en camino.');
   await page.getByRole('button', { name: 'Comentar' }).click();
   await expect(page.getByText('Ya va una cuadrilla en camino.')).toBeVisible();
@@ -56,7 +56,7 @@ test('un ciudadano se registra, reporta con foto y ve cuando el municipio lo ati
   await login(page, { email: `vecina-${tag}@e2e.local`, password: 'Password123' });
   await page.goto(reportUrl);
   await expect(page.getByText('En proceso', { exact: true })).toBeVisible();
-  await expect(page.getByText('Pendiente → En proceso')).toBeVisible();
+  await expect(page.getByText('Abierto → En proceso')).toBeVisible();
   await expect(page.getByText('Ya va una cuadrilla en camino.')).toBeVisible();
 });
 

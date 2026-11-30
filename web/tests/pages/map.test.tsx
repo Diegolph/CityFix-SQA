@@ -24,7 +24,7 @@ const routes = () => ({
 describe('datos del mapa', () => {
   it('resume, cuenta, pondera el calor y filtra por periodo', () => {
     expect(summarize([old, fresh])).toMatchObject({ total: 2, open: 1, unassigned: 1, stale: 1 });
-    expect(countByStatus([old, fresh])).toMatchObject({ PENDING: 1, RESOLVED: 1, REJECTED: 0 });
+    expect(countByStatus([old, fresh])).toMatchObject({ OPEN: 1, RESOLVED: 1, REJECTED: 0 });
     expect(heatPoints([old, fresh, report({ latitude: null })]).map((p) => p[2])).toEqual([1, 0.3]);
     expect(withinDays([old, fresh], 7)).toEqual([fresh]);
     expect(withinDays([old, fresh], undefined)).toHaveLength(2);

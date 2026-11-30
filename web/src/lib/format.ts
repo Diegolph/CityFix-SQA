@@ -1,7 +1,8 @@
 import type { ReportStatus, Role } from '@cityfix/shared';
 
 export const STATUS_LABEL: Record<ReportStatus, string> = {
-  PENDING: 'Pendiente',
+  OPEN: 'Abierto',
+  ASSIGNED: 'Asignado',
   IN_PROGRESS: 'En proceso',
   RESOLVED: 'Resuelto',
   REJECTED: 'Rechazado',

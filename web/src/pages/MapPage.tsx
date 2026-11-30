@@ -1,15 +1,17 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { MAP_REPORTS_LIMIT, REPORT_STATUSES, type ReportDto, type ReportStatus } from '@cityfix/shared';
+import { MAP_REPORTS_LIMIT, REPORT_STATUSES, type ReportDto, } from '@cityfix/shared';
 import { MapLegend } from '../components/map/MapLegend';
 import { ReportsMap } from '../components/map/ReportsMap';
 import { StatusBadge } from '../components/StatusBadge';
-import { useAssign, useCategories, useChangeStatus, useMapReports, useStaff } from '../hooks/queries';
+import { useAssign, useCategories, useChangeStatus, useMapReports, useMunicipalities, useStaff } from '../hooks/queries';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useSearchSync } from '../hooks/useSearchSync';
 import { STATUS_LABEL, errorMessage } from '../lib/format';
-import { ageLabel, countByStatus, hasPoint, summarize, withinDays } from '../lib/mapData';
-import { can, useCurrentUser } from '../lib/permissions';
+import { OUTSIDE, inMunicipality, openByMunicipality } from '../lib/geo';
+import { Empty, Loading } from '../components/States';
+import { ageLabel, countByStatus, hasPoint, isOpen, summarize, withinDays } from '../lib/mapData';
+import { can, statusBlocked, useCurrentUser } from '../lib/permissions';
 import { applyPatch, oneOf } from '../lib/urlParams';
 
 const PERIODS = ['7', '30', '90'] as const;
@@ -24,6 +26,7 @@ export function MapPage() {
   const categoryId = params.get('categoryId') || undefined;
   const assigneeId = params.get('assigneeId') || undefined;
   const q = params.get('q')?.trim() || undefined;
+  const municipality = params.get('municipio') || undefined;
   const [search, setSearch] = useSearchSync(q, setParams);
   const [heat, setHeat] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -36,15 +39,21 @@ export function MapPage() {
   // el estado se filtra en el cliente para que la leyenda conserve los conteos
   const query = useMapReports({ categoryId, assigneeId, q });
 
-  const inPeriod = useMemo(() => withinDays(query.data ?? [], period ? Number(period) : undefined), [query.data, period]);
+  const geo = useMunicipalities();
+  const features = useMemo(() => geo.data?.features ?? [], [geo.data]);
+  const periodReports = useMemo(() => withinDays(query.data ?? [], period ? Number(period) : undefined), [query.data, period]);
+  const inPeriod = useMemo(() => inMunicipality(periodReports, features, municipality), [periodReports, features, municipality]);
+  // el resumen ignora el municipio elegido para poder comparar y cambiar de uno a otro
+  const byMunicipality = useMemo(() => (features.length ? openByMunicipality(periodReports, features) : []), [periodReports, features]);
   const visible = useMemo(() => (status ? inPeriod.filter((r) => r.status === status) : inPeriod), [inPeriod, status]);
   const summary = query.data ? summarize(visible) : undefined;
   const truncated = (query.data?.length ?? 0) >= MAP_REPORTS_LIMIT;
-  const fitKey = query.isPlaceholderData ? undefined : JSON.stringify([categoryId, assigneeId, q, status, period]);
+  const fitKey = query.isPlaceholderData ? undefined : JSON.stringify([categoryId, assigneeId, q, status, period, municipality]);
   const selected = visible.find((r) => r.id === selectedId);
   // primero lo abierto más antiguo
   const ordered = useMemo(() => {
-    const rank = (r: ReportDto) => (r.status === 'PENDING' ? 0 : r.status === 'IN_PROGRESS' ? 1 : 2);
+    // el orden del catálogo de estados ya va de lo menos a lo más avanzado
+    const rank = (r: ReportDto) => (isOpen(r) ? REPORT_STATUSES.indexOf(r.status) : REPORT_STATUSES.length);
     return [...visible].sort((a, b) => rank(a) - rank(b) || a.createdAt.localeCompare(b.createdAt));
   }, [visible]);
 
@@ -53,7 +62,10 @@ export function MapPage() {
   return (
     <div className="map-page">
       <header className="page-header">
-        <h1>Mapa operativo</h1>
+        <div>
+          <h1>Mapa operativo</h1>
+          <p className="page-subtitle">Dónde están los problemas, quién los atiende y cuánto llevan abiertos.</p>
+        </div>
         <label className="check">
           <input type="checkbox" checked={heat} onChange={(e) => setHeat(e.target.checked)} /> Mapa de calor
         </label>
@@ -61,9 +73,9 @@ export function MapPage() {
 
       <section className="kpis" aria-label="Resumen de lo visible">
         <Kpi label="En el mapa" value={summary?.total} />
-        <Kpi label="Abiertos" value={summary?.open} />
-        <Kpi label="Abiertos sin asignar" value={summary?.unassigned} alert={Boolean(summary?.unassigned)} />
-        <Kpi label="Abiertos +7 días" value={summary?.stale} alert={Boolean(summary?.stale)} />
+        <Kpi label="Sin resolver" value={summary?.open} />
+        <Kpi label="Sin resolver y sin asignar" value={summary?.unassigned} alert={Boolean(summary?.unassigned)} />
+        <Kpi label="Sin resolver +7 días" value={summary?.stale} alert={Boolean(summary?.stale)} />
         <Kpi label="Antigüedad media (días)" value={summary?.avgOpenDays} />
       </section>
 
@@ -78,6 +90,10 @@ export function MapPage() {
           <option value="none">Sin asignar</option>
           {user && <option value={user.id}>Asignados a mí</option>}
           {staff.data?.filter((u) => u.id !== user?.id).map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+        </select>
+        <select aria-label="Municipio" value={municipality ?? ''} onChange={(e) => update({ municipio: e.target.value || undefined })}>
+          <option value="">Todos los municipios</option>
+          {features.map((f) => <option key={f.properties.name} value={f.properties.name}>{f.properties.name}</option>)}
         </select>
         <select aria-label="Periodo" value={period ?? ''} onChange={(e) => update({ dias: e.target.value || undefined })}>
           <option value="">Todo el historial</option>
@@ -99,14 +115,15 @@ export function MapPage() {
           onSelect={setSelectedId}
           onOpen={(id) => navigate(`/reports/${id}`)}
           heat={heat}
+          municipality={municipality}
           staff
           className="map-large"
         />
         <aside className="map-side card">
           {selected && <QuickActions key={selected.id} report={selected} />}
           <h2>Reportes ({ordered.length})</h2>
-          {query.isLoading && <p className="muted">Cargando…</p>}
-          {query.data && ordered.length === 0 && <p className="muted">Sin reportes con estos filtros.</p>}
+          {query.isLoading && <Loading />}
+          {query.data && ordered.length === 0 && <Empty><p>Sin reportes con estos filtros.</p></Empty>}
           <ul className="map-list">
             {ordered.map((r) => (
               <li key={r.id}>
@@ -122,6 +139,29 @@ export function MapPage() {
           </ul>
         </aside>
       </div>
+
+      {geo.isError && <p className="error">No se pudieron cargar los límites municipales.</p>}
+      {byMunicipality.length > 0 && (
+        <section className="card" aria-label="Sin resolver por municipio">
+          <h2>Sin resolver por municipio</h2>
+          <div className="muni-grid">
+            {byMunicipality.map(({ name, count }) => (
+              <button
+                key={name}
+                type="button"
+                className="muni"
+                disabled={name === OUTSIDE}
+                aria-pressed={municipality === name}
+                onClick={() => update({ municipio: municipality === name ? undefined : name })}
+              >
+                <span className="muni-name">{name}</span>
+                <b>{count}</b>
+                <span className="muni-bar" aria-hidden="true"><i style={{ width: `${(count / byMunicipality[0]!.count) * 100}%` }} /></span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
@@ -150,8 +190,8 @@ function QuickActions({ report }: { report: ReportDto }) {
       <p className="muted small">{report.description}</p>
       <label>
         Estado
-        <select value={report.status} disabled={changeStatus.isPending || !can.changeStatus(user, report)} onChange={(e) => changeStatus.mutate(e.target.value as ReportStatus)}>
-          {REPORT_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+        <select value={report.status} disabled={changeStatus.isPending || !can.changeStatus(user, report)} onChange={(e) => { const next = oneOf(e.target.value, REPORT_STATUSES); if (next) changeStatus.mutate(next); }}>
+          {REPORT_STATUSES.map((s) => <option key={s} value={s} disabled={statusBlocked(report, s)}>{STATUS_LABEL[s]}</option>)}
         </select>
       </label>
       {isAdmin && (

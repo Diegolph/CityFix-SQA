@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ReportStatus, Role, UpdateReportDto } from '@cityfix/shared';
-import { categoriesApi, reportsApi, statsApi, usersApi, type MapFilters, type ReportFilters, type UserFilters } from '../api/endpoints';
+import { categoriesApi, geoApi, reportsApi, statsApi, usersApi, type MapFilters, type ReportFilters, type UserFilters } from '../api/endpoints';
 
 export const keys = {
   reports: ['reports'] as const,
@@ -23,7 +23,8 @@ export const useMapReports = (filters: MapFilters) =>
   useQuery({ queryKey: keys.map(filters), queryFn: () => reportsApi.map(filters), placeholderData: keepPreviousData });
 
 export const useReport = (id: string) => useQuery({ queryKey: keys.report(id), queryFn: () => reportsApi.get(id) });
-export const useHistory = (id: string) => useQuery({ queryKey: keys.history(id), queryFn: () => reportsApi.history(id) });
+export const useHistory = (id: string, enabled = true) =>
+  useQuery({ queryKey: keys.history(id), queryFn: () => reportsApi.history(id), enabled });
 export const useAssignments = (id: string) =>
   useQuery({ queryKey: keys.assignments(id), queryFn: () => reportsApi.assignments(id) });
 export const useComments = (id: string, page = 1) =>
@@ -32,6 +33,10 @@ export const useComments = (id: string, page = 1) =>
     queryFn: () => reportsApi.comments(id, page),
     placeholderData: keepPreviousData,
   });
+/** Límites fijos: se piden una sola vez, y solo cuando algún mapa los necesita. */
+export const useMunicipalities = (enabled = true) =>
+  useQuery({ queryKey: ['geo', 'municipalities'], queryFn: geoApi.municipalities, staleTime: Infinity, gcTime: Infinity, enabled });
+
 export const useCategories = () =>
   useQuery({ queryKey: keys.categories, queryFn: categoriesApi.list, staleTime: 5 * 60_000 });
 

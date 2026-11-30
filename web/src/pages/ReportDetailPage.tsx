@@ -1,18 +1,20 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { REPORT_STATUSES, type ReportStatus } from '@cityfix/shared';
+import { REPORT_STATUSES, } from '@cityfix/shared';
 import { imageUrl } from '../api/client';
 import { EditReportForm } from '../components/EditReportForm';
 import { Pagination } from '../components/Pagination';
 import { ReportImage } from '../components/ReportImage';
 import { PointMap } from '../components/map/PointMap';
+import { Loading } from '../components/States';
 import { StatusBadge } from '../components/StatusBadge';
 import {
   useAddComment, useAssign, useAssignments, useChangeStatus, useComments, useDeleteComment, useDeleteReport, useHistory, useReport, useStaff,
 } from '../hooks/queries';
 import { STATUS_COLOR } from '../lib/mapData';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { can, useCurrentUser } from '../lib/permissions';
+import { can, statusBlocked, useCurrentUser } from '../lib/permissions';
+import { oneOf } from '../lib/urlParams';
 import { buildTimeline } from '../lib/timeline';
 import { ROLE_LABEL, STATUS_LABEL, errorMessage, formatDate } from '../lib/format';
 
@@ -48,7 +50,7 @@ export function ReportDetailPage() {
     }
   }, [comments.data, commentPage]);
 
-  if (report.isLoading) return <p className="muted">Cargando…</p>;
+  if (report.isLoading) return <Loading />;
   if (report.isError || !report.data) {
     return <p className="error">No se encontró el reporte. <Link to="/reports">Volver</Link></p>;
   }
@@ -89,7 +91,7 @@ export function ReportDetailPage() {
               <p className="description">{r.description}</p>
               {r.latitude != null && r.longitude != null && (
                 <>
-                  <PointMap point={[r.latitude, r.longitude]} color={STATUS_COLOR[r.status]} label="Ubicación del reporte" />
+                  <PointMap point={[r.latitude, r.longitude]} color={STATUS_COLOR[r.status]} legend={`Estado: ${STATUS_LABEL[r.status]}`} label="Ubicación del reporte" />
                 <p className="small">
                   Ubicación: {r.latitude.toFixed(5)}, {r.longitude.toFixed(5)} ·{' '}
                   <a href={`https://www.openstreetmap.org/?mlat=${r.latitude}&mlon=${r.longitude}#map=18/${r.latitude}/${r.longitude}`} target="_blank" rel="noreferrer">
@@ -137,9 +139,9 @@ export function ReportDetailPage() {
               <select
                 value={r.status}
                 disabled={changeStatus.isPending || !can.changeStatus(user, r)}
-                onChange={(e) => changeStatus.mutate(e.target.value as ReportStatus)}
+                onChange={(e) => { const next = oneOf(e.target.value, REPORT_STATUSES); if (next) changeStatus.mutate(next); }}
               >
-                {REPORT_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+                {REPORT_STATUSES.map((s) => <option key={s} value={s} disabled={statusBlocked(r, s)}>{STATUS_LABEL[s]}</option>)}
               </select>
             </label>
             {!can.changeStatus(user, r) && <p className="muted small">Solo puedes cambiar el estado de reportes asignados a ti.</p>}

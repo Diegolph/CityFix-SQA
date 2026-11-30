@@ -1,12 +1,13 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { REPORT_STATUSES } from '@cityfix/shared';
 import { Pagination } from '../../components/Pagination';
+import { Loading } from '../../components/States';
 import { StatusBadge } from '../../components/StatusBadge';
 import { useReports } from '../../hooks/queries';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useSearchSync } from '../../hooks/useSearchSync';
 import { STATUS_LABEL, formatDate } from '../../lib/format';
-import { useCurrentUser } from '../../lib/permissions';
+import { can, useCurrentUser } from '../../lib/permissions';
 import { applyPatch, oneOf, sanitizePage } from '../../lib/urlParams';
 
 export function MyReportsPage() {
@@ -33,7 +34,7 @@ export function MyReportsPage() {
     <>
       <header className="page-header">
         <h1>Mis reportes</h1>
-        <Link className="btn btn-primary" to="/mis-reportes/nuevo">Nuevo reporte</Link>
+        {can.createReport(user) && <Link className="btn btn-primary" to="/mis-reportes/nuevo">Nuevo reporte</Link>}
       </header>
 
       <div className="filters filters-citizen card">
@@ -56,7 +57,7 @@ export function MyReportsPage() {
       </div>
 
       {reports.isError && <p className="error">No se pudieron cargar tus reportes.</p>}
-      {reports.isLoading && <p className="muted">Cargando…</p>}
+      {reports.isLoading && <Loading />}
       {reports.data?.data.length === 0 && (
         hasFilters ? (
           <div className="card empty">
@@ -65,7 +66,7 @@ export function MyReportsPage() {
         ) : (
           <div className="card empty">
             <p>Todavía no has hecho ningún reporte.</p>
-            <Link to="/mis-reportes/nuevo">Reporta un problema en tu calle</Link>
+            {can.createReport(user) && <Link to="/mis-reportes/nuevo">Reporta un problema en tu calle</Link>}
           </div>
         )
       )}

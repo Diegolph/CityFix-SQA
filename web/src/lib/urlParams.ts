@@ -9,7 +9,7 @@ export function applyPatch(prev: URLSearchParams, patch: Record<string, string |
 }
 
 export function oneOf<T extends string>(value: string | null, allowed: readonly T[]): T | undefined {
-  return value && (allowed as readonly string[]).includes(value) ? (value as T) : undefined;
+  return allowed.find((a) => a === value);
 }
 
 export function sanitizePage(raw: string | null): number {

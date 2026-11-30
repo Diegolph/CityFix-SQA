@@ -1,5 +1,5 @@
 import type {
-  AssignmentHistoryDto, AuthResponse, CategoryDto, CommentDto, ListReportsQuery, ListUsersQuery, Paginated, ReportDto,
+  AssignmentHistoryDto, AuthResponse, CategoryDto, CommentDto, ListReportsQuery, MunicipalitiesDto, ListUsersQuery, Paginated, ReportDto,
   RegisterDto, ReportsByCategoryDto, ReportsByStatusDto, ReportStatus, Role, StatusHistoryDto, UpdateReportDto, UserDto,
 } from '@cityfix/shared';
 import { request } from './client';
@@ -51,8 +51,12 @@ export const reportsApi = {
   removeComment: (commentId: string) => request<void>(`/comments/${commentId}`, { method: 'DELETE' }),
 };
 
+export const geoApi = {
+  municipalities: () => request<MunicipalitiesDto>('/geo/municipalities', { auth: false }),
+};
+
 export const categoriesApi = {
-  list: () => request<CategoryDto[]>('/categories', { auth: false }),
+  list: () => request<CategoryDto[]>('/categories'),
   create: (name: string) => request<CategoryDto>('/categories', { method: 'POST', body: { name } }),
   update: (id: string, name: string) => request<CategoryDto>(`/categories/${id}`, { method: 'PUT', body: { name } }),
   remove: (id: string) => request<void>(`/categories/${id}`, { method: 'DELETE' }),

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ROLES, type Role, type UserDto } from '@cityfix/shared';
+import { oneOf } from '../lib/urlParams';
 import { reportsApi } from '../api/endpoints';
 import { Pagination } from '../components/Pagination';
 import { useUpdateRole, useUsers } from '../hooks/queries';
@@ -46,7 +47,7 @@ export function UsersPage() {
 
       <div className="filters filters-2 card">
         <input type="search" placeholder="Buscar por nombre o correo" aria-label="Buscar usuario" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
-        <select aria-label="Rol" value={role} onChange={(e) => { setRole(e.target.value as Role | ''); setPage(1); }}>
+        <select aria-label="Rol" value={role} onChange={(e) => { setRole(oneOf(e.target.value, ROLES) ?? ''); setPage(1); }}>
           <option value="">Todos los roles</option>
           {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
         </select>
@@ -68,7 +69,7 @@ export function UsersPage() {
                     aria-label={`Rol de ${u.name}`}
                     value={u.role}
                     disabled={u.id === me?.id || updateRole.isPending || checking === u.id}
-                    onChange={(e) => void onRole(u, e.target.value as Role)}
+                    onChange={(e) => { const next = oneOf(e.target.value, ROLES); if (next) void onRole(u, next); }}
                   >
                     {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
                   </select>

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ADMIN, OPERATOR, apiAs, createCitizen, createReport, login, logout, uid } from './helpers';
+import { ADMIN, OPERATOR, apiAs, citizenApi, createCitizen, createReport, login, logout, uid } from './helpers';
 
 test('login: credenciales malas y sesión que sobrevive a recargar', async ({ page }) => {
   await page.goto('/login');
@@ -35,7 +35,7 @@ test('admin asigna al operador; el operador solo gestiona lo suyo', async ({ pag
   await expect(page.getByRole('link', { name: 'Usuarios' })).toHaveCount(0);
   await page.getByRole('link', { name: mine.title }).first().click();
   await page.getByLabel('Cambiar estado').selectOption('RESOLVED');
-  await expect(page.getByText('Pendiente → Resuelto')).toBeVisible();
+  await expect(page.getByText('Asignado → Resuelto')).toBeVisible();
 
   // ...pero no uno que no es suyo
   await page.goto(`/reports/${other.id}`);
@@ -52,7 +52,8 @@ test('bajar a ciudadano avisa cuántos reportes pierde y queda en el historial',
   const helper = await createCitizen(tag);
   const admin = await apiAs(ADMIN);
   expect((await admin.ctx.patch(`users/${helper.id}/role`, { headers: admin.auth, data: { role: 'OPERATOR' } })).ok()).toBeTruthy();
-  const r = await createReport(admin.ctx, admin.auth, `Para bajar ${tag}`);
+  const author = await citizenApi();
+  const r = await createReport(author.ctx, author.auth, `Para bajar ${tag}`);
   expect((await admin.ctx.patch(`reports/${r.id}/assignee`, { headers: admin.auth, data: { assigneeId: helper.id } })).ok()).toBeTruthy();
 
   await login(page, ADMIN);
@@ -76,7 +77,8 @@ test('categorías: crear, renombrar y no poder borrar una con reportes', async (
   const admin = await apiAs(ADMIN);
   const used = `Usada ${uid()}`;
   const cat = await (await admin.ctx.post('categories', { headers: admin.auth, data: { name: used } })).json();
-  await createReport(admin.ctx, admin.auth, `Reporte en ${used}`, cat.id);
+  const author = await citizenApi();
+  await createReport(author.ctx, author.auth, `Reporte en ${used}`, cat.id);
 
   await login(page, ADMIN);
   await page.goto('/categories');
@@ -99,8 +101,8 @@ test('categorías: crear, renombrar y no poder borrar una con reportes', async (
 test('el mapa operativo pinta marcadores y abre el globo del reporte', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await login(page, ADMIN);
-  // el test crea su propio punto: no depende de lo que dejaron otros
+  // el test crea su propio punto (como ciudadano): no depende de lo que dejaron otros
+  await login(page, await createCitizen());
   await page.goto('/mis-reportes/nuevo');
   await page.getByLabel(/^Título/).fill(`Punto en mapa ${uid()}`);
   await page.getByLabel(/^Categoría/).selectOption({ label: 'Bache' });
@@ -109,6 +111,8 @@ test('el mapa operativo pinta marcadores y abre el globo del reporte', async ({ 
   await page.getByLabel(/^Longitud/).fill('-96.7253');
   await page.getByRole('button', { name: 'Enviar reporte' }).click();
   await expect(page).toHaveURL(/mis-reportes\/[0-9a-f-]{36}/);
+  await logout(page);
+  await login(page, ADMIN);
   await page.goto('/mapa');
   await expect(page.getByRole('region', { name: 'Mapa de reportes' })).toBeVisible();
   await page.locator('.map-list button:not([disabled])').first().click();
@@ -116,4 +120,31 @@ test('el mapa operativo pinta marcadores y abre el globo del reporte', async ({ 
   await page.getByLabel('Mapa de calor').check();
   await expect(page.locator('canvas.leaflet-heatmap-layer')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('mapa: leyenda, límites municipales recordados y filtro por municipio', async ({ page }) => {
+  const author = await citizenApi();
+  await createReport(author.ctx, author.auth, `En el centro ${uid()}`);
+  await login(page, ADMIN);
+  await page.goto('/mapa');
+
+  const legend = page.getByRole('group', { name: 'Leyenda del mapa' });
+  await expect(legend).toContainText('Asignado');
+  await legend.getByRole('button', { name: 'Símbolos' }).click();
+  await expect(legend).toContainText('reportes cercanos agrupados');
+
+  await expect(page.locator('.map-boundary')).toHaveCount(0);
+  await page.getByLabel('Límites municipales').check();
+  await expect(page.locator('.map-boundary')).toHaveCount(15);
+  await expect(page.locator('.map-boundary-label span').filter({ hasText: 'Santa Lucía del Camino' })).toBeVisible();
+  await expect(page.locator('.leaflet-control-attribution')).toContainText('OpenStreetMap');
+  await page.reload();
+  await expect(page.getByLabel('Límites municipales')).toBeChecked();
+  await page.getByLabel('Límites municipales').uncheck();
+  await expect(page.locator('.map-boundary')).toHaveCount(0);
+
+  await page.getByRole('region', { name: 'Sin resolver por municipio' }).getByRole('button', { name: /Oaxaca de Juárez/ }).click();
+  await expect(page).toHaveURL(/municipio=Oaxaca/);
+  await expect(page.getByLabel('Municipio', { exact: true })).toHaveValue('Oaxaca de Juárez');
+  await expect(page.locator('.map-boundary-selected')).toHaveCount(1);
 });

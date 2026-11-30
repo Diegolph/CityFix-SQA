@@ -13,7 +13,7 @@ const MESSAGES: Record<Field, string> = {
   longitude: 'Longitud inválida (entre -180 y 180).',
 };
 
-/** Formulario inline para editar un reporte existente (ciudadano en PENDING o admin). */
+/** Formulario inline para editar un reporte existente (ciudadano mientras esté abierto, o admin). */
 export function EditReportForm({ report, onClose }: { report: ReportDto; onClose: () => void }) {
   const uid = useId();
   const categories = useCategories();

@@ -167,8 +167,8 @@ describe('CitizenReportPage', () => {
     'GET /reports/:id': ok(r),
     'GET /categories': ok(CATEGORIES),
     'GET /reports/:id/history': ok([
-      { id: 'h1', from: null, to: 'PENDING', changedBy: { id: 'ana', name: 'Ana' }, createdAt: '2026-11-20T10:00:00.000Z' },
-      { id: 'h2', from: 'PENDING', to: 'IN_PROGRESS', changedBy: { id: 'op', name: 'Operador' }, createdAt: '2026-11-21T10:00:00.000Z' },
+      { id: 'h1', from: null, to: 'OPEN', changedBy: { id: 'ana', name: 'Ana' }, createdAt: '2026-11-20T10:00:00.000Z' },
+      { id: 'h2', from: 'OPEN', to: 'IN_PROGRESS', changedBy: { id: 'op', name: 'Operador' }, createdAt: '2026-11-21T10:00:00.000Z' },
     ]),
     'GET /reports/:id/comments': ok(paged([])),
     'POST /reports/:id/comments': { status: 201, body: {} },
@@ -179,7 +179,7 @@ describe('CitizenReportPage', () => {
     const api = mockApi(routes());
     renderPage(<CitizenReportPage />, { path: '/mis-reportes/:id', url: '/mis-reportes/r1', as: CITIZEN });
     expect(await screen.findByText('Lo atiende: Operador')).toBeInTheDocument();
-    expect(screen.getByText('Pendiente → En proceso')).toBeInTheDocument();
+    expect(screen.getByText('Abierto → En proceso')).toBeInTheDocument();
     expect(screen.getByText('Sin comentarios todavía.')).toBeInTheDocument();
     expect(screen.getByText('0/1000')).toBeInTheDocument();
 
@@ -192,7 +192,7 @@ describe('CitizenReportPage', () => {
     expect(await screen.findByTestId('location')).toHaveTextContent('/mis-reportes');
   });
 
-  it('permite editar un reporte PENDING, limpiar ubicación y cancelar/validar', async () => {
+  it('permite editar un reporte OPEN, limpiar ubicación y cancelar/validar', async () => {
     let current = report({ category: { id: CAT_ID, name: 'Bache' }, assignee: { id: 'op', name: 'Operador' } });
     const api = mockApi({
       ...routes(),
@@ -246,7 +246,7 @@ describe('CitizenReportPage', () => {
     expect(screen.queryByRole('button', { name: 'Guardar cambios' })).not.toBeInTheDocument();
   });
 
-  it('muestra error del servidor al editar y oculta editar si no está PENDING', async () => {
+  it('muestra error del servidor al editar y oculta editar si no está OPEN', async () => {
     mockApi({
       ...routes(),
       'PUT /reports/:id': apiError(403, 'FORBIDDEN', 'Solo puedes editar reportes pendientes'),

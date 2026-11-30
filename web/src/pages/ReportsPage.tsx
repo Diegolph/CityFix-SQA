@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { REPORT_STATUSES } from '@cityfix/shared';
 import { Pagination } from '../components/Pagination';
+import { Loading } from '../components/States';
 import { StatusBadge } from '../components/StatusBadge';
 import { useCategories, useReports, useStaff } from '../hooks/queries';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -87,7 +88,7 @@ export function ReportsPage() {
             <tr><th>Título</th><th>Categoría</th><th>Estado</th><th>Responsable</th><th>Autor</th><th>Comentarios</th><th>Creado</th></tr>
           </thead>
           <tbody>
-            {reports.isLoading && <tr><td colSpan={7} className="muted">Cargando…</td></tr>}
+            {reports.isLoading && <tr><td colSpan={7}><Loading /></td></tr>}
             {reports.data?.data.length === 0 && <tr><td colSpan={7} className="muted">Sin resultados con estos filtros.</td></tr>}
             {reports.data?.data.map((r) => (
               <tr key={r.id}>

@@ -15,9 +15,9 @@ describe('api client', () => {
 
   it('adjunta el Bearer token y arma el query string sin valores vacíos', async () => {
     fetchMock.mockResolvedValueOnce(json(200, { ok: true }));
-    await request('/reports', { query: { status: 'PENDING', q: '', page: 2 } });
+    await request('/reports', { query: { status: 'OPEN', q: '', page: 2 } });
     const [url, init] = fetchMock.mock.calls[0]!;
-    expect(url).toBe('/api/reports?status=PENDING&page=2');
+    expect(url).toBe('/api/reports?status=OPEN&page=2');
     expect((init!.headers as Record<string, string>).Authorization).toBe('Bearer old-access');
   });
 
