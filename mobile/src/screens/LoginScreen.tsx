@@ -1,91 +1,38 @@
-//Inicio de Sesion
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TextInput, TouchableOpacity, Alert } from 'react-native';
+import { ScrollView, Text } from 'react-native';
+import { Button, Field, Notice } from '../components/ui';
+import { useAuth } from '../context/AuthContext';
+import type { ScreenProps } from '../navigation/types';
+import { authStyles as s } from './authStyles';
 
-export default function LoginScreen({ navigation }: any) {
+export default function LoginScreen({ navigation }: ScreenProps<'Login'>) {
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = async () => {
-    // 1. Validar que los campos no estén vacíos
-    if (!email || !password) {
-      Alert.alert('Error', 'Por favor ingresa correo y contraseña');
-      return;
-    }
-
-    // 2. Validar que obligatoriamente termine en @gmail.com
-    const emailRegex = /^[^\s@]+@gmail\.com$/i;
-    if (!emailRegex.test(email.trim())) {
-      Alert.alert('Correo no válido', 'Por seguridad, debes usar una cuenta de correo de @gmail.com');
-      return;
-    }
-
+  const submit = async () => {
+    setError('');
+    if (!email.trim() || !password) return setError('Ingresa correo y contraseña.');
+    setLoading(true);
     try {
-      /* 
-        AQUÍ ES DONDE LLAMARÁS AL BACKEND DE TU COMPAÑERO CUANDO ESTÉ LISTO:
-        const response = await loginUser({ email, password });
-      */
-
-      // --- SIMULACIÓN TEMPORAL DE SEGURIDAD ---
-      // Como estás probando sin el backend real, aquí simulamos una pequeña espera
-      // y validamos si "simulas" un inicio de sesión correcto.
-      // (O puedes llamar a una función de tu auth.service que verifique credenciales)
-      
-      // Por ahora, si pasó el filtro del correo, simulamos el éxito:
-      Alert.alert('¡Bienvenido!', 'Has iniciado sesión correctamente.');
-      navigation.replace('Home');
-
-    } catch (error: any) {
-      Alert.alert('Acceso denegado', error.message || 'Credenciales incorrectas o usuario no registrado');
+      await login(email, password);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'No se pudo iniciar sesión');
+      setLoading(false);
     }
   };
 
-  
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>CityFix - Login</Text>
-      
-      <TextInput
-        style={styles.input}
-        placeholder="Correo electrónico"
-        placeholderTextColor="#888"
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-      />
-      
-      <TextInput
-        style={styles.input}
-        placeholder="Contraseña"
-        placeholderTextColor="#888"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-      />
-      
-      <TouchableOpacity style={styles.button} onPress={handleLogin}>
-        <Text style={styles.buttonText}>Ingresar</Text>
-      </TouchableOpacity>
-
-      {/* Botón para navegar a la pantalla de Sign Up */}
-      <TouchableOpacity 
-        onPress={() => navigation.navigate('Register')} 
-        style={styles.registerLink}
-      >
-        <Text style={styles.registerLinkText}>
-          ¿No tienes una cuenta? Regístrate aquí
-        </Text>
-      </TouchableOpacity>
-    </View>
+    <ScrollView contentContainerStyle={s.container} keyboardShouldPersistTaps="handled">
+      <Text style={s.title}>CityFix</Text>
+      <Text style={s.subtitle}>Reportes ciudadanos de Oaxaca de Juárez</Text>
+      <Notice text={error} />
+      <Field placeholder="Correo electrónico" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
+      <Field placeholder="Contraseña" value={password} onChangeText={setPassword} secureTextEntry />
+      <Button title="Ingresar" onPress={submit} loading={loading} />
+      <Text style={s.link} onPress={() => navigation.navigate('Register')}>¿No tienes cuenta? Regístrate</Text>
+    </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: 20, backgroundColor: '#f5f5f5' },
-  title: { fontSize: 28, fontWeight: 'bold', marginBottom: 24, textAlign: 'center', color: '#333' },
-  input: { backgroundColor: '#fff', padding: 15, borderRadius: 8, marginBottom: 12, borderWidth: 1, borderColor: '#ddd' },
-  button: { backgroundColor: '#007AFF', padding: 15, borderRadius: 8, alignItems: 'center' },
-  buttonText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
-  registerLink: { marginTop: 20, alignItems: 'center' },
-  registerLinkText: { color: '#007AFF', fontSize: 16, fontWeight: '500' },
-});

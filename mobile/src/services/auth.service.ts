@@ -1,27 +1,25 @@
-// --- MODO SIMULACIÓN 
-export async function registerUser(data: { name: string; email: string; password: string }) {
-  await new Promise((resolve) => setTimeout(resolve, 1000));
-  console.log('Datos recibidos localmente:', data);
-  return { success: true, message: 'Usuario registrado localmente' };
+import type { User } from '../types';
+import { api } from './api';
+import { tokenStore } from './tokenStorage';
+
+interface AuthResponse { user: User; accessToken: string; refreshToken: string }
+
+async function start(path: string, body: object): Promise<User> {
+  const res = await api.request<AuthResponse>(path, { method: 'POST', body, auth: false });
+  await tokenStore.save(res.accessToken, res.refreshToken);
+  return res.user;
 }
 
-/* 
-// --- MODO REAL (Descomentar cuando el backend) ---
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
-
-export async function registerUser(data: { name: string; email: string; password: string }) {
-  const response = await fetch(`${API_URL}/auth/register`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data),
-  });
-
-  const json = await response.json();
-  if (!response.ok) {
-    throw new Error(json.message || 'Error al registrar usuario');
-  }
-  return json;
-}
-*/
+export const authService = {
+  login: (email: string, password: string) => start('/auth/login', { email: email.trim(), password }),
+  register: (name: string, email: string, password: string) =>
+    start('/auth/register', { name: name.trim(), email: email.trim(), password }),
+  me: () => api.request<User>('/auth/me'),
+  async logout() {
+    const refreshToken = await tokenStore.getRefresh();
+    await tokenStore.clear(); // primero local: salir funciona aunque no haya red
+    if (refreshToken) {
+      await api.request('/auth/logout', { method: 'POST', body: { refreshToken }, auth: false }).catch(() => {});
+    }
+  },
+};
