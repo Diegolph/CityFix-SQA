@@ -13,6 +13,8 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { CitizenReportPage } from './pages/citizen/CitizenReportPage';
 import { MyReportsPage } from './pages/citizen/MyReportsPage';
+import { CityMapPage } from './pages/citizen/CityMapPage';
+import { MapPage } from './pages/MapPage';
 import { NewReportPage } from './pages/citizen/NewReportPage';
 import { ReportDetailPage } from './pages/ReportDetailPage';
 import { ReportsPage } from './pages/ReportsPage';
@@ -44,12 +46,14 @@ export function App() {
       <Route path="mis-reportes" element={<ProtectedRoute><CitizenLayout /></ProtectedRoute>}>
         <Route index element={<MyReportsPage />} />
         <Route path="nuevo" element={<NewReportPage />} />
+        <Route path="mapa" element={<CityMapPage />} />
         <Route path=":id" element={<CitizenReportPage />} />
       </Route>
 
       {/* Panel del municipio: operadores y administradores. */}
       <Route element={<ProtectedRoute><RequireRole roles={['ADMIN', 'OPERATOR']} redirectTo="/mis-reportes"><Layout /></RequireRole></ProtectedRoute>}>
         <Route index element={<DashboardPage />} />
+        <Route path="mapa" element={<MapPage />} />
         <Route path="reports" element={<ReportsPage />} />
         <Route path="reports/:id" element={<ReportDetailPage />} />
         <Route path="categories" element={<RequireRole roles={['ADMIN']}><CategoriesPage /></RequireRole>} />

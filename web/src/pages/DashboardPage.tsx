@@ -1,9 +1,12 @@
-import { Link } from 'react-router-dom';
+import { useMemo } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { REPORT_STATUSES, type ReportDto } from '@cityfix/shared';
+import { ReportsMap } from '../components/map/ReportsMap';
 import { StatusBadge } from '../components/StatusBadge';
-import { useCategoryStats, useReports, useStatusStats } from '../hooks/queries';
+import { useCategoryStats, useMapReports, useReports, useStatusStats } from '../hooks/queries';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { STATUS_LABEL, formatDate } from '../lib/format';
+import { isOpen } from '../lib/mapData';
 import { useCurrentUser } from '../lib/permissions';
 
 export function DashboardPage() {
@@ -13,6 +16,9 @@ export function DashboardPage() {
   const categories = useCategoryStats();
   const recent = useReports({ limit: 5, sortBy: 'createdAt', order: 'desc' });
   const mine = useReports({ limit: 5, assigneeId: user?.id, sortBy: 'updatedAt', order: 'desc' });
+  const navigate = useNavigate();
+  const mapData = useMapReports({});
+  const openReports = useMemo(() => (mapData.data ?? []).filter(isOpen), [mapData.data]);
   const maxCat = Math.max(1, ...(categories.data ?? []).map((c) => c.count));
   const s = status.data;
 
@@ -33,6 +39,11 @@ export function DashboardPage() {
           <span className="stat-label">Sin asignar</span>
           <span className="stat-value">{s?.unassigned ?? '–'}</span>
         </Link>
+      </section>
+
+      <section className="card">
+        <h2><Link to="/mapa">Reportes abiertos en el mapa</Link></h2>
+        <ReportsMap reports={openReports} onOpen={(id) => navigate(`/reports/${id}`)} staff className="map-medium" label="Reportes abiertos" />
       </section>
 
       <div className="two-col">

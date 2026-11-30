@@ -14,7 +14,8 @@
     "db:migrate": "npm run db:migrate --workspace @cityfix/backend",
     "db:seed": "npm run db:seed --workspace @cityfix/backend",
     "lint": "npm run lint --workspaces --if-present",
-    "test:e2e": "npm run test:e2e --workspace @cityfix/web"
+    "test:e2e": "npm run test:e2e --workspace @cityfix/web",
+    "db:seed:demo": "npm run db:seed:demo --workspace @cityfix/backend"
   },
   "allowScripts": {
     "@prisma/client@6.19.3": true,

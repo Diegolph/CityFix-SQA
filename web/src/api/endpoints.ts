@@ -6,6 +6,7 @@ import { request } from './client';
 import { tokenStorage } from './tokenStorage';
 
 export type ReportFilters = Partial<ListReportsQuery>;
+export type MapFilters = Pick<ReportFilters, 'status' | 'categoryId' | 'authorId' | 'assigneeId' | 'q'>;
 export type UserFilters = Partial<ListUsersQuery>;
 
 export const authApi = {
@@ -31,6 +32,7 @@ export const authApi = {
 
 export const reportsApi = {
   list: (filters: ReportFilters) => request<Paginated<ReportDto>>('/reports', { query: filters }),
+  map: (filters: MapFilters) => request<ReportDto[]>('/reports/map', { query: filters }),
   get: (id: string) => request<ReportDto>(`/reports/${id}`),
   history: (id: string) => request<StatusHistoryDto[]>(`/reports/${id}/history`),
   assignments: (id: string) => request<AssignmentHistoryDto[]>(`/reports/${id}/assignments`),

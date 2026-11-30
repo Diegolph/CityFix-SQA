@@ -19,7 +19,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/main.tsx', 'src/vite-env.d.ts'],
+      // el código que dibuja con Leaflet necesita un navegador real: lo cubren los E2E
+      exclude: ['src/main.tsx', 'src/vite-env.d.ts', 'src/components/map/ReportsMap.tsx', 'src/components/map/PointMap.tsx', 'src/components/map/leafletSetup.ts'],
       reporter: ['text-summary', 'text', 'html', 'lcov'],
       // Mínimo que pide la rúbrica; `npm run test:coverage` falla si baja de aquí.
       thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },

@@ -14,6 +14,7 @@ export function CitizenLayout() {
         <div className="brand">CityFix</div>
         <nav>
           <NavLink to="/mis-reportes" end>Mis reportes</NavLink>
+          <NavLink to="/mis-reportes/mapa">Mapa</NavLink>
           <NavLink to="/mis-reportes/nuevo">Nuevo reporte</NavLink>
           {isStaff(user) && <NavLink to="/">Panel</NavLink>}
         </nav>

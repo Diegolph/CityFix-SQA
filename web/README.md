@@ -1,5 +1,14 @@
 # CityFix · Web
 
+## Mapas
+
+Leaflet con teselas de OpenStreetMap (calles) y Esri (satélite); no requieren API key.
+
+- `/mapa` (panel): agrupación de marcadores, mapa de calor, leyenda que filtra por estado, filtros por categoría,
+  responsable y periodo, indicadores (abiertos, sin asignar, antigüedad) y cambio de estado o asignación desde el mapa.
+- `/mis-reportes/mapa` (ciudadano): reportes de la ciudad, filtro por categoría, estado y "solo mis reportes".
+- Al crear un reporte se marca el lugar tocando el mapa o con el GPS del navegador.
+
 App web en React + TypeScript (Vite) con dos partes:
 
 - **Panel del municipio** (operadores y administradores): gestionar los reportes que llegan de la app móvil.

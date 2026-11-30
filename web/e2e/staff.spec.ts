@@ -94,3 +94,17 @@ test('categorías: crear, renombrar y no poder borrar una con reportes', async (
   await page.getByRole('listitem').filter({ hasText: used }).getByRole('button', { name: 'Eliminar' }).click();
   await expect(page.getByText('La categoría tiene reportes asociados')).toBeVisible();
 });
+
+// Leaflet de verdad: lo que los tests unitarios no pueden cubrir.
+test('el mapa operativo pinta marcadores y abre el globo del reporte', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await login(page, ADMIN);
+  await page.goto('/mapa');
+  await expect(page.getByRole('region', { name: 'Mapa de reportes' })).toBeVisible();
+  await page.locator('.map-list button:not([disabled])').first().click();
+  await expect(page.locator('.map-popup')).toBeVisible();
+  await page.getByLabel('Mapa de calor').check();
+  await expect(page.locator('canvas.leaflet-heatmap-layer')).toBeVisible();
+  expect(errors).toEqual([]);
+});

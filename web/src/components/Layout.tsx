@@ -16,6 +16,7 @@ export function Layout() {
         <div className="brand">CityFix <small>Panel</small></div>
         <nav>
           <NavLink to="/" end>Dashboard</NavLink>
+          <NavLink to="/mapa">Mapa</NavLink>
           <NavLink to="/reports" end>Reportes</NavLink>
           {admin && <NavLink to="/categories">Categorías</NavLink>}
           {admin && <NavLink to="/users">Usuarios</NavLink>}

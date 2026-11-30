@@ -4,8 +4,10 @@ import { imageUrl } from '../../api/client';
 import { EditReportForm } from '../../components/EditReportForm';
 import { Pagination } from '../../components/Pagination';
 import { ReportImage } from '../../components/ReportImage';
+import { PointMap } from '../../components/map/PointMap';
 import { StatusBadge } from '../../components/StatusBadge';
 import { useAddComment, useComments, useDeleteComment, useDeleteReport, useHistory, useReport } from '../../hooks/queries';
+import { STATUS_COLOR } from '../../lib/mapData';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { errorMessage, formatDate } from '../../lib/format';
 import { useCurrentUser } from '../../lib/permissions';
@@ -76,10 +78,13 @@ export function CitizenReportPage() {
           <>
             <p className="description">{r.description}</p>
             {r.latitude != null && r.longitude != null && (
+              <>
+                <PointMap point={[r.latitude, r.longitude]} color={STATUS_COLOR[r.status]} label="Ubicación del reporte" />
               <p className="small">
                 Ubicación: {r.latitude.toFixed(5)}, {r.longitude.toFixed(5)} ·{' '}
                 <a href={`https://www.openstreetmap.org/?mlat=${r.latitude}&mlon=${r.longitude}#map=18/${r.latitude}/${r.longitude}`} target="_blank" rel="noreferrer">Ver en mapa</a>
               </p>
+              </>
             )}
           </>
         )}

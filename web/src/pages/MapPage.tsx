@@ -1,0 +1,163 @@
+import { useMemo, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { REPORT_STATUSES, type ReportDto, type ReportStatus } from '@cityfix/shared';
+import { MapLegend } from '../components/map/MapLegend';
+import { ReportsMap } from '../components/map/ReportsMap';
+import { StatusBadge } from '../components/StatusBadge';
+import { useAssign, useCategories, useChangeStatus, useMapReports, useStaff } from '../hooks/queries';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useSearchSync } from '../hooks/useSearchSync';
+import { STATUS_LABEL, errorMessage } from '../lib/format';
+import { ageLabel, countByStatus, hasPoint, summarize, withinDays } from '../lib/mapData';
+import { can, useCurrentUser } from '../lib/permissions';
+import { applyPatch, oneOf } from '../lib/urlParams';
+
+const PERIODS = ['7', '30', '90'] as const;
+
+/** Mapa operativo del municipio: dónde están los problemas, quién los atiende y cuánto llevan abiertos. */
+export function MapPage() {
+  useDocumentTitle('Mapa');
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const status = oneOf(params.get('status'), REPORT_STATUSES);
+  const period = oneOf(params.get('dias'), PERIODS);
+  const categoryId = params.get('categoryId') || undefined;
+  const assigneeId = params.get('assigneeId') || undefined;
+  const q = params.get('q')?.trim() || undefined;
+  const [search, setSearch] = useSearchSync(q, setParams);
+  const [heat, setHeat] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const user = useCurrentUser();
+  const isAdmin = can.manageCatalog(user);
+  const categories = useCategories();
+  const staff = useStaff(isAdmin);
+  // el estado se filtra en el cliente para que la leyenda conserve los conteos
+  const query = useMapReports({ categoryId, assigneeId, q });
+
+  const inPeriod = useMemo(() => withinDays(query.data ?? [], period ? Number(period) : undefined), [query.data, period]);
+  const visible = useMemo(() => (status ? inPeriod.filter((r) => r.status === status) : inPeriod), [inPeriod, status]);
+  const summary = summarize(visible);
+  const selected = visible.find((r) => r.id === selectedId);
+  // primero lo abierto más antiguo
+  const ordered = useMemo(() => {
+    const rank = (r: ReportDto) => (r.status === 'PENDING' ? 0 : r.status === 'IN_PROGRESS' ? 1 : 2);
+    return [...visible].sort((a, b) => rank(a) - rank(b) || a.createdAt.localeCompare(b.createdAt));
+  }, [visible]);
+
+  const update = (patch: Record<string, string | undefined>) => setParams((prev) => applyPatch(prev, patch));
+
+  return (
+    <div className="map-page">
+      <header className="page-header">
+        <h1>Mapa operativo</h1>
+        <label className="check">
+          <input type="checkbox" checked={heat} onChange={(e) => setHeat(e.target.checked)} /> Mapa de calor
+        </label>
+      </header>
+
+      <section className="kpis" aria-label="Resumen de lo visible">
+        <Kpi label="En el mapa" value={summary.total} />
+        <Kpi label="Abiertos" value={summary.open} />
+        <Kpi label="Abiertos sin asignar" value={summary.unassigned} alert={summary.unassigned > 0} />
+        <Kpi label="Abiertos +7 días" value={summary.stale} alert={summary.stale > 0} />
+        <Kpi label="Antigüedad media (días)" value={summary.avgOpenDays} />
+      </section>
+
+      <div className="filters card map-filters">
+        <input type="search" aria-label="Buscar en el mapa" placeholder="Buscar" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <select aria-label="Categoría" value={categoryId ?? ''} onChange={(e) => update({ categoryId: e.target.value || undefined })}>
+          <option value="">Todas las categorías</option>
+          {categories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <select aria-label="Responsable" value={assigneeId ?? ''} onChange={(e) => update({ assigneeId: e.target.value || undefined })}>
+          <option value="">Cualquier responsable</option>
+          <option value="none">Sin asignar</option>
+          {user && <option value={user.id}>Asignados a mí</option>}
+          {staff.data?.filter((u) => u.id !== user?.id).map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+        </select>
+        <select aria-label="Periodo" value={period ?? ''} onChange={(e) => update({ dias: e.target.value || undefined })}>
+          <option value="">Todo el historial</option>
+          {PERIODS.map((d) => <option key={d} value={d}>Últimos {d} días</option>)}
+        </select>
+      </div>
+
+      <MapLegend counts={countByStatus(inPeriod)} active={status} onToggle={(s) => update({ status: s })} />
+      {query.isError && <p className="error">No se pudieron cargar los reportes del mapa.</p>}
+
+      <div className="map-layout">
+        <ReportsMap
+          reports={visible}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          onOpen={(id) => navigate(`/reports/${id}`)}
+          heat={heat}
+          staff
+          className="map-large"
+        />
+        <aside className="map-side card">
+          {selected && <QuickActions key={selected.id} report={selected} />}
+          <h2>Reportes ({ordered.length})</h2>
+          {query.isLoading && <p className="muted">Cargando…</p>}
+          {query.data && ordered.length === 0 && <p className="muted">Sin reportes con estos filtros.</p>}
+          <ul className="map-list">
+            {ordered.map((r) => (
+              <li key={r.id}>
+                <button type="button" aria-current={r.id === selectedId} onClick={() => { setHeat(false); setSelectedId(r.id); }} disabled={!hasPoint(r)}>
+                  <strong>{r.title}</strong>
+                  <StatusBadge status={r.status} />
+                  <span className="muted small">
+                    {r.category.name} · {r.assignee?.name ?? 'Sin asignar'} · {ageLabel(r.createdAt)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function Kpi({ label, value, alert }: { label: string; value: number; alert?: boolean }) {
+  return (
+    <div className={`card kpi${alert ? ' kpi-alert' : ''}`}>
+      <span className="stat-label">{label}</span>
+      <span className="stat-value">{value}</span>
+    </div>
+  );
+}
+
+/** Atender el reporte sin salir del mapa. */
+function QuickActions({ report }: { report: ReportDto }) {
+  const user = useCurrentUser();
+  const isAdmin = can.manageCatalog(user);
+  const staff = useStaff(isAdmin);
+  const assign = useAssign(report.id);
+  const changeStatus = useChangeStatus(report.id);
+  const error = assign.error ?? changeStatus.error;
+
+  return (
+    <section className="quick-actions" aria-label="Reporte seleccionado">
+      <Link to={`/reports/${report.id}`}><strong>{report.title}</strong></Link>
+      <p className="muted small">{report.description}</p>
+      <label>
+        Estado
+        <select value={report.status} disabled={changeStatus.isPending || !can.changeStatus(user, report)} onChange={(e) => changeStatus.mutate(e.target.value as ReportStatus)}>
+          {REPORT_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+        </select>
+      </label>
+      {isAdmin && (
+        <label>
+          Asignar a
+          <select value={report.assignee?.id ?? ''} disabled={assign.isPending || staff.isLoading} onChange={(e) => assign.mutate(e.target.value || null)}>
+            <option value="">Sin asignar</option>
+            {report.assignee && !staff.data?.some((u) => u.id === report.assignee!.id) && <option value={report.assignee.id}>{report.assignee.name}</option>}
+            {staff.data?.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+          </select>
+        </label>
+      )}
+      {error && <p className="error small" role="alert">{errorMessage(error)}</p>}
+    </section>
+  );
+}

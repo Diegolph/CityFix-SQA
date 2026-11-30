@@ -1,10 +1,11 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ReportStatus, Role, UpdateReportDto } from '@cityfix/shared';
-import { categoriesApi, reportsApi, statsApi, usersApi, type ReportFilters, type UserFilters } from '../api/endpoints';
+import { categoriesApi, reportsApi, statsApi, usersApi, type MapFilters, type ReportFilters, type UserFilters } from '../api/endpoints';
 
 export const keys = {
   reports: ['reports'] as const,
   reportList: (f: ReportFilters) => ['reports', 'list', f] as const,
+  map: (f: MapFilters) => ['reports', 'map', f] as const,
   report: (id: string) => ['reports', 'detail', id] as const,
   history: (id: string) => ['reports', 'history', id] as const,
   assignments: (id: string) => ['reports', 'assignments', id] as const,
@@ -17,6 +18,9 @@ export const keys = {
 
 export const useReports = (filters: ReportFilters) =>
   useQuery({ queryKey: keys.reportList(filters), queryFn: () => reportsApi.list(filters), placeholderData: keepPreviousData });
+
+export const useMapReports = (filters: MapFilters) =>
+  useQuery({ queryKey: keys.map(filters), queryFn: () => reportsApi.map(filters), placeholderData: keepPreviousData });
 
 export const useReport = (id: string) => useQuery({ queryKey: keys.report(id), queryFn: () => reportsApi.get(id) });
 export const useHistory = (id: string) => useQuery({ queryKey: keys.history(id), queryFn: () => reportsApi.history(id) });
@@ -128,6 +132,7 @@ export function useAddComment(reportId: string) {
       void qc.invalidateQueries({ queryKey: ['reports', 'comments', reportId] });
       void qc.invalidateQueries({ queryKey: keys.report(reportId) });
       void qc.invalidateQueries({ queryKey: ['reports', 'list'] });
+      void qc.invalidateQueries({ queryKey: ['reports', 'map'] });
     },
   });
 }
@@ -140,6 +145,7 @@ export function useDeleteComment(reportId: string) {
       void qc.invalidateQueries({ queryKey: ['reports', 'comments', reportId] });
       void qc.invalidateQueries({ queryKey: keys.report(reportId) });
       void qc.invalidateQueries({ queryKey: ['reports', 'list'] });
+      void qc.invalidateQueries({ queryKey: ['reports', 'map'] });
     },
   });
 }

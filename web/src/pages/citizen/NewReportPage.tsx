@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } 
 import { useNavigate } from 'react-router-dom';
 import { createReportSchema } from '@cityfix/shared';
 import { ApiError } from '../../api/client';
+import { PointMap } from '../../components/map/PointMap';
 import { useCategories, useCreateReport } from '../../hooks/queries';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 
@@ -59,6 +60,13 @@ export function NewReportPage() {
       return rest;
     });
   };
+
+  const lat = Number(form.latitude);
+  const lng = Number(form.longitude);
+  const point: [number, number] | null =
+    form.latitude.trim() && form.longitude.trim() && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? [lat, lng] : null;
+  const pickPoint = (la: number, lo: number) =>
+    setForm((f) => ({ ...f, latitude: la.toFixed(6), longitude: lo.toFixed(6) }));
 
   const useMyLocation = () => {
     if (!navigator.geolocation) return setGeoError('Tu navegador no permite obtener la ubicación.');
@@ -141,6 +149,8 @@ export function NewReportPage() {
 
         <fieldset>
           <legend>Ubicación (opcional)</legend>
+          <p className="muted small">Toca el mapa para marcar el lugar; puedes arrastrar el pin.</p>
+          <PointMap point={point} onChange={pickPoint} label="Elegir ubicación en el mapa" />
           <div className="row">
             <label>
               Latitud
