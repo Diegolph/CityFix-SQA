@@ -6,6 +6,9 @@
       "zod": [
         "./node_modules/zod"
       ]
-    }
+    },
+    "types": [
+      "jest"
+    ]
   }
 }

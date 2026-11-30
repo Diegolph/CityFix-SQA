@@ -1,11 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
 import { createQueue, type PendingReport } from '../src/offline/queue';
 import { ApiError, NetworkError } from '../src/services/apiClient';
 
 function setup(send: (i: PendingReport) => Promise<unknown>) {
   const data = new Map<string, string>();
   const storage = { getItem: async (k: string) => data.get(k) ?? null, setItem: async (k: string, v: string) => { data.set(k, v); } };
-  const disposePhoto = vi.fn(async () => {});
+  const disposePhoto = jest.fn(async () => {});
   return { queue: createQueue({ storage, send, disposePhoto }), disposePhoto };
 }
 
@@ -16,7 +15,7 @@ const item = (clientId: string, userId = 'u1'): PendingReport => ({
 describe('cola sin conexión', () => {
   it('sin red conserva todo y al volver lo envía y borra la foto', async () => {
     let online = false;
-    const send = vi.fn(async () => { if (!online) throw new NetworkError(); });
+    const send = jest.fn(async () => { if (!online) throw new NetworkError(); });
     const { queue, disposePhoto } = setup(send);
     await queue.add(item('1'));
     await queue.add(item('2'));
@@ -29,7 +28,7 @@ describe('cola sin conexión', () => {
   });
 
   it('marca el rechazo definitivo sin bloquear a los demás, y permite reintentar', async () => {
-    const send = vi.fn(async (i: PendingReport) => {
+    const send = jest.fn(async (i: PendingReport) => {
       if (i.clientId === '1') throw new ApiError(400, 'BAD_REQUEST', 'La categoría no existe');
     });
     const { queue } = setup(send);
@@ -45,7 +44,7 @@ describe('cola sin conexión', () => {
   });
 
   it('no envía lo de otro usuario ni duplica con dos vaciados a la vez', async () => {
-    const send = vi.fn(async () => { await new Promise((r) => setTimeout(r, 5)); });
+    const send = jest.fn(async () => { await new Promise((r) => setTimeout(r, 5)); });
     const { queue } = setup(send);
     await queue.add(item('1'));
     await queue.add(item('9', 'otro'));

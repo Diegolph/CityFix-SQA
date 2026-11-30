@@ -49,7 +49,7 @@ function send(item: PendingReport) {
     const photo = storedFile(item.photoUri);
     // sin esto el fallo parecería falta de red y bloquearía toda la cola
     if (!photo.exists) return Promise.reject(new ApiError(400, 'MISSING_PHOTO', 'La foto ya no está en el dispositivo'));
-    form.append('image', photo as unknown as Blob);
+    form.append('image', photo);
   }
   return api.request('/reports', { method: 'POST', body: form });
 }

@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, ScrollView, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
-import MapView, { Marker } from 'react-native-maps';
-import { Button, colors, Field, Notice } from '../components/ui';
-import { DEFAULT_REGION } from '../config';
+import { Marker } from 'react-native-maps';
+import { AppMap } from '../components/AppMap';
+import { Button, Chip, Field, Notice, SectionTitle } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
+import { useBoundaries } from '../hooks/useBoundaries';
+import { municipalityOf } from '../lib/geo';
+import { type Theme, useStyles } from '../theme';
 import type { ScreenProps } from '../navigation/types';
 import { newId, persistPhoto, queue } from '../offline';
 import { reportsService } from '../services/reports.service';
@@ -15,6 +18,8 @@ type Coords = { latitude: number; longitude: number };
 
 export default function NewReportScreen({ navigation }: ScreenProps<'NewReport'>) {
   const { user } = useAuth();
+  const s = useStyles(styles);
+  const boundaries = useBoundaries();
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryId, setCategoryId] = useState('');
   const [title, setTitle] = useState('');
@@ -67,6 +72,8 @@ export default function NewReportScreen({ navigation }: ScreenProps<'NewReport'>
     }
   };
 
+  const municipality = coords ? municipalityOf(boundaries.municipalities, coords) : null;
+
   const submit = async () => {
     if (title.trim().length < 3) return setError('El título necesita al menos 3 caracteres.');
     if (description.trim().length < 10) return setError('La descripción necesita al menos 10 caracteres.');
@@ -99,32 +106,34 @@ export default function NewReportScreen({ navigation }: ScreenProps<'NewReport'>
       <Field placeholder="Título (p. ej. Bache en la esquina)" value={title} onChangeText={setTitle} maxLength={120} />
       <Field placeholder="Describe el problema" value={description} onChangeText={setDescription} maxLength={2000} multiline />
 
-      <Text style={s.label}>Categoría</Text>
+      <SectionTitle>Categoría</SectionTitle>
       <View style={s.chips}>
         {categories.map((c) => (
-          <TouchableOpacity key={c.id} onPress={() => setCategoryId(c.id)} style={[s.chip, categoryId === c.id && s.chipOn]}>
-            <Text style={[s.chipText, categoryId === c.id && { color: '#fff' }]}>{c.name}</Text>
-          </TouchableOpacity>
+          <Chip key={c.id} label={c.name} selected={categoryId === c.id} onPress={() => setCategoryId(c.id)} />
         ))}
       </View>
 
-      <Text style={s.label}>Foto</Text>
+      <SectionTitle>Foto</SectionTitle>
       {photo ? <Image source={{ uri: photo.uri }} style={s.photo} /> : null}
       <Button title="Tomar foto" variant="secondary" onPress={() => void pick(true)} />
       <Button title="Elegir de la galería" variant="secondary" onPress={() => void pick(false)} />
 
-      <Text style={s.label}>Ubicación</Text>
+      <SectionTitle>Ubicación</SectionTitle>
       <Button title="Usar mi ubicación (GPS)" variant="secondary" loading={locating} onPress={() => void locate()} />
-      <MapView
+      <AppMap
         style={s.map}
-        initialRegion={DEFAULT_REGION}
         region={coords ? { ...coords, latitudeDelta: 0.005, longitudeDelta: 0.005 } : undefined}
         onPress={(e) => setCoords(e.nativeEvent.coordinate)}
+        municipalities={boundaries.municipalities}
+        showBoundaries={boundaries.show}
+        onToggleBoundaries={boundaries.toggle}
       >
         {coords ? <Marker coordinate={coords} draggable onDragEnd={(e) => setCoords(e.nativeEvent.coordinate)} /> : null}
-      </MapView>
+      </AppMap>
       <Text style={s.hint}>
-        {coords ? `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}` : 'Toca el mapa para marcar el lugar exacto.'}
+        {coords
+          ? `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}${municipality ? ` · ${municipality}` : ''}`
+          : 'Toca el mapa para marcar el lugar exacto.'}
       </Text>
 
       <Button title="Enviar reporte" onPress={submit} loading={saving} />
@@ -133,14 +142,10 @@ export default function NewReportScreen({ navigation }: ScreenProps<'NewReport'>
   );
 }
 
-const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg },
-  label: { fontWeight: '700', color: colors.text, marginTop: 14, marginBottom: 8 },
+const styles = (t: Theme) => ({
+  container: { flex: 1, backgroundColor: t.bg },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderWidth: 1, borderColor: colors.border, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#fff' },
-  chipOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { color: colors.text },
-  photo: { width: '100%', height: 200, borderRadius: 12 },
-  map: { height: 240, borderRadius: 12, marginTop: 10 },
-  hint: { color: colors.muted, marginTop: 6 },
-});
+  photo: { width: '100%', height: 200, borderRadius: 14 },
+  map: { height: 280, borderRadius: 14, marginTop: 10 },
+  hint: { color: t.muted, marginTop: 6 },
+}) as const;

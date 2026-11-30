@@ -1,4 +1,3 @@
-import { describe, expect, it, vi } from 'vitest';
 import { ApiError, createApiClient, NetworkError, type TokenStore } from '../src/services/apiClient';
 
 const json = (status: number, body?: unknown) =>
@@ -17,7 +16,7 @@ function memoryTokens(access: string | null = 'a1', refresh: string | null = 'r1
 
 /** Servidor falso: solo acepta el access "a2", que entrega /auth/refresh. */
 function server(refreshStatus = 200) {
-  return vi.fn(async (url: string, init: RequestInit) => {
+  return jest.fn(async (url: string, init: RequestInit) => {
     if (url.endsWith('/auth/refresh')) {
       await new Promise((r) => setTimeout(r, 5));
       return refreshStatus === 200 ? json(200, { accessToken: 'a2', refreshToken: 'r2' }) : json(refreshStatus, {});
@@ -42,10 +41,10 @@ describe('apiClient', () => {
 
   it('si el refresh es rechazado, borra tokens y avisa', async () => {
     const { state, store } = memoryTokens();
-    const expired = vi.fn();
+    const expired = jest.fn();
     await expect(client(server(401), store, expired).request('/a')).rejects.toBeInstanceOf(ApiError);
     expect(state.refresh).toBeNull();
-    expect(expired).toHaveBeenCalledOnce();
+    expect(expired).toHaveBeenCalledTimes(1);
   });
 
   it('un 429 o 500 al renovar conserva la sesión', async () => {
@@ -66,7 +65,7 @@ describe('apiClient', () => {
   });
 
   it('no fuerza Content-Type en multipart', async () => {
-    const fetchFn = vi.fn(async (_url: string, _init: RequestInit) => json(200, {}));
+    const fetchFn = jest.fn<Promise<Response>, [string, RequestInit]>(async () => json(200, {}));
     const api = client(fetchFn, memoryTokens().store);
     await api.request('/reports', { method: 'POST', body: new FormData() });
     await api.request('/x', { method: 'POST', body: { a: 1 } });

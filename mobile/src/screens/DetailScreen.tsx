@@ -1,83 +1,123 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
-import MapView, { Marker } from 'react-native-maps';
-import { Badge, Button, colors, Field, formatDate, Notice, STATUS } from '../components/ui';
+import React, { useCallback, useState } from 'react';
+import { Image, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Marker } from 'react-native-maps';
+import { AppMap } from '../components/AppMap';
+import { StaffActions } from '../components/StaffActions';
+import { Badge, Button, Card, Field, Loading, Notice, SectionTitle } from '../components/ui';
 import { assetUrl } from '../config';
+import { useAuth } from '../context/AuthContext';
+import { useBoundaries } from '../hooks/useBoundaries';
+import { STALE_TEXT, useLoad } from '../hooks/useLoad';
+import { errorMessage, formatDate, STATUS, statusOf } from '../lib/format';
+import { municipalityOf } from '../lib/geo';
+import { isStaff } from '../lib/permissions';
 import type { ScreenProps } from '../navigation/types';
 import { reportsService } from '../services/reports.service';
+import { type Theme, useStyles } from '../theme';
 
-type Detail = Awaited<ReturnType<typeof reportsService.detail>>['data'];
-
-export default function DetailScreen({ route }: ScreenProps<'Detail'>) {
+export default function DetailScreen({ route }: Pick<ScreenProps<'Detail'>, 'route'>) {
   const { id } = route.params;
-  const [detail, setDetail] = useState<Detail | null>(null);
-  const [notice, setNotice] = useState('');
-  const [error, setError] = useState('');
+  const { user } = useAuth();
+  const s = useStyles(styles);
+  const boundaries = useBoundaries();
+  const load = useCallback(() => reportsService.detail(id), [id]);
+  const { data, stale, error, reload, refresh, refreshing } = useLoad(load);
   const [text, setText] = useState('');
+  const [failure, setFailure] = useState('');
   const [sending, setSending] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      const { data, stale } = await reportsService.detail(id);
-      setDetail(data);
-      setNotice(stale ? 'Sin conexión: mostrando la última copia guardada.' : '');
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo cargar el reporte');
-    }
-  }, [id]);
-
-  useEffect(() => { void load(); }, [load]);
 
   const comment = async () => {
     if (!text.trim()) return;
     setSending(true);
-    setError('');
+    setFailure('');
     try {
       await reportsService.comment(id, text.trim());
       setText('');
-      await load();
+      await reload();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo comentar');
+      setFailure(errorMessage(e));
     } finally {
       setSending(false);
     }
   };
 
-  if (!detail) {
-    return <View style={{ padding: 20 }}>{error ? <Notice text={error} /> : <ActivityIndicator />}</View>;
+  if (!data) {
+    return <View style={[s.screen, { padding: 20 }]}>{error ? <Notice text={error} /> : <Loading />}</View>;
   }
-  const { report, history, comments } = detail;
+  const { report, history, comments } = data;
   const point = report.latitude !== null && report.longitude !== null
     ? { latitude: report.latitude, longitude: report.longitude }
     : null;
+  const municipality = point ? municipalityOf(boundaries.municipalities, point) : null;
+  const status = statusOf(report.status);
 
   return (
-    <ScrollView style={s.container} contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-      <Notice text={notice} tone="info" />
+    <ScrollView
+      style={s.screen}
+      contentContainerStyle={{ padding: 14 }}
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
+    >
+      <Notice text={stale ? STALE_TEXT : ''} tone="info" />
       <Text style={s.title}>{report.title}</Text>
       <Badge status={report.status} />
+      <Text style={s.hint}>{STATUS[status].meaning}</Text>
       <Text style={s.meta}>{report.category.name} · {formatDate(report.createdAt)} · {report.author.name}</Text>
-      {report.imageUrl ? <Image source={{ uri: assetUrl(report.imageUrl) }} style={s.photo} /> : null}
+      {report.imageUrl ? <Image accessibilityLabel="Foto del reporte" source={{ uri: assetUrl(report.imageUrl) }} style={s.photo} /> : null}
       <Text style={s.body}>{report.description}</Text>
+
       {point ? (
-        <MapView style={s.map} initialRegion={{ ...point, latitudeDelta: 0.005, longitudeDelta: 0.005 }}>
-          <Marker coordinate={point} pinColor={STATUS[report.status].color} />
-        </MapView>
+        <>
+          <SectionTitle>Ubicación</SectionTitle>
+          {municipality ? <Text style={s.meta}>Municipio: {municipality}</Text> : null}
+          <AppMap
+            style={s.map}
+            initialRegion={{ ...point, latitudeDelta: 0.01, longitudeDelta: 0.01 }}
+            municipalities={boundaries.municipalities}
+            showBoundaries={boundaries.show}
+            onToggleBoundaries={boundaries.toggle}
+          >
+            <Marker coordinate={point} pinColor={STATUS[status].color} />
+          </AppMap>
+          <View style={s.legendLine}>
+            <View style={[s.dot, { backgroundColor: STATUS[status].color }]} />
+            <Text style={s.meta}>Color del pin: {STATUS[status].label}</Text>
+          </View>
+        </>
       ) : null}
 
-      <Text style={s.section}>Historial</Text>
-      {history.map((h) => (
-        <Text key={h.id} style={s.meta}>{formatDate(h.createdAt)}: {STATUS[h.to].label}</Text>
-      ))}
+      {isStaff(user) ? (
+        <>
+          <SectionTitle>Gestión</SectionTitle>
+          <Card>
+            <StaffActions report={report} onChanged={() => void reload()} />
+          </Card>
+        </>
+      ) : (
+        <Text style={s.meta}>{report.assignee ? `Lo atiende: ${report.assignee.name}` : 'Aún no tiene responsable asignado.'}</Text>
+      )}
 
-      <Text style={s.section}>Comentarios ({comments.length})</Text>
+      {history ? (
+        <>
+          <SectionTitle>Historial</SectionTitle>
+          {history.map((h) => (
+            <View key={h.id} style={s.legendLine}>
+              <View style={[s.dot, { backgroundColor: STATUS[statusOf(h.to)].color }]} />
+              <Text style={s.meta}>{formatDate(h.createdAt)}: {STATUS[statusOf(h.to)].label}</Text>
+            </View>
+          ))}
+        </>
+      ) : null}
+
+      <SectionTitle>Comentarios ({comments.length})</SectionTitle>
       {comments.map((c) => (
-        <View key={c.id} style={s.comment}>
+        <Card key={c.id}>
           <Text style={s.author}>{c.author.name} · {formatDate(c.createdAt)}</Text>
           <Text style={s.body}>{c.content}</Text>
-        </View>
+        </Card>
       ))}
-      <Notice text={error} />
+      <Notice text={failure} />
       <Field placeholder="Escribe un comentario" value={text} onChangeText={setText} maxLength={1000} multiline />
       <Button title="Comentar" onPress={comment} loading={sending} />
       <View style={{ height: 32 }} />
@@ -85,14 +125,15 @@ export default function DetailScreen({ route }: ScreenProps<'Detail'>) {
   );
 }
 
-const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg },
-  title: { fontSize: 22, fontWeight: '700', color: colors.text, marginBottom: 8 },
-  meta: { color: colors.muted, marginTop: 6 },
-  photo: { width: '100%', height: 220, borderRadius: 12, marginTop: 12 },
-  body: { color: colors.text, fontSize: 15, marginTop: 8, lineHeight: 21 },
-  map: { height: 180, borderRadius: 12, marginTop: 12 },
-  section: { fontSize: 17, fontWeight: '700', color: colors.text, marginTop: 20, marginBottom: 6 },
-  comment: { backgroundColor: '#fff', borderRadius: 10, padding: 12, marginBottom: 8, borderWidth: 1, borderColor: colors.border },
-  author: { color: colors.muted, fontSize: 13 },
-});
+const styles = (t: Theme) => ({
+  screen: { flex: 1, backgroundColor: t.bg },
+  title: { fontSize: 22, fontWeight: '800', color: t.text, marginBottom: 8 },
+  hint: { color: t.muted, fontSize: 12, marginTop: 4 },
+  meta: { color: t.muted, marginTop: 6 },
+  photo: { width: '100%', height: 220, borderRadius: 14, marginTop: 12 },
+  body: { color: t.text, fontSize: 15, marginTop: 8, lineHeight: 21 },
+  map: { height: 260, borderRadius: 14, marginTop: 8 },
+  legendLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  dot: { width: 10, height: 10, borderRadius: 5, marginTop: 6 },
+  author: { color: t.muted, fontSize: 13 },
+}) as const;

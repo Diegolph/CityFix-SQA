@@ -2,7 +2,9 @@
 // así que no entran en el bundle y no hace falta configurar Metro para leer fuera de mobile/.
 import type { CategoryDto, CommentDto, ReportDto, StatusHistoryDto, UserDto } from '../../shared/src';
 
-export type { Paginated, ReportStatus, Role } from '../../shared/src';
+export type {
+  MunicipalitiesDto, MunicipalityFeature, Paginated, ReportsByCategoryDto, ReportsByStatusDto, ReportStatus, Role,
+} from '../../shared/src';
 
 export type User = UserDto;
 export type Category = CategoryDto;
