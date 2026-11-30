@@ -25,7 +25,7 @@ export default function LoginScreen({ navigation }: ScreenProps<'Login'>) {
   };
 
   return (
-    <ScrollView contentContainerStyle={s.container} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={s.container} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <Text style={s.title}>CityFix</Text>
       <Text style={s.subtitle}>Reportes ciudadanos de Oaxaca de Juárez</Text>
       <Notice text={error} />

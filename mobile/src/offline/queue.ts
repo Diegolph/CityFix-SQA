@@ -19,11 +19,13 @@ interface Deps {
   storage: { getItem(k: string): Promise<string | null>; setItem(k: string, v: string): Promise<void> };
   send(item: PendingReport): Promise<unknown>;
   disposePhoto?(uri: string): Promise<void>;
+  /** ¿Sigue siendo este usuario el de la sesión? El envío usa el token actual. */
+  isActive?(userId: string): Promise<boolean>;
 }
 
 const KEY = 'pendingReports';
 
-export function createQueue({ storage, send, disposePhoto }: Deps) {
+export function createQueue({ storage, send, disposePhoto, isActive }: Deps) {
   let lock: Promise<unknown> = Promise.resolve();
   let flushing: Promise<number> | null = null;
   const listeners = new Set<() => void>();
@@ -50,8 +52,11 @@ export function createQueue({ storage, send, disposePhoto }: Deps) {
 
   async function run(userId: string) {
     let sent = 0;
-    for (const item of await list(userId)) {
-      if (item.error) continue;
+    for (const { clientId } of await list(userId)) {
+      // se relee en cada vuelta: pudo descartarse o cerrarse la sesión mientras se enviaba el anterior
+      const item = (await list(userId)).find((i) => i.clientId === clientId);
+      if (!item || item.error) continue;
+      if (isActive && !(await isActive(userId))) break;
       try {
         await send(item);
       } catch (e) {

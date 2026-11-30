@@ -44,7 +44,8 @@ export function createApiClient({ baseUrl, tokens, fetchFn, onSessionExpired, ti
     if (token) headers.Authorization = `Bearer ${token}`;
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    // subir una foto con datos móviles lentos tarda mucho más que una consulta
+    const timer = setTimeout(() => controller.abort(), isForm ? timeoutMs * 6 : timeoutMs);
     try {
       return await (fetchFn ?? fetch)(`${baseUrl}${path}`, {
         method,
@@ -94,7 +95,12 @@ export function createApiClient({ baseUrl, tokens, fetchFn, onSessionExpired, ti
     }
     if (!res.ok) throw await toError(res);
     if (res.status === 204) return undefined as T;
-    return (await res.json()) as T;
+    try {
+      return (await res.json()) as T;
+    } catch {
+      // cuerpo cortado o portal cautivo: es un problema de red, no un rechazo
+      throw new NetworkError();
+    }
   }
 
   return { request };

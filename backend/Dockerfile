@@ -19,6 +19,18 @@ COPY backend backend
 RUN npx prisma generate --schema=backend/prisma/schema.prisma
 RUN npm run build --workspace @cityfix/backend
 
+# ---------- dependencias de producción ----------
+FROM node:22-alpine AS prod
+RUN apk add --no-cache openssl
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY shared/package.json shared/
+COPY backend/package.json backend/
+COPY web/package.json web/
+RUN npm ci --workspace @cityfix/backend --workspace @cityfix/shared --omit=dev --ignore-scripts --no-audit --no-fund
+COPY backend/prisma backend/prisma
+RUN npx prisma generate --schema=backend/prisma/schema.prisma && npm cache clean --force
+
 # ---------- runtime ----------
 FROM node:22-alpine
 RUN apk add --no-cache openssl
@@ -28,7 +40,7 @@ ENV NODE_ENV=production \
     UPLOAD_DIR=/app/backend/uploads \
     TRUST_PROXY=1
 COPY --from=build /app/package.json ./
-COPY --from=build /app/node_modules ./node_modules
+COPY --from=prod /app/node_modules ./node_modules
 COPY --from=build /app/shared ./shared
 COPY --from=build /app/backend/package.json ./backend/
 COPY --from=build /app/backend/tsconfig.json ./backend/

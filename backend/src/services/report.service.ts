@@ -49,10 +49,10 @@ export const reportService = {
     return paginate(rows.map(toReportDto), total, q.page, q.limit);
   },
 
-  /** Reportes con ubicación, para pintar el mapa (los más recientes primero). */
+  /** Reportes con ubicación para el mapa. Si se supera el límite, se conservan los abiertos (orden del enum). */
   async map(q: MapReportsQuery) {
     const where = { ...buildWhere(q), latitude: { not: null }, longitude: { not: null } };
-    const { rows } = await reportRepo.list(where, { createdAt: 'desc' }, 0, MAP_REPORTS_LIMIT);
+    const { rows } = await reportRepo.list(where, [{ status: 'asc' }, { createdAt: 'desc' }], 0, MAP_REPORTS_LIMIT);
     return rows.map(toReportDto);
   },
 

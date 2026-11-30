@@ -35,7 +35,7 @@ export default function RegisterScreen({ navigation }: ScreenProps<'Register'>) 
   };
 
   return (
-    <ScrollView contentContainerStyle={s.container} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={s.container} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <Text style={s.title}>Crear cuenta</Text>
       <Text style={s.subtitle}>Empieza a reportar incidencias</Text>
       <Notice text={error} />

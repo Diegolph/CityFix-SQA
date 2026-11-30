@@ -18,11 +18,13 @@ export function CityMapPage() {
   const [onlyMine, setOnlyMine] = useState(false);
   const [status, setStatus] = useState<ReportStatus>();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [focusKey, setFocusKey] = useState(0);
   const categories = useCategories();
   const query = useMapReports({ categoryId: categoryId || undefined, authorId: onlyMine ? user?.id : undefined });
 
   const all = useMemo(() => query.data ?? [], [query.data]);
   const visible = useMemo(() => (status ? all.filter((r) => r.status === status) : all), [all, status]);
+  const fitKey = query.isPlaceholderData ? undefined : JSON.stringify([categoryId, onlyMine, status]);
   const open = (id: string) => navigate(`/mis-reportes/${id}`);
 
   return (
@@ -46,14 +48,14 @@ export function CityMapPage() {
       <MapLegend counts={countByStatus(all)} active={status} onToggle={setStatus} />
       {query.isError && <p className="error">No se pudo cargar el mapa.</p>}
       <div className="map-layout">
-        <ReportsMap reports={visible} selectedId={selectedId} onSelect={setSelectedId} onOpen={open} className="map-large" />
+        <ReportsMap reports={visible} selectedId={selectedId} focusKey={focusKey} fitKey={fitKey} onSelect={setSelectedId} onOpen={open} className="map-large" />
         <aside className="map-side card">
           <h2>Reportes ({visible.length})</h2>
           {query.data && visible.length === 0 && <p className="muted">No hay reportes con ubicación.</p>}
           <ul className="map-list">
             {visible.map((r) => (
               <li key={r.id}>
-                <button type="button" aria-current={r.id === selectedId} disabled={!hasPoint(r)} onClick={() => setSelectedId(r.id)}>
+                <button type="button" aria-current={r.id === selectedId} disabled={!hasPoint(r)} onClick={() => { setSelectedId(r.id); setFocusKey((n) => n + 1); }}>
                   <strong>{r.title}</strong>
                   <StatusBadge status={r.status} />
                   <span className="muted small">

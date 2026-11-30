@@ -52,7 +52,7 @@ export default function DetailScreen({ route }: ScreenProps<'Detail'>) {
     : null;
 
   return (
-    <ScrollView style={s.container} contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={s.container} contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <Notice text={notice} tone="info" />
       <Text style={s.title}>{report.title}</Text>
       <Badge status={report.status} />

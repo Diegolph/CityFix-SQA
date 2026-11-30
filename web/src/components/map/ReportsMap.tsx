@@ -5,6 +5,7 @@ import 'leaflet.heat';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import type { ReportDto } from '@cityfix/shared';
+import { STATUS_LABEL } from '../../lib/format';
 import { OAXACA, STATUS_COLOR, hasPoint, heatPoints, type MappedReport } from '../../lib/mapData';
 import { buildPopup } from './popup';
 import { addBaseLayers, addControls, keepSized, pinIcon } from './leafletSetup';
@@ -12,6 +13,10 @@ import { addBaseLayers, addControls, keepSized, pinIcon } from './leafletSetup';
 export interface ReportsMapProps {
   reports: ReportDto[];
   selectedId?: string | null;
+  /** Cambia en cada clic de la lista, para volver a enfocar el mismo reporte. */
+  focusKey?: number;
+  /** El mapa se reencuadra solo cuando cambia (p. ej. al filtrar). `undefined` mientras llegan datos nuevos. */
+  fitKey?: string;
   onSelect?: (id: string) => void;
   onOpen: (id: string) => void;
   /** Muestra responsable, autor y antigüedad en el globo. */
@@ -22,13 +27,14 @@ export interface ReportsMapProps {
 }
 
 export function ReportsMap(props: ReportsMapProps) {
-  const { reports, selectedId, staff = false, heat = false, className = '', label = 'Mapa de reportes' } = props;
+  const { reports, selectedId, focusKey = 0, fitKey = '', staff = false, heat = false, className = '', label = 'Mapa de reportes' } = props;
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const cluster = useRef<L.MarkerClusterGroup | null>(null);
   const heatLayer = useRef<L.Layer | null>(null);
   const markers = useRef(new Map<string, L.Marker>());
-  const fitted = useRef('');
+  const fitted = useRef<string | null>(null);
+  const openId = useRef<string | null>(null);
   // los manejadores de Leaflet viven fuera de React: se leen siempre los más recientes
   const handlers = useRef(props);
   handlers.current = props;
@@ -48,9 +54,12 @@ export function ReportsMap(props: ReportsMapProps) {
     const stop = keepSized(m, el.current!);
     return () => {
       stop();
+      // si se sale durante un zoom, el temporizador de Leaflet fallaría sobre un mapa ya destruido
+      m.stop();
+      (m as L.Map & { _animatingZoom?: boolean })._animatingZoom = false;
       m.remove();
       map.current = null;
-      fitted.current = '';
+      fitted.current = null;
     };
   }, []);
 
@@ -58,6 +67,7 @@ export function ReportsMap(props: ReportsMapProps) {
     const m = map.current!;
     const group = cluster.current!;
     const points = reports.filter(hasPoint) as MappedReport[];
+    const reopen = openId.current; // clearLayers cierra el globo
     group.clearLayers();
     markers.current.clear();
     for (const r of points) {
@@ -68,16 +78,21 @@ export function ReportsMap(props: ReportsMapProps) {
       });
       marker.bindPopup(() => buildPopup(r, { staff, onOpen: () => handlers.current.onOpen(r.id) }), { minWidth: 230 });
       marker.on('click', () => handlers.current.onSelect?.(r.id));
+      marker.on('popupopen', () => { openId.current = r.id; });
+      marker.on('popupclose', () => { openId.current = null; });
+      // la agrupación crea el elemento de nuevo cada vez que lo muestra
+      marker.on('add', () => marker.getElement()?.setAttribute('aria-label', `${r.title}, ${STATUS_LABEL[r.status]}`));
       markers.current.set(r.id, marker);
       group.addLayer(marker);
     }
-    // solo reencuadrar cuando cambia qué reportes se ven, no al actualizar sus datos
-    const key = points.map((r) => r.id).sort().join();
-    if (key !== fitted.current && points.length) {
+    const again = reopen ? markers.current.get(reopen) : undefined;
+    // se reabre sin mover el mapa, y solo si el pin sigue a la vista
+    if (again && group.getVisibleParent(again) === again) again.openPopup();
+    if (fitKey !== undefined && fitKey !== fitted.current && points.length) {
       m.fitBounds(L.latLngBounds(points.map((r) => [r.latitude, r.longitude])), { padding: [40, 40], maxZoom: 16, animate: false });
-      fitted.current = key;
+      fitted.current = fitKey;
     }
-  }, [reports, staff]);
+  }, [reports, staff, fitKey]);
 
   useEffect(() => {
     const m = map.current!;
@@ -94,8 +109,12 @@ export function ReportsMap(props: ReportsMapProps) {
 
   useEffect(() => {
     const marker = selectedId ? markers.current.get(selectedId) : undefined;
-    if (marker && !heat) cluster.current!.zoomToShowLayer(marker, () => marker.openPopup());
-  }, [selectedId, reports, heat]);
+    if (!marker || heat) return;
+    // en pantallas angostas la lista está debajo del mapa
+    if (focusKey && window.innerWidth <= 1000) el.current!.scrollIntoView({ block: 'start' });
+    cluster.current!.zoomToShowLayer(marker, () => marker.openPopup());
+    // sin `reports`: un refetch no debe devolver al usuario al reporte seleccionado
+  }, [selectedId, focusKey, heat]);
 
   return <div ref={el} className={`map ${className}`} role="region" aria-label={label} />;
 }

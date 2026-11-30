@@ -78,7 +78,7 @@ Variables de entorno (validadas con Zod al arrancar): `DATABASE_URL`, `JWT_ACCES
 | Ruta | Acceso | Notas |
 |---|---|---|
 | `GET /reports` | público | Filtros: `status`, `categoryId`, `authorId`, `assigneeId` (UUID o `none` = sin asignar), `q` (título/descripción), `sortBy` (`createdAt\|updatedAt\|status`), `order` (`asc\|desc`), `page`, `limit` |
-| `GET /reports/map` | público | Reportes con ubicación, sin paginar (máx. 1000, recientes primero) → `ReportDto[]`. Filtros: `status`, `categoryId`, `authorId`, `assigneeId`, `q` |
+| `GET /reports/map` | público | Reportes con ubicación, sin paginar (máx. 1000; primero los abiertos y, dentro de cada estado, los recientes) → `ReportDto[]`. Filtros: `status`, `categoryId`, `authorId`, `assigneeId`, `q` |
 | `GET /reports/:id` | público | |
 | `POST /reports` | autenticado | **multipart/form-data**: `title` (3–120), `description` (10–2000), `categoryId`, `latitude?`, `longitude?`, `image?`, `clientId?` (UUID; si se repite, devuelve el reporte ya creado en vez de duplicarlo) |
 | `PUT /reports/:id` | dueño o admin | `{ title?, description?, categoryId?, latitude?, longitude? }` (`null` limpia la coordenada). El dueño solo mientras esté `PENDING` |
@@ -138,6 +138,9 @@ tests/            Supertest contra cityfix_test
 ```
 
 ## Docker
+
+Con `docker compose` es obligatorio definir `JWT_ACCESS_SECRET` en el `.env` de la raíz. Los datos de demostración
+están bloqueados en producción salvo con `ALLOW_DEMO_SEED=true`.
 
 `backend/Dockerfile` usa build multi-stage con `node:22-alpine`, ejecuta como usuario no-root (`node`), aplica
 `prisma migrate deploy` al arrancar y expone el puerto `3000`. El contexto de build es la **raíz** del monorepo:

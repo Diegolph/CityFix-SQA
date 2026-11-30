@@ -6,10 +6,9 @@ import { queue } from '../offline';
 import { clearCache } from '../offline/cache';
 import { onSessionExpired } from '../services/api';
 import { authService } from '../services/auth.service';
+import { SESSION_USER_KEY } from '../services/session';
 import { tokenStore } from '../services/tokenStorage';
 import type { User } from '../types';
-
-const USER_KEY = 'sessionUser';
 
 interface Auth {
   user: User | null;
@@ -26,12 +25,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
 
   const keep = useCallback(async (u: User) => {
-    await AsyncStorage.setItem(USER_KEY, JSON.stringify(u));
+    await AsyncStorage.setItem(SESSION_USER_KEY, JSON.stringify(u));
     setUser(u);
   }, []);
 
   const drop = useCallback(async () => {
-    await AsyncStorage.removeItem(USER_KEY);
+    await AsyncStorage.removeItem(SESSION_USER_KEY);
     await clearCache();
     setUser(null);
   }, []);
@@ -41,10 +40,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     onSessionExpired(() => void drop());
     (async () => {
       try {
-        const saved = await AsyncStorage.getItem(USER_KEY);
+        const saved = await AsyncStorage.getItem(SESSION_USER_KEY);
         if (saved && (await tokenStore.getRefresh())) {
           setUser(JSON.parse(saved));
-          authService.me().then(keep).catch(() => {});
+          // si cerró sesión mientras respondía, no se vuelve a entrar
+          authService.me().then(async (me) => { if (await tokenStore.getRefresh()) await keep(me); }).catch(() => {});
         }
       } finally {
         setReady(true);

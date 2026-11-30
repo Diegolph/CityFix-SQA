@@ -338,3 +338,11 @@ tbody tr:last-child td { border-bottom: 0; }
   .map-filters { grid-template-columns: 1fr 1fr; }
 }
 .map-list .badge { align-self: start; }
+
+/* los estilos globales de label/input romperían el control de capas de Leaflet */
+.leaflet-control-layers label { display: block; font-weight: 400; }
+.leaflet-control-layers input { width: auto; margin-right: .35rem; }
+@media (max-width: 700px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { min-width: 0; }
+}

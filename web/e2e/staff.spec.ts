@@ -100,6 +100,15 @@ test('el mapa operativo pinta marcadores y abre el globo del reporte', async ({ 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await login(page, ADMIN);
+  // el test crea su propio punto: no depende de lo que dejaron otros
+  await page.goto('/mis-reportes/nuevo');
+  await page.getByLabel(/^Título/).fill(`Punto en mapa ${uid()}`);
+  await page.getByLabel(/^Categoría/).selectOption({ label: 'Bache' });
+  await page.getByLabel(/^Descripción/).fill('Reporte con ubicación para probar el mapa.');
+  await page.getByLabel(/^Latitud/).fill('17.0607');
+  await page.getByLabel(/^Longitud/).fill('-96.7253');
+  await page.getByRole('button', { name: 'Enviar reporte' }).click();
+  await expect(page).toHaveURL(/mis-reportes\/[0-9a-f-]{36}/);
   await page.goto('/mapa');
   await expect(page.getByRole('region', { name: 'Mapa de reportes' })).toBeVisible();
   await page.locator('.map-list button:not([disabled])').first().click();

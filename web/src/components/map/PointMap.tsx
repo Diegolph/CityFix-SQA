@@ -22,11 +22,17 @@ export function PointMap({ point, onChange, color = '#1f6feb', label = 'Mapa de 
   useEffect(() => {
     const m = L.map(el.current!, { center: OAXACA, zoom: 13, scrollWheelZoom: false });
     addBaseLayers(m);
-    m.on('click', (e: L.LeafletMouseEvent) => change.current?.(e.latlng.lat, e.latlng.lng));
+    // al alejar, un clic en otra copia del mundo daría longitudes fuera de rango: wrap() las normaliza
+    m.on('click', (e: L.LeafletMouseEvent) => {
+      const { lat, lng } = e.latlng.wrap();
+      change.current?.(lat, lng);
+    });
     map.current = m;
     const stop = keepSized(m, el.current!);
     return () => {
       stop();
+      m.stop();
+      (m as L.Map & { _animatingZoom?: boolean })._animatingZoom = false;
       m.remove();
       map.current = null;
       marker.current = null;
@@ -42,7 +48,7 @@ export function PointMap({ point, onChange, color = '#1f6feb', label = 'Mapa de 
     if (lat === undefined || lng === undefined) return;
     marker.current = L.marker([lat, lng], { icon: pinIcon(color), draggable: Boolean(change.current), alt: 'Ubicación' }).addTo(m);
     marker.current.on('dragend', () => {
-      const p = marker.current!.getLatLng();
+      const p = marker.current!.getLatLng().wrap();
       change.current?.(p.lat, p.lng);
     });
     m.setView([lat, lng], Math.max(m.getZoom(), 16), { animate: false });

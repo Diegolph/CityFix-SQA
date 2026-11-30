@@ -26,6 +26,7 @@ export function DashboardPage() {
     <>
       <header className="page-header"><h1>Dashboard</h1></header>
       {(status.isError || categories.isError) && <p className="error">No se pudieron cargar las estadísticas.</p>}
+      {mapData.isError && <p className="error">No se pudieron cargar los reportes del mapa.</p>}
 
       <section className="stat-grid" aria-busy={status.isLoading}>
         <div className="card stat"><span className="stat-label">Total</span><span className="stat-value">{s?.total ?? '–'}</span></div>

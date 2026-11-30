@@ -71,6 +71,10 @@ async function user(name: string, role: 'CITIZEN' | 'OPERATOR', passwordHash: st
 }
 
 async function main() {
+  // crea cuentas con contraseña conocida: en producción solo si se pide expresamente
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_SEED !== 'true') {
+    throw new Error('Datos de demostración bloqueados en producción. Para una demo: ALLOW_DEMO_SEED=true');
+  }
   const passwordHash = await bcrypt.hash(PASSWORD, 12);
   const people = await Promise.all(citizens.map((n) => user(n, 'CITIZEN', passwordHash)));
   const staff = await Promise.all(operators.map((n) => user(n, 'OPERATOR', passwordHash)));

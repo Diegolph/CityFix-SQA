@@ -11,7 +11,7 @@ export const reportInclude = {
 export type ReportRow = Prisma.ReportGetPayload<{ include: typeof reportInclude }>;
 
 export const reportRepo = {
-  async list(where: Prisma.ReportWhereInput, orderBy: Prisma.ReportOrderByWithRelationInput, skip: number, take: number) {
+  async list(where: Prisma.ReportWhereInput, orderBy: Prisma.ReportOrderByWithRelationInput | Prisma.ReportOrderByWithRelationInput[], skip: number, take: number) {
     const [rows, total] = await prisma.$transaction([
       prisma.report.findMany({ where, orderBy, skip, take, include: reportInclude }),
       prisma.report.count({ where }),

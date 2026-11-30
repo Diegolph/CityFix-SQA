@@ -61,3 +61,24 @@ describe('cola sin conexión', () => {
     expect((await queue.list('u1'))[0].error).toBeUndefined();
   });
 });
+
+describe('cola: cambios mientras se envía', () => {
+  it('no envía lo descartado ni lo que quedó tras cambiar de sesión', async () => {
+    let active = 'u1';
+    const sent: string[] = [];
+    const data = new Map<string, string>();
+    const queue = createQueue({
+      storage: { getItem: async (k) => data.get(k) ?? null, setItem: async (k, v) => { data.set(k, v); } },
+      send: async (i) => {
+        sent.push(i.clientId);
+        if (i.clientId === '1') await queue.remove('2'); // el usuario descarta el segundo
+        if (i.clientId === '3') active = 'u2'; // cierra sesión y entra otra persona
+      },
+      isActive: async (id) => id === active,
+    });
+    for (const id of ['1', '2', '3', '4']) await queue.add(item(id));
+    await queue.flush('u1');
+    expect(sent).toEqual(['1', '3']);
+    expect((await queue.list('u1')).map((i) => i.clientId)).toEqual(['4']);
+  });
+});

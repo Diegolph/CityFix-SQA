@@ -14,6 +14,11 @@ export default defineConfig({
       JWT_ACCESS_SECRET: 'test-secret-test-secret-test-secret-123',
       UPLOAD_DIR: 'tests/.uploads',
     },
-    coverage: { provider: 'v8', include: ['src/**'], exclude: ['src/server.ts'] },
+    coverage: {
+      provider: 'v8',
+      include: ['src/**'],
+      exclude: ['src/server.ts'],
+      thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
+    },
   },
 });

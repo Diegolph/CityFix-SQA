@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { REPORT_STATUSES, type ReportDto, type ReportStatus } from '@cityfix/shared';
+import { MAP_REPORTS_LIMIT, REPORT_STATUSES, type ReportDto, type ReportStatus } from '@cityfix/shared';
 import { MapLegend } from '../components/map/MapLegend';
 import { ReportsMap } from '../components/map/ReportsMap';
 import { StatusBadge } from '../components/StatusBadge';
@@ -27,6 +27,7 @@ export function MapPage() {
   const [search, setSearch] = useSearchSync(q, setParams);
   const [heat, setHeat] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [focusKey, setFocusKey] = useState(0);
 
   const user = useCurrentUser();
   const isAdmin = can.manageCatalog(user);
@@ -37,7 +38,9 @@ export function MapPage() {
 
   const inPeriod = useMemo(() => withinDays(query.data ?? [], period ? Number(period) : undefined), [query.data, period]);
   const visible = useMemo(() => (status ? inPeriod.filter((r) => r.status === status) : inPeriod), [inPeriod, status]);
-  const summary = summarize(visible);
+  const summary = query.data ? summarize(visible) : undefined;
+  const truncated = (query.data?.length ?? 0) >= MAP_REPORTS_LIMIT;
+  const fitKey = query.isPlaceholderData ? undefined : JSON.stringify([categoryId, assigneeId, q, status, period]);
   const selected = visible.find((r) => r.id === selectedId);
   // primero lo abierto más antiguo
   const ordered = useMemo(() => {
@@ -57,11 +60,11 @@ export function MapPage() {
       </header>
 
       <section className="kpis" aria-label="Resumen de lo visible">
-        <Kpi label="En el mapa" value={summary.total} />
-        <Kpi label="Abiertos" value={summary.open} />
-        <Kpi label="Abiertos sin asignar" value={summary.unassigned} alert={summary.unassigned > 0} />
-        <Kpi label="Abiertos +7 días" value={summary.stale} alert={summary.stale > 0} />
-        <Kpi label="Antigüedad media (días)" value={summary.avgOpenDays} />
+        <Kpi label="En el mapa" value={summary?.total} />
+        <Kpi label="Abiertos" value={summary?.open} />
+        <Kpi label="Abiertos sin asignar" value={summary?.unassigned} alert={Boolean(summary?.unassigned)} />
+        <Kpi label="Abiertos +7 días" value={summary?.stale} alert={Boolean(summary?.stale)} />
+        <Kpi label="Antigüedad media (días)" value={summary?.avgOpenDays} />
       </section>
 
       <div className="filters card map-filters">
@@ -85,10 +88,14 @@ export function MapPage() {
       <MapLegend counts={countByStatus(inPeriod)} active={status} onToggle={(s) => update({ status: s })} />
       {query.isError && <p className="error">No se pudieron cargar los reportes del mapa.</p>}
 
+      {truncated && <p className="muted small" role="status">Se muestran {MAP_REPORTS_LIMIT} reportes, primero los abiertos. Usa los filtros para ver el resto.</p>}
+
       <div className="map-layout">
         <ReportsMap
           reports={visible}
           selectedId={selectedId}
+          focusKey={focusKey}
+          fitKey={fitKey}
           onSelect={setSelectedId}
           onOpen={(id) => navigate(`/reports/${id}`)}
           heat={heat}
@@ -103,7 +110,7 @@ export function MapPage() {
           <ul className="map-list">
             {ordered.map((r) => (
               <li key={r.id}>
-                <button type="button" aria-current={r.id === selectedId} onClick={() => { setHeat(false); setSelectedId(r.id); }} disabled={!hasPoint(r)}>
+                <button type="button" aria-current={r.id === selectedId} onClick={() => { setHeat(false); setSelectedId(r.id); setFocusKey((n) => n + 1); }} disabled={!hasPoint(r)}>
                   <strong>{r.title}</strong>
                   <StatusBadge status={r.status} />
                   <span className="muted small">
@@ -119,11 +126,11 @@ export function MapPage() {
   );
 }
 
-function Kpi({ label, value, alert }: { label: string; value: number; alert?: boolean }) {
+function Kpi({ label, value, alert }: { label: string; value?: number; alert?: boolean }) {
   return (
     <div className={`card kpi${alert ? ' kpi-alert' : ''}`}>
       <span className="stat-label">{label}</span>
-      <span className="stat-value">{value}</span>
+      <span className="stat-value">{value ?? '–'}</span>
     </div>
   );
 }

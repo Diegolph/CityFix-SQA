@@ -37,11 +37,19 @@ export default function NewReportScreen({ navigation }: ScreenProps<'NewReport'>
       ? await ImagePicker.requestCameraPermissionsAsync()
       : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) return setError('Sin permiso para acceder a las fotos o la cámara.');
-    const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.6 };
+    const options: ImagePicker.ImagePickerOptions = {
+      mediaTypes: ['images'],
+      quality: 0.6,
+      // sin esto el iPhone entrega HEIC, que la API rechaza
+      preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
+    };
     const result = fromCamera
       ? await ImagePicker.launchCameraAsync(options)
       : await ImagePicker.launchImageLibraryAsync(options);
-    if (!result.canceled) setPhoto(result.assets[0]);
+    if (result.canceled) return;
+    const asset = result.assets[0];
+    if (asset.fileSize && asset.fileSize > 5 * 1024 * 1024) return setError('La foto no puede pesar más de 5 MB.');
+    setPhoto(asset);
   };
 
   const locate = async () => {
@@ -86,7 +94,7 @@ export default function NewReportScreen({ navigation }: ScreenProps<'NewReport'>
   };
 
   return (
-    <ScrollView style={s.container} contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={s.container} contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <Notice text={error} />
       <Field placeholder="Título (p. ej. Bache en la esquina)" value={title} onChangeText={setTitle} maxLength={120} />
       <Field placeholder="Describe el problema" value={description} onChangeText={setDescription} maxLength={2000} multiline />

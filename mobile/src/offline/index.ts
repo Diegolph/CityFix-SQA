@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
-import { api } from '../services/api';
+import { Platform } from 'react-native';
+import { api, ApiError } from '../services/api';
+import { SESSION_USER_KEY } from '../services/session';
 import { createQueue, type PendingReport } from './queue';
 
 export type { PendingReport } from './queue';
@@ -11,10 +13,16 @@ export const newId = () =>
     return (c === 'x' ? r : (r & 3) | 8).toString(16);
   });
 
+const pendingDir = () => new Directory(Paths.document, 'pending');
+
+// se reconstruye por nombre: en iOS la ruta absoluta cambia al actualizar la app
+const storedFile = (uri: string) => new File(pendingDir(), uri.slice(uri.lastIndexOf('/') + 1));
+
 /** Copia la foto a almacenamiento permanente: la caché de la cámara puede borrarse antes de enviar. */
 export async function persistPhoto(uri: string, mimeType: string | undefined): Promise<string> {
-  const ext = mimeType === 'image/png' ? '.png' : mimeType === 'image/webp' ? '.webp' : '.jpg';
-  const dir = new Directory(Paths.document, 'pending');
+  // en Android el selector recomprime a JPEG aunque siga reportando image/webp
+  const ext = mimeType === 'image/png' ? '.png' : mimeType === 'image/webp' && Platform.OS === 'ios' ? '.webp' : '.jpg';
+  const dir = pendingDir();
   dir.create({ intermediates: true, idempotent: true });
   const target = new File(dir, `${newId()}${ext}`);
   await new File(uri).copy(target);
@@ -22,7 +30,7 @@ export async function persistPhoto(uri: string, mimeType: string | undefined): P
 }
 
 export async function disposePhoto(uri: string) {
-  const file = new File(uri);
+  const file = storedFile(uri);
   if (file.exists) file.delete();
 }
 
@@ -37,8 +45,21 @@ function send(item: PendingReport) {
     form.append('longitude', String(item.longitude));
   }
   // el fetch de Expo no acepta { uri }; File implementa Blob con nombre y tipo
-  if (item.photoUri) form.append('image', new File(item.photoUri) as unknown as Blob);
+  if (item.photoUri) {
+    const photo = storedFile(item.photoUri);
+    // sin esto el fallo parecería falta de red y bloquearía toda la cola
+    if (!photo.exists) return Promise.reject(new ApiError(400, 'MISSING_PHOTO', 'La foto ya no está en el dispositivo'));
+    form.append('image', photo as unknown as Blob);
+  }
   return api.request('/reports', { method: 'POST', body: form });
 }
 
-export const queue = createQueue({ storage: AsyncStorage, send, disposePhoto });
+export const queue = createQueue({
+  storage: AsyncStorage,
+  send,
+  disposePhoto,
+  isActive: async (userId) => {
+    const saved = await AsyncStorage.getItem(SESSION_USER_KEY);
+    return saved !== null && (JSON.parse(saved) as { id: string }).id === userId;
+  },
+});

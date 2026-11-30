@@ -1,17 +1,12 @@
-// Contratos de la API (reflejan los DTOs de shared/; el móvil no es workspace y no los importa).
-export type Role = 'CITIZEN' | 'OPERATOR' | 'ADMIN';
-export type ReportStatus = 'PENDING' | 'IN_PROGRESS' | 'RESOLVED' | 'REJECTED';
+// Contratos de la API: los mismos DTOs que usan backend y web. Solo tipos (`import type`),
+// así que no entran en el bundle y no hace falta configurar Metro para leer fuera de mobile/.
+import type { CategoryDto, CommentDto, ReportDto, StatusHistoryDto, UserDto } from '../../shared/src';
 
-export interface User { id: string; name: string; email: string; role: Role; createdAt: string }
-export interface Category { id: string; name: string }
-export interface Report {
-  id: string; title: string; description: string; imageUrl: string | null;
-  latitude: number | null; longitude: number | null; status: ReportStatus;
-  category: Category; author: { id: string; name: string };
-  assignee: { id: string; name: string } | null;
-  commentsCount: number; createdAt: string; updatedAt: string;
-}
-export type MapReport = Report & { latitude: number; longitude: number };
-export interface Comment { id: string; content: string; author: { id: string; name: string }; createdAt: string }
-export interface StatusHistory { id: string; from: ReportStatus | null; to: ReportStatus; createdAt: string }
-export interface Paginated<T> { data: T[]; meta: { page: number; limit: number; total: number; totalPages: number } }
+export type { Paginated, ReportStatus, Role } from '../../shared/src';
+
+export type User = UserDto;
+export type Category = CategoryDto;
+export type Report = ReportDto;
+export type Comment = CommentDto;
+export type StatusHistory = StatusHistoryDto;
+export type MapReport = ReportDto & { latitude: number; longitude: number };

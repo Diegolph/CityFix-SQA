@@ -5,6 +5,7 @@ export function pinIcon(color: string, glyph = '') {
   el.className = 'map-pin';
   el.style.setProperty('--pin', color);
   const inner = document.createElement('span');
+  inner.setAttribute('aria-hidden', 'true');
   inner.textContent = glyph;
   el.appendChild(inner);
   return L.divIcon({ html: el, className: 'map-pin-wrap', iconSize: [30, 40], iconAnchor: [15, 39], popupAnchor: [0, -36] });
@@ -48,6 +49,10 @@ export function addControls(map: L.Map, container: HTMLElement) {
     me = L.circleMarker(e.latlng, { radius: 8, color: '#fff', weight: 3, fillColor: '#1f6feb', fillOpacity: 1 })
       .bindTooltip('Estás aquí')
       .addTo(map);
+  });
+
+  map.on('locationerror', () => {
+    L.popup().setLatLng(map.getCenter()).setContent('No se pudo obtener tu ubicación. Revisa el permiso del navegador.').openOn(map);
   });
 
   button('Pantalla completa', '⛶', () => {
