@@ -1,4 +1,5 @@
-# Stack completo de CityFix (PostgreSQL + API + Web). Para solo BD en dev usar docker-compose.dev.yml.
+# Stack completo de CityFix (proxy + web + API + PostgreSQL). Para solo BD en dev usar docker-compose.dev.yml.
+# Solo el proxy publica un puerto; el resto se comunica por la red interna.
 name: cityfix-stack
 
 services:
@@ -7,17 +8,18 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-cityfix}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cityfix}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en el archivo .env de la raíz}
       POSTGRES_DB: ${POSTGRES_DB:-cityfix}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-cityfix} -d $${POSTGRES_DB:-cityfix}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
 
   backend:
+    image: ${IMAGE_PREFIX:-cityfix}-backend:${IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -26,7 +28,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-cityfix}:${POSTGRES_PASSWORD:-cityfix}@db:5432/${POSTGRES_DB:-cityfix}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-cityfix}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-cityfix}
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Define JWT_ACCESS_SECRET (32 caracteres o más) en el archivo .env de la raíz}
       PORT: 3000
       UPLOAD_DIR: /app/backend/uploads
@@ -35,16 +37,28 @@ services:
       - uploads:/app/backend/uploads
 
   web:
+    image: ${IMAGE_PREFIX:-cityfix}-web:${IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: web/Dockerfile
     restart: unless-stopped
-    ports:
-      - "${WEB_PORT:-8080}:80"
     environment:
       BACKEND_URL: http://backend:3000
     depends_on:
       backend:
+        condition: service_healthy
+
+  proxy:
+    image: ${IMAGE_PREFIX:-cityfix}-proxy:${IMAGE_TAG:-latest}
+    build:
+      context: ./proxy
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+      web:
         condition: service_healthy
 
 volumes:

@@ -27,9 +27,14 @@ COPY package.json package-lock.json ./
 COPY shared/package.json shared/
 COPY backend/package.json backend/
 COPY web/package.json web/
-RUN npm ci --workspace @cityfix/backend --workspace @cityfix/shared --omit=dev --ignore-scripts --no-audit --no-fund
+RUN npm ci --workspace @cityfix/backend --workspace @cityfix/shared --omit=dev --omit=peer --ignore-scripts --no-audit --no-fund
 COPY backend/prisma backend/prisma
 RUN npx prisma generate --schema=backend/prisma/schema.prisma && npm cache clean --force
+# Recorte: motores wasm de otras bases de datos y de runtimes edge, TypeScript (solo peer opcional) y mapas.
+RUN rm -rf node_modules/typescript \
+ && find node_modules/@prisma/client/runtime -name '*.wasm-base64.*' -delete \
+ && find node_modules/prisma/build \( -name '*mysql*' -o -name '*sqlite*' -o -name '*sqlserver*' -o -name '*cockroachdb*' \) -delete \
+ && find node_modules -name '*.map' -delete
 
 # ---------- runtime ----------
 FROM node:22-alpine
@@ -50,5 +55,5 @@ RUN mkdir -p /app/backend/uploads && chown -R node:node /app/backend/uploads
 USER node
 WORKDIR /app/backend
 EXPOSE 3000
-HEALTHCHECK --interval=30s --timeout=3s --start-period=10s CMD wget -qO- http://127.0.0.1:3000/api/health || exit 1
+HEALTHCHECK --interval=30s --timeout=3s --start-period=30s --start-interval=2s CMD wget -qO- http://127.0.0.1:3000/api/health || exit 1
 CMD ["sh", "-c", "/app/node_modules/.bin/prisma migrate deploy && exec /app/node_modules/.bin/tsx src/server.ts"]

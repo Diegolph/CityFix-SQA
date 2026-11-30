@@ -10,7 +10,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # en main no se cancela: dejaría a medias la publicación de imágenes
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   DATABASE_URL: postgresql://cityfix:cityfix@localhost:5432/cityfix
@@ -54,18 +55,53 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
       - run: npm ci
+      - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+      - run: npm run test:coverage
       - run: npx expo export --platform android --output-dir /tmp/expo-export
 
   docker:
-    name: Imágenes Docker
+    name: Stack Docker
     runs-on: ubuntu-latest
     env:
       JWT_ACCESS_SECRET: ci-only-secret-not-used-anywhere-else-123
+      POSTGRES_PASSWORD: ci-only-database-password
     steps:
       - uses: actions/checkout@v4
-      - run: docker compose up -d --build --wait
-      - run: curl --fail --retry 10 --retry-delay 2 --retry-all-errors http://localhost:8080/api/health
+      - run: docker compose up -d --build --wait --wait-timeout 180
+      - name: Probar la API y la web a través del proxy
+        run: |
+          curl --fail --retry 10 --retry-delay 2 --retry-all-errors http://localhost:8080/api/health
+          curl --fail -s http://localhost:8080/ | grep -q 'id="root"'
+          curl --fail -s -D - -o /dev/null http://localhost:8080/mapa | grep -qi '^content-security-policy:'
+      - name: Tamaño de las imágenes
+        run: docker images --format '{{.Repository}} {{.Size}}' | grep cityfix
       - if: failure()
         run: docker compose logs
+
+  deploy:
+    name: Publicar imágenes en GHCR
+    needs: [test, mobile, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Iniciar sesión en GHCR
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Construir y publicar
+        run: |
+          prefix="ghcr.io/${GITHUB_REPOSITORY,,}"
+          source="org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}"
+          publish() {
+            docker build -f "$2" --label "$source" -t "$prefix-$1:$GITHUB_SHA" -t "$prefix-$1:latest" "$3"
+            docker push "$prefix-$1:$GITHUB_SHA"
+            docker push "$prefix-$1:latest"
+          }
+          publish backend backend/Dockerfile .
+          publish web web/Dockerfile .
+          publish proxy proxy/Dockerfile proxy

@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1
-# Panel web de CityFix: build con Node y servido por nginx, que además reenvía /api y /uploads al backend.
+# Panel web de CityFix: build con Node y servido por nginx. En docker-compose el tráfico lo reparte el
+# servicio proxy; el reenvío de /api y /uploads de esta imagen solo se usa al correrla sola.
 # El contexto es la raíz del monorepo (necesita shared/ y el package-lock de la raíz):
 #   docker build -f web/Dockerfile -t cityfix-web .
 #   docker run -p 8080:80 -e BACKEND_URL=http://backend:3000 cityfix-web
@@ -27,4 +28,4 @@ ENV BACKEND_URL=http://backend:3000
 COPY web/nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/web/dist /usr/share/nginx/html
 EXPOSE 80
-HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1/healthz || exit 1
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --start-interval=2s CMD wget -qO- http://127.0.0.1/healthz || exit 1
