@@ -406,7 +406,7 @@ IMAGE_PREFIX=ghcr.io/yeisenk/cityfix docker compose up -d --no-build
 
 Si los paquetes son privados hace falta `docker login ghcr.io` antes.
 
-
+## ESTADO
 
 | Parte | Estado |
 |---|---|
