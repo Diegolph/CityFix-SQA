@@ -3,14 +3,11 @@
 Reportes ciudadanos de incidencias urbanas en **Oaxaca de Juárez**: baches, luminarias apagadas, basura, fugas…
 La ciudadanía reporta con foto y ubicación desde el celular (o la web) y el municipio los atiende desde un panel web.
 
-Este es el repositorio académico independiente de la auditoría de CityFix para Calidad de Software. El SUT proviene de **Programación Web** y del trabajo del equipo en [YeisenK/CityFix](https://github.com/YeisenK/CityFix). [Origen, atribución y separación de entregas](ORIGEN-Y-ALCANCE.md).
 
-## Entrega académica en línea
 
-**Este repositorio es la evidencia completa del Portafolio Integral de SQA.** El README desarrolla los apartados solicitados y enlaza los resultados originales. La revisión puede realizarse en GitHub sin descargar el documento Word, iniciar la aplicación ni tener acceso al entorno local.
+**Este repositorio es la evidencia completa del Portafolio Integral de SQA.** 
 
-| Contenido para evaluación | Acceso directo |
-|---|---|
+
 | SUT, endpoints, resultados, cuello de botella y conclusiones | Apartados 1 a 5, 8 y 9 de este README, debajo de esta guía |
 | Complejidad y grafos de flujo | [errorHandler](metrics-static/reports/cfg/error-handler.md), [changeStatus](metrics-static/reports/cfg/change-status.md), [isRealImage](metrics-static/reports/cfg/real-image.md) |
 | Acoplamiento/cohesión y deuda técnica | [CBO/LCOM](metrics-static/reports/coupling-cohesion.md), [deuda y duplicación](metrics-static/reports/technical-debt-summary.md), [revisión de vulnerabilidades](metrics-static/reports/technical-debt-review.md) |
