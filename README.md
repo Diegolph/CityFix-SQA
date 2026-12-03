@@ -7,25 +7,13 @@ La ciudadanía reporta con foto y ubicación desde el celular (o la web) y el mu
 
 **Este repositorio es la evidencia completa del Portafolio Integral de SQA.** 
 
-
-| SUT, endpoints, resultados, cuello de botella y conclusiones | Apartados 1 a 5, 8 y 9 de este README, debajo de esta guía |
-| Complejidad y grafos de flujo | [errorHandler](metrics-static/reports/cfg/error-handler.md), [changeStatus](metrics-static/reports/cfg/change-status.md), [isRealImage](metrics-static/reports/cfg/real-image.md) |
-| Acoplamiento/cohesión y deuda técnica | [CBO/LCOM](metrics-static/reports/coupling-cohesion.md), [deuda y duplicación](metrics-static/reports/technical-debt-summary.md), [revisión de vulnerabilidades](metrics-static/reports/technical-debt-review.md) |
-| Pruebas y cobertura | [Caja blanca](tests-functional/reports/unit-summary.md), [Postman y smoke posteriores](tests-performance/reports/regression/api-summary.md), [59 pruebas de integración](tests-performance/reports/optimized-backend-tests.json) |
-| Carga, estrés y capturas | [Comparación antes/después](tests-performance/reports/optimization-comparison.md); capturas incrustadas en el apartado 4 del README |
-| Matriz ISO con calificación de 1 a 5 y diagnóstico | Apartado 8 del README y [matriz completa](docs/sqa/matriz-iso25010.md) |
-| Dictamen y reporte general | [Dictamen final](docs/sqa/dictamen-final.md), [reporte general navegable](docs/sqa/reporte-general.md) |
-| Evidencia y reproducción | [Registro de verificación](docs/sqa/verification.json), [origen del SUT](ORIGEN-Y-ALCANCE.md) e instrucciones de cada dimensión |
-
-La carpeta entrega conserva un [borrador Word complementario](entrega/Portafolio_SQA_CityFix_Borrador.docx); no es necesario descargarlo para evaluar el portafolio. Los informes detallados y las imágenes forman parte del repositorio. Los defectos abiertos se conservan como hallazgos de la auditoría, sin convertirlos en pruebas aprobadas. La publicación académica no integra cambios en el repositorio del equipo.
-
 ## SQA
 
-Auditoría del backend de CityFix realizada el 2 de diciembre de 2026. Línea base: `504da54d14b8512309e222665f7189b7e6fba0c7`. La mejora posterior y sus regresiones están identificadas por [hashes e imagen](tests-performance/reports/optimization-change.json). Los resultados de la línea base no se presentan como mediciones nuevas del código optimizado.
+Auditoría del backend de CityFix realizada el 2 de diciembre de 2026..
 
 ### 1. Descripción del Sistema Bajo Prueba (SUT)
 
-**Materia previa: Programación Web.** CityFix permite a ciudadanos registrar incidencias urbanas de Oaxaca y al personal municipal asignarlas, actualizar su estado y consultar su seguimiento. El SUT de esta auditoría es su API REST y los schemas compartidos; no se evaluó la experiencia de usuario de web/móvil.
+**Materia previa: Programación Web.** CityFix permite a ciudadanos registrar incidencias urbanas de Oaxaca y al personal municipal asignarlas, actualizar su estado y consultar su seguimiento. El SUT de esta auditoría es su API REST y los schemas compartidos.
 
 **Arquitectura:** clientes web/móvil → rutas HTTP y middlewares → controladores → servicios → repositorios Prisma → PostgreSQL. Las imágenes se almacenan en uploads. Hay autenticación JWT, refresh tokens rotatorios y roles CITIZEN, OPERATOR y ADMIN.
 
@@ -141,7 +129,7 @@ Estrés después:
 
 ### 8. Matriz de Calidad del Producto (ISO/IEC 25010)
 
-La calificación de 1 a 5 es una **valoración académica del auditor para este entregable**, no una puntuación prescrita por ISO, ni la nota de la profesora, ni el porcentaje de tests dividido entre veinte. Escala: 1=incumplimiento generalizado; 2=funcionamiento con defectos materiales abiertos; 3=funcionamiento parcial con limitaciones relevantes; 4=criterios evaluados mayormente satisfechos con limitaciones menores; 5=criterios evaluados satisfechos sin hallazgos materiales abiertos. Se permiten medios puntos. No se asigna 5 a aspectos sin evaluar ni se promedian las cinco características como certificación global.
+La calificación de 1 a 5 es una valoración personal para este entregable, no una puntuación prescrita por ISO, ni la nota de la profesora, ni el porcentaje de tests dividido entre veinte. Escala: 1=incumplimiento generalizado; 2=funcionamiento con defectos materiales abiertos; 3=funcionamiento parcial con limitaciones relevantes; 4=criterios evaluados mayormente satisfechos con limitaciones menores; 5=criterios evaluados satisfechos sin hallazgos materiales abiertos. Se permiten medios puntos. No se asigna 5 a aspectos sin evaluar ni se promedian las cinco características como certificación global.
 
 | Característica ISO 25010 | Evidencia / Métrica en el Portafolio | Resultado cuantitativo | Calificación (1 a 5) | Diagnóstico técnico |
 |---|---|---|---:|---|
@@ -156,7 +144,7 @@ Las otras características y sus aspectos no evaluados se conservan en la matriz
 
 ### 9. Dictamen y conclusiones de SQA
 
-**¿El software está listo para producción o es suficientemente bueno?** Es suficientemente bueno para demostración académica controlada con datos sintéticos y límites explícitos. No se recomienda producción: permanecen AUTH-01, IMG-01, dependencias afectadas y errores bajo estrés. El SLO nominal aprobado no certifica todo el producto.
+**¿El software está listo para producción o es suficientemente bueno?** Es suficientemente bueno para demostración  controlada con datos sintéticos y límites explícitos. No se recomienda producción. Permanecen AUTH-01, IMG-01, dependencias afectadas y errores bajo estrés. El SLO nominal aprobado no certifica todo el producto.
 
 **¿Qué deuda técnica y vicios previos se descubrieron?** Conteos y agregados innecesarios, búsquedas/ordenación sin índices adecuados, concentración de decisiones en errorHandler, ternario anidado, dependencia evitable del mapper con autenticación, validación superficial de imágenes y manejo de contraseñas que no diferencia bytes posteriores al límite de bcrypt. Las reglas de transición deben contrastarse con requisitos. CORS es un hotspot revisable y las dependencias requieren análisis de alcanzabilidad, no conteo ciego de alertas.
 
@@ -220,7 +208,7 @@ stateDiagram-v2
 
 El diagrama muestra el recorrido habitual. Operador y administrador también pueden corregir un estado a mano, con dos
 límites: `ASSIGNED` exige responsable y `OPEN` exige que no lo haya. El operador solo cambia los reportes que tiene
-asignados. Cada cambio de estado y de responsable queda en el historial.
+asignados. 
 
 ## Modelo de datos
 
@@ -418,22 +406,7 @@ IMAGE_PREFIX=ghcr.io/yeisenk/cityfix docker compose up -d --no-build
 
 Si los paquetes son privados hace falta `docker login ghcr.io` antes.
 
-## Equipo y reglas de trabajo
 
-| Área | Responsabilidad |
-|---|---|
-| Backend | API, autenticación, base de datos, tests de integración |
-| Web | Panel del municipio, vista ciudadana, tests E2E |
-| Móvil | App Expo: cámara, GPS, modo sin conexión |
-| DevOps | Docker, compose, GitHub Actions, `shared/` |
-
-- Cambios a `main` por pull request con al menos una revisión y CI en verde.
-- Los cambios a `shared/` se avisan antes, porque afectan a backend, web y móvil.
-- Después de hacer pull con migraciones nuevas: `npm run db:migrate` y `npm run db:seed`.
-
-## Estado
-
-Web/móvil y partes del despliegue conservan el estado declarado por el equipo; no constituyen verificaciones de esta auditoría. El estado de calidad del backend se rige por el dictamen SQA anterior.
 
 | Parte | Estado |
 |---|---|
