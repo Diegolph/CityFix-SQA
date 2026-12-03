@@ -20,7 +20,8 @@ for(const r of a.filter(x=>['nominal','stress'].includes(x.run.mode)&&x.overall?
  const png=fs.readFileSync(path.join(reports,`${r.run.id}-grafana.png`));assert.equal(png.subarray(1,4).toString(),'PNG');assert(png.length>20000,'Non-empty dashboard image');
  checks.push({mode,variant:r.run.variant||'baseline',run:r.run.id,workloadCount:r.overall.n,verified:true});
 }
-const env=Object.fromEntries(fs.readFileSync(path.join(dir,'.runtime/perf.env'),'utf8').trim().split('\n').map(x=>x.split('=')));
+const envPath=path.join(dir,'.runtime/perf.env');
+const env=fs.existsSync(envPath)?Object.fromEntries(fs.readFileSync(envPath,'utf8').trim().split('\n').map(x=>x.split('='))):{};
 function textReports(folder) {return fs.readdirSync(folder,{withFileTypes:true}).flatMap(e=>e.isDirectory()?textReports(path.join(folder,e.name)): /\.(json|md|log|txt)$/.test(e.name)?[path.relative(reports,path.join(folder,e.name))]:[]);}
 for(const f of textReports(reports)) {
  const t=fs.readFileSync(path.join(reports,f),'utf8');

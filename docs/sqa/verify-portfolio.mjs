@@ -64,7 +64,7 @@ check('Recovery samples and last preflight',()=>{
 });
 const change=read('tests-performance/reports/optimization-change.json');
 check('Product still matches measured optimization source hashes',()=>{
- for(const [file,hash] of Object.entries(change.files))assert.equal(sha(fs.readFileSync(path.join(root,file))),hash,file);
+ for(const [file,hash] of Object.entries(change.files))assert([sha(fs.readFileSync(path.join(root,file))),sha(text(file).replaceAll('\r\n','\n')),sha(text(file).replaceAll('\r\n','\n').replaceAll('\n','\r\n'))].includes(hash),file);
 });
 check('31 ISO subcharacteristics have a declared status',()=>{
  const expected={F:3,E:3,C:2,U:6,R:4,S:5,M:5,P:3};

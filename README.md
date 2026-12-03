@@ -1,20 +1,156 @@
-# CityFix
+# CityFix-SQA — Portafolio de Calidad de Software
 
 Reportes ciudadanos de incidencias urbanas en **Oaxaca de Juárez**: baches, luminarias apagadas, basura, fugas…
 La ciudadanía reporta con foto y ubicación desde el celular (o la web) y el municipio los atiende desde un panel web.
 
+Este es el repositorio académico independiente de la auditoría de CityFix para Calidad de Software. El SUT proviene de **Programación Web** y del trabajo del equipo en [YeisenK/CityFix](https://github.com/YeisenK/CityFix). [Origen, atribución y separación de entregas](ORIGEN-Y-ALCANCE.md).
+
+[Reporte general para revisión](docs/sqa/reporte-general.md) y [borrador editable en Word](entrega/Portafolio_SQA_CityFix_Borrador.docx). La publicación aquí no integra cambios en el repositorio del grupo.
+
 ## SQA
 
-** 2 de diciembre de 2026.** Auditoría del backend REST y schemas compartidos, con línea base `504da54d14b8512309e222665f7189b7e6fba0c7` y una optimización posterior identificada por [hashes e imagen](tests-performance/reports/optimization-change.json). La entrega se versiona en la rama `sqa/auditoria-calidad`; consultar su historial y PR para la revisión. Los hashes del experimento identifican las fuentes medidas antes del commit de cierre.
+Auditoría del backend de CityFix realizada el 2 de diciembre de 2026. Línea base: `504da54d14b8512309e222665f7189b7e6fba0c7`. La mejora posterior y sus regresiones están identificadas por [hashes e imagen](tests-performance/reports/optimization-change.json). Los resultados de la línea base no se presentan como mediciones nuevas del código optimizado.
 
- hallazgos actuales.  siguen abiertos AUTH-01, IMG-01, dependencias afectadas y el incumplimiento bajo estrés. La calidad de la auditoría no implica que todas las pruebas del producto deban aprobar.
+### 1. Descripción del Sistema Bajo Prueba (SUT)
+
+**Materia previa: Programación Web.** CityFix permite a ciudadanos registrar incidencias urbanas de Oaxaca y al personal municipal asignarlas, actualizar su estado y consultar su seguimiento. El SUT de esta auditoría es su API REST y los schemas compartidos; no se evaluó la experiencia de usuario de web/móvil.
+
+**Arquitectura:** clientes web/móvil → rutas HTTP y middlewares → controladores → servicios → repositorios Prisma → PostgreSQL. Las imágenes se almacenan en uploads. Hay autenticación JWT, refresh tokens rotatorios y roles CITIZEN, OPERATOR y ADMIN.
+
+| Elemento | Tecnología / versión observada |
+|---|---|
+| Lenguaje y framework | TypeScript y Express 4.22.3 |
+| Persistencia y validación | Prisma 6.19.3, PostgreSQL 16 y Zod 3.25.76 |
+| Clientes del proyecto | React/Vite y Expo/React Native; fuera del alcance de auditoría de UI |
+| Entornos de ejecución | Node 24.22.3 para contratos locales; Node 22.23.5 en Docker para rendimiento |
+| Instrumentos | ESLint/SonarJS, jscpd, Vitest/V8, Supertest, Postman/Newman, k6, InfluxDB, Telegraf y Grafana |
+
+**Endpoints evaluados:** 28/28 operaciones declaradas visitadas por 92 solicitudes de Postman; base `/api`. Visitar una operación no equivale a probar todas sus combinaciones. [Trazabilidad de cada caso y ruta](tests-performance/reports/regression/api-summary.md).
+
+| Método | Endpoint (base /api) |
+|---|---|
+| GET | `/health` |
+| POST | `/auth/register` |
+| POST | `/auth/login` |
+| POST | `/auth/refresh` |
+| POST | `/auth/logout` |
+| GET | `/auth/me` |
+| GET | `/categories` |
+| POST | `/categories` |
+| PUT | `/categories/:id` |
+| DELETE | `/categories/:id` |
+| GET | `/users` |
+| PATCH | `/users/:id/role` |
+| GET | `/stats/reports-by-status` |
+| GET | `/stats/reports-by-category` |
+| GET | `/geo/municipalities` |
+| GET | `/reports` |
+| GET | `/reports/map` |
+| POST | `/reports` |
+| GET | `/reports/:id` |
+| PUT | `/reports/:id` |
+| PATCH | `/reports/:id/status` |
+| PATCH | `/reports/:id/assignee` |
+| DELETE | `/reports/:id` |
+| GET | `/reports/:id/history` |
+| GET | `/reports/:id/assignments` |
+| GET | `/reports/:id/comments` |
+| POST | `/reports/:id/comments` |
+| DELETE | `/comments/:id` |
+
+### 2. Resultados de inspección estática
+
+Se inventariaron **155 funciones en 38 archivos del backend**. El promedio V(G) es **1.70** sobre ese inventario, incluidos callbacks; no es el promedio de clases ni únicamente de las tres seleccionadas. El máximo es **11**. Se seleccionaron las funciones más densas; isRealImage empata en tercer lugar con assign.
+
+| Función densa | Nodos N | Aristas E | Componentes P | V(G)=E−N+2P | Base factible seleccionada |
+|---|---:|---:|---:|---:|---:|
+| errorHandler | 26 | 35 | 1 | 11 | Rango 10 |
+| reportService.changeStatus | 17 | 24 | 1 | 9 | Rango 9 |
+| isRealImage | 13 | 18 | 1 | 7 | Rango 7 |
+
+[Grafos, predicados y cálculos completos](metrics-static/README.md). En errorHandler se repite una condición de nulidad sobre el mismo error: V(G)=11 sintáctico no implica once caminos factibles independientes. Se conservaron la restricción y los 26 recorridos seleccionados en los tres grafos.
+
+**Clases, acoplamiento y cohesión:** el backend usa principalmente módulos/objetos de funciones. Su única clase propia es AppError: CBO explícito saliente hacia clases propias=0, excluida herencia nativa, y LCOM1 de instancia **N/A**, porque no tiene pares de métodos de instancia comparables. No se identificó una God Class mediante esas métricas. Se analizaron además 47 módulos y 100 dependencias runtime internas: sin ciclos de más de un módulo; proxy CBO auth.service=9 y report.service=8. La dependencia de user.service del mapper ubicado en auth.service es STR-01. [Método y límites](metrics-static/structure-methodology.md), [diagnóstico estructural](metrics-static/reports/structure-diagnosis.md).
+
+**Deuda detectada:** ESLint existente, 0 avisos/47 fuentes; perfil ampliado, 8 avisos revisados: 2 observaciones de mantenibilidad, 1 hotspot CORS y 5 falsos positivos/decisiones contextualizadas. Persisten complejidad 11 frente al umbral local 10 y un ternario anidado. jscpd: 0 clones a 50 tokens/5 líneas; al bajar a 30 tokens/3 líneas, 1 clon de 38 tokens y 0.49 % de líneas duplicadas. npm audit backend/shared producción: 5 entradas altas, originadas en 3 avisos directos con propagación; Multer fue identificado además por contraste manual con mantenedores. No son cinco explotaciones HTTP confirmadas. [Resumen cuantitativo](metrics-static/reports/technical-debt-summary.md) y [revisión](metrics-static/reports/technical-debt-review.md).
+
+### 3. Resultados de pruebas funcionales
+
+| Suite / alcance | Resultado | Tasa de éxito |
+|---|---|---:|
+| Caja blanca de tres funciones | 188/188 pruebas aprobadas | 100 % |
+| Integración backend posterior a la mejora | 59/59; incluye 14 nuevas de equivalencia | 100 % |
+| Postman, solicitudes sin aserciones fallidas | 91/92 | 98.91 % |
+| Postman, aserciones | 390/393 | 99.24 % |
+| Smoke positivo | 6/6 | 100 % |
+
+**Cobertura alcanzada:** la suite inicial de 45 pruebas de integración midió 97.78 % de sentencias/líneas, 93.07 % de ramas y 98.98 % de funciones en backend/src excluyendo server.ts. Es una medición de la línea base, no una cobertura global nueva tras optimizar. En los rangos de las tres funciones seleccionadas, el arnés dirigido cubrió 19/19, 14/14 y 13/13 sentencias y 17/17, 15/15 y 14/14 contadores V8 de rama. En los tres archivos completos, incluidos métodos no seleccionados, obtuvo 50.96 % de sentencias, 100 % de ramas y 25 % de funciones. No se generalizan esos porcentajes a todo el backend ni se afirma MC/DC.
+
+Las tres aserciones Postman fallidas pertenecen a **un caso**, API-089/AUTH-01: dos contraseñas distintas después del byte 72 autentican la misma cuenta. Cero errores de transporte. Se comprobó 401/401/401/429 con límite aislado y el smoke negativo falló al faltar el servidor, como debía. [Cobertura y caminos](tests-functional/reports/unit-summary.md), [cobertura inicial](metrics-static/baseline-setup.md), [regresión Postman/smoke](tests-performance/reports/regression/api-summary.md).
+
+### 4. Resultados de rendimiento y observabilidad
+
+Dataset sintético: 50 000 reportes y 150 000 comentarios. API: 1 CPU/768 MiB; PostgreSQL: 1 CPU/1 GiB; pool de 8 conexiones. Nominal: rampa a 20 VU, 3 min estables y descenso. Estrés: rampas hasta 20, 50, 100, 200 y 400 VU. SLO académico previo: p95 < 500 ms y errores HTTP/contrato < 1 %. Se elevaron los límites de solicitudes sólo en el laboratorio para que una única IP no agotara la cuota original de 300/min.
+
+| Perfil / versión | Solicitudes | p95 ms | Errores HTTP | Cumple SLO |
+|---|---:|---:|---:|---|
+| Nominal anterior | 791 | 5 001.05 | 91.15 % | No |
+| Nominal optimizado | 4 035 | 136.46 | 0 % | Sí, en este escenario |
+| Estrés anterior | 7 966 | 5 001.02 | 98.53 % | No |
+| Estrés optimizado | 20 979 | 2 239.58 | 22.82 % | No |
+
+En los 180 s estables del nominal, el throughput útil pasó de **0.02 a 19.17 respuestas válidas/s**; p95 posterior de ese intervalo=143.23 ms, diferente del 136.46 ms global. El primer incumplimiento posterior de latencia se observó en una ventana con 42–46 VU muestreados: no es una capacidad sostenible exacta. Tras retirar estrés: salud 12/12 y preflight 66/66 correctos. [Perfiles, controles y resultados completos](tests-performance/reports/optimization-comparison.md).
+
+**Capturas reales de Grafana:** abrir las imágenes para leerlas a tamaño completo. Los paneles representan ventanas de 5 s; no confundirlas con percentiles globales. Cada captura incluye carga, tasa HTTP, percentiles, errores, CPU, memoria y conexiones.
+
+Nominal antes:
+
+![Grafana nominal anterior](tests-performance/reports/baseline-nominal-2026-12-02T23-07-27-050Z-grafana.png)
+
+Nominal después:
+
+![Grafana nominal optimizado](tests-performance/reports/optimized-nominal-2026-12-02T23-33-10-448Z-grafana.png)
+
+Estrés antes:
+
+![Grafana estrés anterior](tests-performance/reports/baseline-stress-2026-12-02T23-12-05-931Z-grafana.png)
+
+Estrés después:
+
+![Grafana estrés optimizado](tests-performance/reports/optimized-stress-2026-12-02T23-37-24-642Z-grafana.png)
+
+### 5. Diagnóstico de cuello de botella y refactorización
+
+**Causa sustentada:** las consultas activas y EXPLAIN ANALYZE mostraron búsquedas ILIKE con recorridos secuenciales y agregados de comentarios antes de limitar reportes. PostgreSQL consumía en promedio 95.68 % de su núcleo nominal, frente a poco CPU de API/generador. El mapa calculaba un total que descartaba.
+
+**Cambio aplicado:** paginar primero; agrupar comentarios sólo para IDs devueltos; evitar el count total del mapa; añadir GIN trigram sobre título y descripción y B-tree compuesto sobre estado/fecha descendente. Se conserva el total que usa la paginación del listado. Fuente: [repositorio de reportes](backend/src/repositories/report.repo.ts), [servicio](backend/src/services/report.service.ts), [migración](backend/prisma/migrations/20261202233000_optimize_report_reads/migration.sql).
+
+**Efecto y límites:** el p95 nominal bajó 97.27 % y la CPU media DB nominal pasó a 12.83 %; con estrés la API llega aproximadamente a un núcleo mientras DB conserva margen. Se mide el paquete de cambios, no la contribución aislada de cada índice. La nueva transacción RepeatableRead/timeout 10 s tiene maxWait predeterminado de 2 s; los rechazos P2028 más tempranos influyen en la latencia de estrés, que no se presenta como ganancia pura de capacidad. Los índices requieren pg_trgm, ocupan espacio y agregan coste de escritura no medido. Una ejecución por perfil/versión, mezcla probabilística y host compartido limitan la generalización.
+
+### 8. Matriz de Calidad del Producto (ISO/IEC 25010)
+
+La calificación de 1 a 5 es una **valoración académica del auditor para este entregable**, no una puntuación prescrita por ISO, ni la nota de la profesora, ni el porcentaje de tests dividido entre veinte. Escala: 1=incumplimiento generalizado; 2=funcionamiento con defectos materiales abiertos; 3=funcionamiento parcial con limitaciones relevantes; 4=criterios evaluados mayormente satisfechos con limitaciones menores; 5=criterios evaluados satisfechos sin hallazgos materiales abiertos. Se permiten medios puntos. No se asigna 5 a aspectos sin evaluar ni se promedian las cinco características como certificación global.
+
+| Característica ISO 25010 | Evidencia / Métrica en el Portafolio | Resultado cuantitativo | Calificación (1 a 5) | Diagnóstico técnico |
+|---|---|---|---:|---|
+| Adecuación Funcional | Caja blanca, integración y Postman; E03/E04/E10 de la matriz detallada | 188/188 y 59/59 (100 %); Postman 91/92 solicitudes (98.91 %), 390/393 aserciones (99.24 %) | 3.0 | Los flujos ensayados funcionan, pero AUTH-01 e IMG-01 son incumplimientos materiales y falta aceptación completa de requisitos. El alto porcentaje no justifica 5. |
+| Eficiencia de Desempeño | p95 y throughput útil nominal; k6/Grafana, E08/E09 | Nominal posterior: p95 global 136.46 ms; estable 19.17 éxitos/s y p95 143.23 ms; 0 % errores | 3.5 | Cumple nominal definido y mejora notablemente; estrés posterior no cumple. Ensayo único de lecturas sintéticas y coste de escrituras sin medir impiden una nota superior. |
+| Fiabilidad | Errores bajo estrés y recuperación; E08/E11 | Estrés posterior 22.82 % errores; salud posterior 12/12 y preflight 66/66 | 2.5 | Recupera al retirar carga, pero conserva fallos en saturación. No se probaron failover, restauración ni disponibilidad prolongada. |
+| Mantenibilidad | V(G), CBO/LCOM y deuda; E01/E02/E06/E10 | V(G) medio 1.70/155 funciones, máximo 11; 8 avisos ampliados revisados; duplicación 0 % a 50 tokens y 0.49 % a 30; LCOM1 de AppError N/A | 3.0 | Cambio localizado con regresiones correctas; persisten complejidad, ternario y acoplamiento del mapper. Proxies modulares declarados, sin fabricar métricas de clases. |
+| Seguridad | Autenticación, roles, entradas y dependencias; E04/E05/E06 | Un caso AUTH-01 con 3 aserciones fallidas; 3 imágenes truncadas aceptadas; 5 entradas altas de paquetes backend/shared en npm y Multer adicional por revisión manual | 2.0 | Permisos y tokens tienen pruebas positivas, pero los defectos confirmados y dependencias pendientes impiden recomendar producción. No hay pentest ni cobertura exhaustiva de amenazas. |
+
+Las otras características y sus aspectos no evaluados se conservan en la matriz detallada; no se les inventa una calificación numérica sin evidencia. Los ejemplos de la consigna (95 %, 380 ms y notas 4.5, etc.) no se utilizaron como resultados del proyecto.
 
 
+### 9. Dictamen y conclusiones de SQA
 
-| Inspección estática y métricas | [Inventario, tres CFG y CBO/LCOM](metrics-static/README.md); [deuda, duplicación y dependencias](metrics-static/reports/technical-debt-summary.md) | V(G)=11/9/7. LCOM1 de instancia N/A en la única clase propia; adaptación modular explícita. Análisis estático de la línea base. |
-| Arnés funcional | [Caminos y cobertura](tests-functional/reports/unit-summary.md); [colección Postman](tests-functional/postman/cityfix-api.postman_collection.json); [regresión API/smoke](tests-performance/reports/regression/api-summary.md) | 188/188 caminos; 59/59 integración posteriores; Postman 390/393 aserciones, un caso fallido conocido; smoke 6/6. |
-| Rendimiento y observabilidad | [Laboratorio k6/InfluxDB/Grafana](tests-performance/README.md); [antes/después y capturas](tests-performance/reports/optimization-comparison.md) | Nominal: p95 5 001.05 → 136.46 ms, errores 91.15 % → 0 %. Estrés posterior aún falla: 22.82 % de errores. |
-| Dictamen y evaluación de calidad | [Matriz ISO 25010](docs/sqa/matriz-iso25010.md); [dictamen final](docs/sqa/dictamen-final.md); [hallazgos](tests-functional/findings.md) | Modelo 2011 de ocho características/31 subcaracterísticas, edición declarada. Estados parciales y no evaluados; sin certificación ni puntuación ISO inventada. |
+**¿El software está listo para producción o es suficientemente bueno?** Es suficientemente bueno para demostración académica controlada con datos sintéticos y límites explícitos. No se recomienda producción: permanecen AUTH-01, IMG-01, dependencias afectadas y errores bajo estrés. El SLO nominal aprobado no certifica todo el producto.
+
+**¿Qué deuda técnica y vicios previos se descubrieron?** Conteos y agregados innecesarios, búsquedas/ordenación sin índices adecuados, concentración de decisiones en errorHandler, ternario anidado, dependencia evitable del mapper con autenticación, validación superficial de imágenes y manejo de contraseñas que no diferencia bytes posteriores al límite de bcrypt. Las reglas de transición deben contrastarse con requisitos. CORS es un hotspot revisable y las dependencias requieren análisis de alcanzabilidad, no conteo ciego de alertas.
+
+**¿Qué aprendizaje de arquitectura y aseguramiento se obtuvo?** Una aplicación puede aprobar sus pruebas existentes y conservar defectos no contemplados. Los CFG orientan caminos y oráculos; la arquitectura determina si CK de clases es aplicable o exige una adaptación modular declarada. Los planes SQL y la telemetría permiten encontrar trabajo evitable; las regresiones y condiciones conservadas permiten atribuir una mejora observada sin inventar ausencia de riesgos. Optimizar desplaza el límite y obliga a medir de nuevo.
+
+El texto recibido anuncia cuatro preguntas, pero enumera tres: se responden esas tres. Si existe una cuarta en la consigna original, debe incorporarse antes de cerrar la entrega. [Dictamen ampliado](docs/sqa/dictamen-final.md), [matriz de 31 subcaracterísticas](docs/sqa/matriz-iso25010.md) y [hallazgos](tests-functional/findings.md).
 
 
 ### Reproducción del portafolio
@@ -251,7 +387,10 @@ docker compose exec -e ALLOW_DEMO_SEED=true backend npm run db:seed:demo     # o
 - `docker-compose.yml` usa su propio proyecto (`cityfix-stack`); `docker-compose.dev.yml` es solo PostgreSQL para
   desarrollo, con otra base de datos.
 
-## CI y publicación de imágenes
+## CI y publicación de imágenes del proyecto original
+
+Este apartado describe la configuración del grupo como referencia histórica, conservada en referencia-ci/ci-original.yml. En CityFix-SQA sólo se ejecuta .github/workflows/sqa-docs.yml, sin publicación de imágenes ni despliegue automático.
+
 
 `.github/workflows/ci.yml` corre en cada pull request y en cada push a `main`: lint, build, tests con cobertura y E2E;
 lint, tipos, tests y empaquetado de la app móvil; y el stack Docker completo probado a través del proxy.

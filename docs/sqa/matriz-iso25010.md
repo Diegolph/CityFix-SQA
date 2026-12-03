@@ -2,6 +2,20 @@
 
 **Fecha de cierre:** 2 de diciembre de 2026, America/Mexico_City. **Objeto:** backend REST y schemas compartidos; evidencia estática de la línea base y verificación funcional/rendimiento antes y después de optimizar consultas.
 
+## Matriz de calificación del entregable
+
+La calificación de 1 a 5 es una **valoración académica del auditor para este entregable**, no una puntuación prescrita por ISO, ni la nota de la profesora, ni el porcentaje de tests dividido entre veinte. Escala: 1=incumplimiento generalizado; 2=funcionamiento con defectos materiales abiertos; 3=funcionamiento parcial con limitaciones relevantes; 4=criterios evaluados mayormente satisfechos con limitaciones menores; 5=criterios evaluados satisfechos sin hallazgos materiales abiertos. Se permiten medios puntos. No se asigna 5 a aspectos sin evaluar ni se promedian las cinco características como certificación global.
+
+| Característica ISO 25010 | Evidencia / Métrica en el Portafolio | Resultado cuantitativo | Calificación (1 a 5) | Diagnóstico técnico |
+|---|---|---|---:|---|
+| Adecuación Funcional | Caja blanca, integración y Postman; E03/E04/E10 de la matriz detallada | 188/188 y 59/59 (100 %); Postman 91/92 solicitudes (98.91 %), 390/393 aserciones (99.24 %) | 3.0 | Los flujos ensayados funcionan, pero AUTH-01 e IMG-01 son incumplimientos materiales y falta aceptación completa de requisitos. El alto porcentaje no justifica 5. |
+| Eficiencia de Desempeño | p95 y throughput útil nominal; k6/Grafana, E08/E09 | Nominal posterior: p95 global 136.46 ms; estable 19.17 éxitos/s y p95 143.23 ms; 0 % errores | 3.5 | Cumple nominal definido y mejora notablemente; estrés posterior no cumple. Ensayo único de lecturas sintéticas y coste de escrituras sin medir impiden una nota superior. |
+| Fiabilidad | Errores bajo estrés y recuperación; E08/E11 | Estrés posterior 22.82 % errores; salud posterior 12/12 y preflight 66/66 | 2.5 | Recupera al retirar carga, pero conserva fallos en saturación. No se probaron failover, restauración ni disponibilidad prolongada. |
+| Mantenibilidad | V(G), CBO/LCOM y deuda; E01/E02/E06/E10 | V(G) medio 1.70/155 funciones, máximo 11; 8 avisos ampliados revisados; duplicación 0 % a 50 tokens y 0.49 % a 30; LCOM1 de AppError N/A | 3.0 | Cambio localizado con regresiones correctas; persisten complejidad, ternario y acoplamiento del mapper. Proxies modulares declarados, sin fabricar métricas de clases. |
+| Seguridad | Autenticación, roles, entradas y dependencias; E04/E05/E06 | Un caso AUTH-01 con 3 aserciones fallidas; 3 imágenes truncadas aceptadas; 5 entradas altas de paquetes backend/shared en npm y Multer adicional por revisión manual | 2.0 | Permisos y tokens tienen pruebas positivas, pero los defectos confirmados y dependencias pendientes impiden recomendar producción. No hay pentest ni cobertura exhaustiva de amenazas. |
+
+Las otras características y sus aspectos no evaluados se conservan en la matriz detallada; no se les inventa una calificación numérica sin evidencia. Los ejemplos de la consigna (95 %, 380 ms y notas 4.5, etc.) no se utilizaron como resultados del proyecto.
+
 ## Modelo y reglas de evaluación
 
 Se adopta explícitamente **ISO/IEC 25010:2011**, modelo de ocho características y 31 subcaracterísticas, como referencia académica para esta entrega. La rúbrica proporcionada no especifica edición. ISO identifica esa edición como retirada y sustituida, entre otras, por **ISO/IEC 25010:2023**, cuyo modelo de producto tiene nueve características. Esta matriz no se presenta como una evaluación de la edición 2023 ni como certificación. Si el curso exige 2023, debe adaptarse la taxonomía y ampliar los aspectos evaluados. Fuentes: [ficha ISO de 2011](https://www.iso.org/standard/35733.html), [ficha ISO de 2023](https://www.iso.org/standard/78176.html).
