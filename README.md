@@ -3,28 +3,23 @@
 Reportes ciudadanos de incidencias urbanas en **Oaxaca de Juárez**: baches, luminarias apagadas, basura, fugas…
 La ciudadanía reporta con foto y ubicación desde el celular (o la web) y el municipio los atiende desde un panel web.
 
-## Portafolio Integral de SQA
+## SQA
 
-**Cierre documental: 2 de diciembre de 2026.** Auditoría del backend REST y schemas compartidos, con línea base `504da54d14b8512309e222665f7189b7e6fba0c7` y una optimización posterior identificada por [hashes e imagen](tests-performance/reports/optimization-change.json). La entrega se versiona en la rama `sqa/auditoria-calidad`; consultar su historial y PR para la revisión. Los hashes del experimento identifican las fuentes medidas antes del commit de cierre.
+** 2 de diciembre de 2026.** Auditoría del backend REST y schemas compartidos, con línea base `504da54d14b8512309e222665f7189b7e6fba0c7` y una optimización posterior identificada por [hashes e imagen](tests-performance/reports/optimization-change.json). La entrega se versiona en la rama `sqa/auditoria-calidad`; consultar su historial y PR para la revisión. Los hashes del experimento identifican las fuentes medidas antes del commit de cierre.
 
-**Dictamen:** apto para demostración académica controlada con datos sintéticos; liberación productiva no recomendada con los hallazgos actuales. El nominal optimizado cumple el SLO del laboratorio, pero siguen abiertos AUTH-01, IMG-01, dependencias afectadas y el incumplimiento bajo estrés. La calidad de la auditoría no implica que todas las pruebas del producto deban aprobar.
+ hallazgos actuales.  siguen abiertos AUTH-01, IMG-01, dependencias afectadas y el incumplimiento bajo estrés. La calidad de la auditoría no implica que todas las pruebas del producto deban aprobar.
 
-### Recorrido de la entrega
 
-| Dimensión de la rúbrica | Evidencia principal | Resultado / límite |
-|---|---|---|
+
 | Inspección estática y métricas | [Inventario, tres CFG y CBO/LCOM](metrics-static/README.md); [deuda, duplicación y dependencias](metrics-static/reports/technical-debt-summary.md) | V(G)=11/9/7. LCOM1 de instancia N/A en la única clase propia; adaptación modular explícita. Análisis estático de la línea base. |
 | Arnés funcional | [Caminos y cobertura](tests-functional/reports/unit-summary.md); [colección Postman](tests-functional/postman/cityfix-api.postman_collection.json); [regresión API/smoke](tests-performance/reports/regression/api-summary.md) | 188/188 caminos; 59/59 integración posteriores; Postman 390/393 aserciones, un caso fallido conocido; smoke 6/6. |
 | Rendimiento y observabilidad | [Laboratorio k6/InfluxDB/Grafana](tests-performance/README.md); [antes/después y capturas](tests-performance/reports/optimization-comparison.md) | Nominal: p95 5 001.05 → 136.46 ms, errores 91.15 % → 0 %. Estrés posterior aún falla: 22.82 % de errores. |
 | Dictamen y evaluación de calidad | [Matriz ISO 25010](docs/sqa/matriz-iso25010.md); [dictamen final](docs/sqa/dictamen-final.md); [hallazgos](tests-functional/findings.md) | Modelo 2011 de ocho características/31 subcaracterísticas, edición declarada. Estados parciales y no evaluados; sin certificación ni puntuación ISO inventada. |
 
-Leer primero el dictamen, después la matriz y finalmente los reportes enlazados. Las métricas estáticas y cobertura inicial no se presentan como una nueva medición global después de optimizar. El README de cada dimensión explica comandos y alcance. Web, móvil y CI remoto no se ejecutaron como parte de este cierre.
-
-El [registro de verificación documental](docs/sqa/verification.json) conserva los controles ejecutados y hashes de los documentos principales. Comprueba cifras y enlaces locales; no sustituye nuevas pruebas del producto ni valida conformidad ISO.
 
 ### Reproducción del portafolio
 
-Requisitos comprobados: Docker Desktop con contenedores Linux; Node/npm y dependencias fijadas. Contratos/caja blanca se ejecutaron con Node 24.22.3; rendimiento con Node 22.23.5 dentro de Docker. La migración de índices requiere PostgreSQL con `pg_trgm` disponible y permiso para instalar la extensión.
+Requisitos : Docker Desktop con contenedores Linux; Node/npm y dependencias fijadas. Contratos/caja blanca se ejecutaron con Node 24.22.3; rendimiento con Node 22.23.5 dentro de Docker. La migración de índices requiere PostgreSQL con `pg_trgm` disponible y permiso para instalar la extensión.
 
 ```powershell
 # Desde la raíz: dependencias del producto y de instrumentos aislados
@@ -36,7 +31,7 @@ npm ci --prefix tests-functional
 node docs/sqa/verify-portfolio.mjs
 ```
 
-Para repetir mediciones, seguir [estática](metrics-static/README.md), [funcional](tests-functional/README.md) y [rendimiento](tests-performance/README.md). Usar directorios nuevos de resultados para conservar la evidencia previa. El arnés DB usa `cityfix_test` y bases nuevas de contratos; el rendimiento usa `cityfix_sqa_perf`, separada de la demo. El laboratorio de contratos necesita PostgreSQL de desarrollo activo y puertos 3100–3102 libres; el de rendimiento usa API 3200 y Grafana 3001.
+Para repetir mediciones: [estática](metrics-static/README.md), [funcional](tests-functional/README.md) y [rendimiento](tests-performance/README.md). Usar directorios nuevos de resultados para conservar la evidencia previa. El arnés DB usa `cityfix_test` y bases nuevas de contratos; el rendimiento usa `cityfix_sqa_perf`, separada de la demo. El laboratorio de contratos necesita PostgreSQL de desarrollo activo y puertos 3100–3102 libres; el de rendimiento usa API 3200 y Grafana 3001.
 
 Newman conserva salida 1 por AUTH-01; k6 conserva salida 99 si incumple umbrales. No convertir esas salidas en aprobaciones: consultar los reportes. Una ejecución nueva puede variar por muestreo/carga del host; el audit de dependencias también puede cambiar con los avisos publicados. Las carpetas `.runtime`, `.env`, `node_modules` y cobertura HTML local no forman parte de la evidencia pública. No se requiere una cuenta de Grafana Cloud: las capturas y los datos están conservados; el panel local requiere los servicios activos.
 
