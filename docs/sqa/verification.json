@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-03T05:29:49.953Z",
+  "at": "2026-12-03T05:56:14.628Z",
   "baseCommit": "504da54d14b8512309e222665f7189b7e6fba0c7",
   "model": "ISO/IEC 25010:2011; academic scope, no certification",
   "matrix": {
@@ -55,9 +55,9 @@
     }
   ],
   "documentsChecked": 23,
-  "localLinksChecked": 253,
+  "localLinksChecked": 267,
   "documentHashes": {
-    "README.md": "8a2c67d33131b86e03cbb29360e951277437d58b9c66aa11d344c05e3856271e",
+    "README.md": "0e131b3f7b66dd86b0a609bb7652e7fbd4a5f8984862cc1891c73ae552a4da2c",
     "docs/sqa/matriz-iso25010.md": "1e3d1ce7600ed51e01eec673e5cf42c96a35fd032c5d8537cc8953efba0e6ceb",
     "docs/sqa/dictamen-final.md": "02d88dc11061f7dec4430d3a682da46cb550a5a9b949985d28cd64a0f710c45e"
   },

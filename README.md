@@ -5,7 +5,22 @@ La ciudadanía reporta con foto y ubicación desde el celular (o la web) y el mu
 
 Este es el repositorio académico independiente de la auditoría de CityFix para Calidad de Software. El SUT proviene de **Programación Web** y del trabajo del equipo en [YeisenK/CityFix](https://github.com/YeisenK/CityFix). [Origen, atribución y separación de entregas](ORIGEN-Y-ALCANCE.md).
 
-[Reporte general para revisión](docs/sqa/reporte-general.md) y [borrador editable en Word](entrega/Portafolio_SQA_CityFix_Borrador.docx). La publicación aquí no integra cambios en el repositorio del grupo.
+## Entrega académica en línea
+
+**Este repositorio es la evidencia completa del Portafolio Integral de SQA.** El README desarrolla los apartados solicitados y enlaza los resultados originales. La revisión puede realizarse en GitHub sin descargar el documento Word, iniciar la aplicación ni tener acceso al entorno local.
+
+| Contenido para evaluación | Acceso directo |
+|---|---|
+| SUT, endpoints, resultados, cuello de botella y conclusiones | Apartados 1 a 5, 8 y 9 de este README, debajo de esta guía |
+| Complejidad y grafos de flujo | [errorHandler](metrics-static/reports/cfg/error-handler.md), [changeStatus](metrics-static/reports/cfg/change-status.md), [isRealImage](metrics-static/reports/cfg/real-image.md) |
+| Acoplamiento/cohesión y deuda técnica | [CBO/LCOM](metrics-static/reports/coupling-cohesion.md), [deuda y duplicación](metrics-static/reports/technical-debt-summary.md), [revisión de vulnerabilidades](metrics-static/reports/technical-debt-review.md) |
+| Pruebas y cobertura | [Caja blanca](tests-functional/reports/unit-summary.md), [Postman y smoke posteriores](tests-performance/reports/regression/api-summary.md), [59 pruebas de integración](tests-performance/reports/optimized-backend-tests.json) |
+| Carga, estrés y capturas | [Comparación antes/después](tests-performance/reports/optimization-comparison.md); capturas incrustadas en el apartado 4 del README |
+| Matriz ISO con calificación de 1 a 5 y diagnóstico | Apartado 8 del README y [matriz completa](docs/sqa/matriz-iso25010.md) |
+| Dictamen y reporte general | [Dictamen final](docs/sqa/dictamen-final.md), [reporte general navegable](docs/sqa/reporte-general.md) |
+| Evidencia y reproducción | [Registro de verificación](docs/sqa/verification.json), [origen del SUT](ORIGEN-Y-ALCANCE.md) e instrucciones de cada dimensión |
+
+La carpeta entrega conserva un [borrador Word complementario](entrega/Portafolio_SQA_CityFix_Borrador.docx); no es necesario descargarlo para evaluar el portafolio. Los informes detallados y las imágenes forman parte del repositorio. Los defectos abiertos se conservan como hallazgos de la auditoría, sin convertirlos en pruebas aprobadas. La publicación académica no integra cambios en el repositorio del equipo.
 
 ## SQA
 
@@ -150,7 +165,7 @@ Las otras características y sus aspectos no evaluados se conservan en la matriz
 
 **¿Qué aprendizaje de arquitectura y aseguramiento se obtuvo?** Una aplicación puede aprobar sus pruebas existentes y conservar defectos no contemplados. Los CFG orientan caminos y oráculos; la arquitectura determina si CK de clases es aplicable o exige una adaptación modular declarada. Los planes SQL y la telemetría permiten encontrar trabajo evitable; las regresiones y condiciones conservadas permiten atribuir una mejora observada sin inventar ausencia de riesgos. Optimizar desplaza el límite y obliga a medir de nuevo.
 
-El texto recibido anuncia cuatro preguntas, pero enumera tres: se responden esas tres. Si existe una cuarta en la consigna original, debe incorporarse antes de cerrar la entrega. [Dictamen ampliado](docs/sqa/dictamen-final.md), [matriz de 31 subcaracterísticas](docs/sqa/matriz-iso25010.md) y [hallazgos](tests-functional/findings.md).
+Se responden las tres preguntas de cierre proporcionadas en la consigna. [Dictamen ampliado](docs/sqa/dictamen-final.md), [matriz de 31 subcaracterísticas](docs/sqa/matriz-iso25010.md) y [hallazgos](tests-functional/findings.md).
 
 
 ### Reproducción del portafolio
