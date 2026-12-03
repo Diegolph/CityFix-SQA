@@ -1,0 +1,8 @@
+{
+  "id": "baseline-stress-2026-12-02T23-12-05-931Z",
+  "mode": "stress",
+  "start": "2026-12-02T23:12:05.932Z",
+  "end": "2026-12-02T23:17:46.916Z",
+  "exit": 99,
+  "profileSHA256": "039596d774d2b2f495791e629a44c9bbb475a04a1ccbc2fc81ddfa7c64a89e0e"
+}

@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-02T23:32:16.752Z",
+  "base": "http://127.0.0.1:3100/api",
+  "passed": 6,
+  "total": 6,
+  "ok": true,
+  "durationMs": 369,
+  "checks": [
+    {
+      "name": "health 200 y BD disponible",
+      "ok": true,
+      "ms": 44
+    },
+    {
+      "name": "ruta protegida rechaza sin sesión",
+      "ok": true,
+      "ms": 5
+    },
+    {
+      "name": "login con cuenta de prueba",
+      "ok": true,
+      "ms": 292
+    },
+    {
+      "name": "auth/me con identidad válida y sin passwordHash",
+      "ok": true,
+      "ms": 7
+    },
+    {
+      "name": "catálogo sembrado disponible",
+      "ok": true,
+      "ms": 6
+    },
+    {
+      "name": "logout de la sesión de smoke",
+      "ok": true,
+      "ms": 14
+    }
+  ]
+}

@@ -1,0 +1,1887 @@
+{
+  "name": "errorHandler",
+  "file": "backend/src/middlewares/error.ts",
+  "sourceHash": "6dc0fde2919172b88ad3787c07fed5af63051b151cc18bc9b4dfb69fce222697",
+  "N": 26,
+  "E": 35,
+  "P": 1,
+  "vg": 11,
+  "predicates": 10,
+  "nodes": [
+    {
+      "id": "S",
+      "label": "Entrada",
+      "line": 15,
+      "next": "D1"
+    },
+    {
+      "id": "D1",
+      "label": "req.file presente",
+      "line": 17,
+      "yes": "CLEAN",
+      "no": "D2"
+    },
+    {
+      "id": "CLEAN",
+      "label": "Solicitar eliminación sin await",
+      "line": 17,
+      "next": "D2"
+    },
+    {
+      "id": "D2",
+      "label": "err instanceof AppError",
+      "line": 18,
+      "yes": "APP",
+      "no": "D3"
+    },
+    {
+      "id": "APP",
+      "label": "Responder statusCode y cuerpo AppError",
+      "line": 19,
+      "next": "X"
+    },
+    {
+      "id": "D3",
+      "label": "Error conocido de Prisma",
+      "line": 22,
+      "yes": "MAP",
+      "no": "D5"
+    },
+    {
+      "id": "MAP",
+      "label": "Consultar PRISMA_ERROR_MAP",
+      "line": 23,
+      "next": "D4"
+    },
+    {
+      "id": "D4",
+      "label": "Código Prisma mapeado",
+      "line": 24,
+      "yes": "PRISMA",
+      "no": "D5"
+    },
+    {
+      "id": "PRISMA",
+      "label": "Responder código HTTP mapeado",
+      "line": 24,
+      "next": "X"
+    },
+    {
+      "id": "D5",
+      "label": "err no es null ni undefined (?.name)",
+      "line": 26,
+      "yes": "NAME",
+      "no": "NO_NAME"
+    },
+    {
+      "id": "NAME",
+      "label": "Leer err.name",
+      "line": 26,
+      "next": "D6"
+    },
+    {
+      "id": "NO_NAME",
+      "label": "Valor name = undefined",
+      "line": 26,
+      "next": "D6"
+    },
+    {
+      "id": "D6",
+      "label": "name es MulterError",
+      "line": 26,
+      "yes": "D7",
+      "no": "D8"
+    },
+    {
+      "id": "D7",
+      "label": "code es LIMIT_FILE_SIZE",
+      "line": 27,
+      "yes": "SIZE",
+      "no": "OTHER_UPLOAD"
+    },
+    {
+      "id": "SIZE",
+      "label": "Seleccionar mensaje de límite 5 MB",
+      "line": 27,
+      "next": "UPLOAD"
+    },
+    {
+      "id": "OTHER_UPLOAD",
+      "label": "Usar mensaje del error",
+      "line": 27,
+      "next": "UPLOAD"
+    },
+    {
+      "id": "UPLOAD",
+      "label": "Responder 400 UPLOAD_ERROR",
+      "line": 28,
+      "next": "X"
+    },
+    {
+      "id": "D8",
+      "label": "err no es null ni undefined (?.type)",
+      "line": 30,
+      "yes": "TYPE",
+      "no": "NO_TYPE"
+    },
+    {
+      "id": "TYPE",
+      "label": "Leer err.type",
+      "line": 30,
+      "next": "D9"
+    },
+    {
+      "id": "NO_TYPE",
+      "label": "Valor type = undefined",
+      "line": 30,
+      "next": "D9"
+    },
+    {
+      "id": "D9",
+      "label": "type es entity.parse.failed",
+      "line": 30,
+      "yes": "PARSE",
+      "no": "D10"
+    },
+    {
+      "id": "PARSE",
+      "label": "Responder 400 BAD_REQUEST",
+      "line": 31,
+      "next": "X"
+    },
+    {
+      "id": "D10",
+      "label": "NODE_ENV distinto de test",
+      "line": 33,
+      "yes": "LOG",
+      "no": "INTERNAL"
+    },
+    {
+      "id": "LOG",
+      "label": "console.error",
+      "line": 33,
+      "next": "INTERNAL"
+    },
+    {
+      "id": "INTERNAL",
+      "label": "Responder 500 sin detalles internos",
+      "line": 34,
+      "next": "X"
+    },
+    {
+      "id": "X",
+      "label": "Salida",
+      "line": 35,
+      "next": null
+    }
+  ],
+  "edges": [
+    {
+      "from": "S",
+      "to": "D1",
+      "label": ""
+    },
+    {
+      "from": "D1",
+      "to": "CLEAN",
+      "label": "Sí"
+    },
+    {
+      "from": "D1",
+      "to": "D2",
+      "label": "No"
+    },
+    {
+      "from": "CLEAN",
+      "to": "D2",
+      "label": ""
+    },
+    {
+      "from": "D2",
+      "to": "APP",
+      "label": "Sí"
+    },
+    {
+      "from": "D2",
+      "to": "D3",
+      "label": "No"
+    },
+    {
+      "from": "APP",
+      "to": "X",
+      "label": ""
+    },
+    {
+      "from": "D3",
+      "to": "MAP",
+      "label": "Sí"
+    },
+    {
+      "from": "D3",
+      "to": "D5",
+      "label": "No"
+    },
+    {
+      "from": "MAP",
+      "to": "D4",
+      "label": ""
+    },
+    {
+      "from": "D4",
+      "to": "PRISMA",
+      "label": "Sí"
+    },
+    {
+      "from": "D4",
+      "to": "D5",
+      "label": "No"
+    },
+    {
+      "from": "PRISMA",
+      "to": "X",
+      "label": ""
+    },
+    {
+      "from": "D5",
+      "to": "NAME",
+      "label": "Sí"
+    },
+    {
+      "from": "D5",
+      "to": "NO_NAME",
+      "label": "No"
+    },
+    {
+      "from": "NAME",
+      "to": "D6",
+      "label": ""
+    },
+    {
+      "from": "NO_NAME",
+      "to": "D6",
+      "label": ""
+    },
+    {
+      "from": "D6",
+      "to": "D7",
+      "label": "Sí"
+    },
+    {
+      "from": "D6",
+      "to": "D8",
+      "label": "No"
+    },
+    {
+      "from": "D7",
+      "to": "SIZE",
+      "label": "Sí"
+    },
+    {
+      "from": "D7",
+      "to": "OTHER_UPLOAD",
+      "label": "No"
+    },
+    {
+      "from": "SIZE",
+      "to": "UPLOAD",
+      "label": ""
+    },
+    {
+      "from": "OTHER_UPLOAD",
+      "to": "UPLOAD",
+      "label": ""
+    },
+    {
+      "from": "UPLOAD",
+      "to": "X",
+      "label": ""
+    },
+    {
+      "from": "D8",
+      "to": "TYPE",
+      "label": "Sí"
+    },
+    {
+      "from": "D8",
+      "to": "NO_TYPE",
+      "label": "No"
+    },
+    {
+      "from": "TYPE",
+      "to": "D9",
+      "label": ""
+    },
+    {
+      "from": "NO_TYPE",
+      "to": "D9",
+      "label": ""
+    },
+    {
+      "from": "D9",
+      "to": "PARSE",
+      "label": "Sí"
+    },
+    {
+      "from": "D9",
+      "to": "D10",
+      "label": "No"
+    },
+    {
+      "from": "PARSE",
+      "to": "X",
+      "label": ""
+    },
+    {
+      "from": "D10",
+      "to": "LOG",
+      "label": "Sí"
+    },
+    {
+      "from": "D10",
+      "to": "INTERNAL",
+      "label": "No"
+    },
+    {
+      "from": "LOG",
+      "to": "INTERNAL",
+      "label": ""
+    },
+    {
+      "from": "INTERNAL",
+      "to": "X",
+      "label": ""
+    }
+  ],
+  "candidateCount": 40,
+  "distinctRoutes": 22,
+  "selectedRank": 10,
+  "coveredEdges": 35,
+  "basis": [
+    {
+      "id": "error-handler-01",
+      "input": {
+        "kind": "app",
+        "environment": "test",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "APP",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=Sí"
+      ],
+      "expected": "418 APP_TEST"
+    },
+    {
+      "id": "error-handler-02",
+      "input": {
+        "kind": "prisma",
+        "code": "P2002",
+        "environment": "test",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "MAP",
+        "D4",
+        "PRISMA",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=Sí",
+        "D4=Sí"
+      ],
+      "expected": "409 CONFLICT"
+    },
+    {
+      "id": "error-handler-05",
+      "input": {
+        "kind": "prisma",
+        "code": "P9999",
+        "environment": "test",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "MAP",
+        "D4",
+        "D5",
+        "NAME",
+        "D6",
+        "D8",
+        "TYPE",
+        "D9",
+        "D10",
+        "INTERNAL",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=Sí",
+        "D4=No",
+        "D5=Sí",
+        "D6=No",
+        "D8=Sí",
+        "D9=No",
+        "D10=No"
+      ],
+      "expected": "500 INTERNAL"
+    },
+    {
+      "id": "error-handler-06",
+      "input": {
+        "kind": "multer",
+        "code": "LIMIT_FILE_SIZE",
+        "environment": "test",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "D5",
+        "NAME",
+        "D6",
+        "D7",
+        "SIZE",
+        "UPLOAD",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=No",
+        "D5=Sí",
+        "D6=Sí",
+        "D7=Sí"
+      ],
+      "expected": "400 UPLOAD_ERROR"
+    },
+    {
+      "id": "error-handler-07",
+      "input": {
+        "kind": "multer",
+        "code": "LIMIT_UNEXPECTED_FILE",
+        "environment": "test",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "D5",
+        "NAME",
+        "D6",
+        "D7",
+        "OTHER_UPLOAD",
+        "UPLOAD",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=No",
+        "D5=Sí",
+        "D6=Sí",
+        "D7=No"
+      ],
+      "expected": "400 UPLOAD_ERROR"
+    },
+    {
+      "id": "error-handler-08",
+      "input": {
+        "kind": "parse",
+        "environment": "test",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "D5",
+        "NAME",
+        "D6",
+        "D8",
+        "TYPE",
+        "D9",
+        "PARSE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=No",
+        "D5=Sí",
+        "D6=No",
+        "D8=Sí",
+        "D9=Sí"
+      ],
+      "expected": "400 BAD_REQUEST"
+    },
+    {
+      "id": "error-handler-09",
+      "input": {
+        "kind": "generic",
+        "environment": "test",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "D5",
+        "NAME",
+        "D6",
+        "D8",
+        "TYPE",
+        "D9",
+        "D10",
+        "INTERNAL",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=No",
+        "D5=Sí",
+        "D6=No",
+        "D8=Sí",
+        "D9=No",
+        "D10=No"
+      ],
+      "expected": "500 INTERNAL"
+    },
+    {
+      "id": "error-handler-10",
+      "input": {
+        "kind": "nullish",
+        "environment": "test",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "D5",
+        "NO_NAME",
+        "D6",
+        "D8",
+        "NO_TYPE",
+        "D9",
+        "D10",
+        "INTERNAL",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=No",
+        "D5=No",
+        "D6=No",
+        "D8=No",
+        "D9=No",
+        "D10=No"
+      ],
+      "expected": "500 INTERNAL"
+    },
+    {
+      "id": "error-handler-11",
+      "input": {
+        "kind": "app",
+        "environment": "test",
+        "file": true
+      },
+      "route": [
+        "S",
+        "D1",
+        "CLEAN",
+        "D2",
+        "APP",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí"
+      ],
+      "expected": "418 APP_TEST"
+    },
+    {
+      "id": "error-handler-25",
+      "input": {
+        "kind": "prisma",
+        "code": "P9999",
+        "environment": "development",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "MAP",
+        "D4",
+        "D5",
+        "NAME",
+        "D6",
+        "D8",
+        "TYPE",
+        "D9",
+        "D10",
+        "LOG",
+        "INTERNAL",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=Sí",
+        "D4=No",
+        "D5=Sí",
+        "D6=No",
+        "D8=Sí",
+        "D9=No",
+        "D10=Sí"
+      ],
+      "expected": "500 INTERNAL"
+    }
+  ],
+  "cases": [
+    {
+      "id": "error-handler-01",
+      "input": {
+        "kind": "app",
+        "environment": "test",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "APP",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=Sí"
+      ],
+      "expected": "418 APP_TEST"
+    },
+    {
+      "id": "error-handler-02",
+      "input": {
+        "kind": "prisma",
+        "code": "P2002",
+        "environment": "test",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "MAP",
+        "D4",
+        "PRISMA",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=Sí",
+        "D4=Sí"
+      ],
+      "expected": "409 CONFLICT"
+    },
+    {
+      "id": "error-handler-03",
+      "input": {
+        "kind": "prisma",
+        "code": "P2003",
+        "environment": "test",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "MAP",
+        "D4",
+        "PRISMA",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=Sí",
+        "D4=Sí"
+      ],
+      "expected": "409 CONFLICT"
+    },
+    {
+      "id": "error-handler-04",
+      "input": {
+        "kind": "prisma",
+        "code": "P2025",
+        "environment": "test",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "MAP",
+        "D4",
+        "PRISMA",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=Sí",
+        "D4=Sí"
+      ],
+      "expected": "404 NOT_FOUND"
+    },
+    {
+      "id": "error-handler-05",
+      "input": {
+        "kind": "prisma",
+        "code": "P9999",
+        "environment": "test",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "MAP",
+        "D4",
+        "D5",
+        "NAME",
+        "D6",
+        "D8",
+        "TYPE",
+        "D9",
+        "D10",
+        "INTERNAL",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=Sí",
+        "D4=No",
+        "D5=Sí",
+        "D6=No",
+        "D8=Sí",
+        "D9=No",
+        "D10=No"
+      ],
+      "expected": "500 INTERNAL"
+    },
+    {
+      "id": "error-handler-06",
+      "input": {
+        "kind": "multer",
+        "code": "LIMIT_FILE_SIZE",
+        "environment": "test",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "D5",
+        "NAME",
+        "D6",
+        "D7",
+        "SIZE",
+        "UPLOAD",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=No",
+        "D5=Sí",
+        "D6=Sí",
+        "D7=Sí"
+      ],
+      "expected": "400 UPLOAD_ERROR"
+    },
+    {
+      "id": "error-handler-07",
+      "input": {
+        "kind": "multer",
+        "code": "LIMIT_UNEXPECTED_FILE",
+        "environment": "test",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "D5",
+        "NAME",
+        "D6",
+        "D7",
+        "OTHER_UPLOAD",
+        "UPLOAD",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=No",
+        "D5=Sí",
+        "D6=Sí",
+        "D7=No"
+      ],
+      "expected": "400 UPLOAD_ERROR"
+    },
+    {
+      "id": "error-handler-08",
+      "input": {
+        "kind": "parse",
+        "environment": "test",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "D5",
+        "NAME",
+        "D6",
+        "D8",
+        "TYPE",
+        "D9",
+        "PARSE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=No",
+        "D5=Sí",
+        "D6=No",
+        "D8=Sí",
+        "D9=Sí"
+      ],
+      "expected": "400 BAD_REQUEST"
+    },
+    {
+      "id": "error-handler-09",
+      "input": {
+        "kind": "generic",
+        "environment": "test",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "D5",
+        "NAME",
+        "D6",
+        "D8",
+        "TYPE",
+        "D9",
+        "D10",
+        "INTERNAL",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=No",
+        "D5=Sí",
+        "D6=No",
+        "D8=Sí",
+        "D9=No",
+        "D10=No"
+      ],
+      "expected": "500 INTERNAL"
+    },
+    {
+      "id": "error-handler-10",
+      "input": {
+        "kind": "nullish",
+        "environment": "test",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "D5",
+        "NO_NAME",
+        "D6",
+        "D8",
+        "NO_TYPE",
+        "D9",
+        "D10",
+        "INTERNAL",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=No",
+        "D5=No",
+        "D6=No",
+        "D8=No",
+        "D9=No",
+        "D10=No"
+      ],
+      "expected": "500 INTERNAL"
+    },
+    {
+      "id": "error-handler-11",
+      "input": {
+        "kind": "app",
+        "environment": "test",
+        "file": true
+      },
+      "route": [
+        "S",
+        "D1",
+        "CLEAN",
+        "D2",
+        "APP",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí"
+      ],
+      "expected": "418 APP_TEST"
+    },
+    {
+      "id": "error-handler-12",
+      "input": {
+        "kind": "prisma",
+        "code": "P2002",
+        "environment": "test",
+        "file": true
+      },
+      "route": [
+        "S",
+        "D1",
+        "CLEAN",
+        "D2",
+        "D3",
+        "MAP",
+        "D4",
+        "PRISMA",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí",
+        "D4=Sí"
+      ],
+      "expected": "409 CONFLICT"
+    },
+    {
+      "id": "error-handler-13",
+      "input": {
+        "kind": "prisma",
+        "code": "P2003",
+        "environment": "test",
+        "file": true
+      },
+      "route": [
+        "S",
+        "D1",
+        "CLEAN",
+        "D2",
+        "D3",
+        "MAP",
+        "D4",
+        "PRISMA",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí",
+        "D4=Sí"
+      ],
+      "expected": "409 CONFLICT"
+    },
+    {
+      "id": "error-handler-14",
+      "input": {
+        "kind": "prisma",
+        "code": "P2025",
+        "environment": "test",
+        "file": true
+      },
+      "route": [
+        "S",
+        "D1",
+        "CLEAN",
+        "D2",
+        "D3",
+        "MAP",
+        "D4",
+        "PRISMA",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí",
+        "D4=Sí"
+      ],
+      "expected": "404 NOT_FOUND"
+    },
+    {
+      "id": "error-handler-15",
+      "input": {
+        "kind": "prisma",
+        "code": "P9999",
+        "environment": "test",
+        "file": true
+      },
+      "route": [
+        "S",
+        "D1",
+        "CLEAN",
+        "D2",
+        "D3",
+        "MAP",
+        "D4",
+        "D5",
+        "NAME",
+        "D6",
+        "D8",
+        "TYPE",
+        "D9",
+        "D10",
+        "INTERNAL",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí",
+        "D4=No",
+        "D5=Sí",
+        "D6=No",
+        "D8=Sí",
+        "D9=No",
+        "D10=No"
+      ],
+      "expected": "500 INTERNAL"
+    },
+    {
+      "id": "error-handler-16",
+      "input": {
+        "kind": "multer",
+        "code": "LIMIT_FILE_SIZE",
+        "environment": "test",
+        "file": true
+      },
+      "route": [
+        "S",
+        "D1",
+        "CLEAN",
+        "D2",
+        "D3",
+        "D5",
+        "NAME",
+        "D6",
+        "D7",
+        "SIZE",
+        "UPLOAD",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=No",
+        "D5=Sí",
+        "D6=Sí",
+        "D7=Sí"
+      ],
+      "expected": "400 UPLOAD_ERROR"
+    },
+    {
+      "id": "error-handler-17",
+      "input": {
+        "kind": "multer",
+        "code": "LIMIT_UNEXPECTED_FILE",
+        "environment": "test",
+        "file": true
+      },
+      "route": [
+        "S",
+        "D1",
+        "CLEAN",
+        "D2",
+        "D3",
+        "D5",
+        "NAME",
+        "D6",
+        "D7",
+        "OTHER_UPLOAD",
+        "UPLOAD",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=No",
+        "D5=Sí",
+        "D6=Sí",
+        "D7=No"
+      ],
+      "expected": "400 UPLOAD_ERROR"
+    },
+    {
+      "id": "error-handler-18",
+      "input": {
+        "kind": "parse",
+        "environment": "test",
+        "file": true
+      },
+      "route": [
+        "S",
+        "D1",
+        "CLEAN",
+        "D2",
+        "D3",
+        "D5",
+        "NAME",
+        "D6",
+        "D8",
+        "TYPE",
+        "D9",
+        "PARSE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=No",
+        "D5=Sí",
+        "D6=No",
+        "D8=Sí",
+        "D9=Sí"
+      ],
+      "expected": "400 BAD_REQUEST"
+    },
+    {
+      "id": "error-handler-19",
+      "input": {
+        "kind": "generic",
+        "environment": "test",
+        "file": true
+      },
+      "route": [
+        "S",
+        "D1",
+        "CLEAN",
+        "D2",
+        "D3",
+        "D5",
+        "NAME",
+        "D6",
+        "D8",
+        "TYPE",
+        "D9",
+        "D10",
+        "INTERNAL",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=No",
+        "D5=Sí",
+        "D6=No",
+        "D8=Sí",
+        "D9=No",
+        "D10=No"
+      ],
+      "expected": "500 INTERNAL"
+    },
+    {
+      "id": "error-handler-20",
+      "input": {
+        "kind": "nullish",
+        "environment": "test",
+        "file": true
+      },
+      "route": [
+        "S",
+        "D1",
+        "CLEAN",
+        "D2",
+        "D3",
+        "D5",
+        "NO_NAME",
+        "D6",
+        "D8",
+        "NO_TYPE",
+        "D9",
+        "D10",
+        "INTERNAL",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=No",
+        "D5=No",
+        "D6=No",
+        "D8=No",
+        "D9=No",
+        "D10=No"
+      ],
+      "expected": "500 INTERNAL"
+    },
+    {
+      "id": "error-handler-21",
+      "input": {
+        "kind": "app",
+        "environment": "development",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "APP",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=Sí"
+      ],
+      "expected": "418 APP_TEST"
+    },
+    {
+      "id": "error-handler-22",
+      "input": {
+        "kind": "prisma",
+        "code": "P2002",
+        "environment": "development",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "MAP",
+        "D4",
+        "PRISMA",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=Sí",
+        "D4=Sí"
+      ],
+      "expected": "409 CONFLICT"
+    },
+    {
+      "id": "error-handler-23",
+      "input": {
+        "kind": "prisma",
+        "code": "P2003",
+        "environment": "development",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "MAP",
+        "D4",
+        "PRISMA",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=Sí",
+        "D4=Sí"
+      ],
+      "expected": "409 CONFLICT"
+    },
+    {
+      "id": "error-handler-24",
+      "input": {
+        "kind": "prisma",
+        "code": "P2025",
+        "environment": "development",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "MAP",
+        "D4",
+        "PRISMA",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=Sí",
+        "D4=Sí"
+      ],
+      "expected": "404 NOT_FOUND"
+    },
+    {
+      "id": "error-handler-25",
+      "input": {
+        "kind": "prisma",
+        "code": "P9999",
+        "environment": "development",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "MAP",
+        "D4",
+        "D5",
+        "NAME",
+        "D6",
+        "D8",
+        "TYPE",
+        "D9",
+        "D10",
+        "LOG",
+        "INTERNAL",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=Sí",
+        "D4=No",
+        "D5=Sí",
+        "D6=No",
+        "D8=Sí",
+        "D9=No",
+        "D10=Sí"
+      ],
+      "expected": "500 INTERNAL"
+    },
+    {
+      "id": "error-handler-26",
+      "input": {
+        "kind": "multer",
+        "code": "LIMIT_FILE_SIZE",
+        "environment": "development",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "D5",
+        "NAME",
+        "D6",
+        "D7",
+        "SIZE",
+        "UPLOAD",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=No",
+        "D5=Sí",
+        "D6=Sí",
+        "D7=Sí"
+      ],
+      "expected": "400 UPLOAD_ERROR"
+    },
+    {
+      "id": "error-handler-27",
+      "input": {
+        "kind": "multer",
+        "code": "LIMIT_UNEXPECTED_FILE",
+        "environment": "development",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "D5",
+        "NAME",
+        "D6",
+        "D7",
+        "OTHER_UPLOAD",
+        "UPLOAD",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=No",
+        "D5=Sí",
+        "D6=Sí",
+        "D7=No"
+      ],
+      "expected": "400 UPLOAD_ERROR"
+    },
+    {
+      "id": "error-handler-28",
+      "input": {
+        "kind": "parse",
+        "environment": "development",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "D5",
+        "NAME",
+        "D6",
+        "D8",
+        "TYPE",
+        "D9",
+        "PARSE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=No",
+        "D5=Sí",
+        "D6=No",
+        "D8=Sí",
+        "D9=Sí"
+      ],
+      "expected": "400 BAD_REQUEST"
+    },
+    {
+      "id": "error-handler-29",
+      "input": {
+        "kind": "generic",
+        "environment": "development",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "D5",
+        "NAME",
+        "D6",
+        "D8",
+        "TYPE",
+        "D9",
+        "D10",
+        "LOG",
+        "INTERNAL",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=No",
+        "D5=Sí",
+        "D6=No",
+        "D8=Sí",
+        "D9=No",
+        "D10=Sí"
+      ],
+      "expected": "500 INTERNAL"
+    },
+    {
+      "id": "error-handler-30",
+      "input": {
+        "kind": "nullish",
+        "environment": "development",
+        "file": false
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "D5",
+        "NO_NAME",
+        "D6",
+        "D8",
+        "NO_TYPE",
+        "D9",
+        "D10",
+        "LOG",
+        "INTERNAL",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D2=No",
+        "D3=No",
+        "D5=No",
+        "D6=No",
+        "D8=No",
+        "D9=No",
+        "D10=Sí"
+      ],
+      "expected": "500 INTERNAL"
+    },
+    {
+      "id": "error-handler-31",
+      "input": {
+        "kind": "app",
+        "environment": "development",
+        "file": true
+      },
+      "route": [
+        "S",
+        "D1",
+        "CLEAN",
+        "D2",
+        "APP",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí"
+      ],
+      "expected": "418 APP_TEST"
+    },
+    {
+      "id": "error-handler-32",
+      "input": {
+        "kind": "prisma",
+        "code": "P2002",
+        "environment": "development",
+        "file": true
+      },
+      "route": [
+        "S",
+        "D1",
+        "CLEAN",
+        "D2",
+        "D3",
+        "MAP",
+        "D4",
+        "PRISMA",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí",
+        "D4=Sí"
+      ],
+      "expected": "409 CONFLICT"
+    },
+    {
+      "id": "error-handler-33",
+      "input": {
+        "kind": "prisma",
+        "code": "P2003",
+        "environment": "development",
+        "file": true
+      },
+      "route": [
+        "S",
+        "D1",
+        "CLEAN",
+        "D2",
+        "D3",
+        "MAP",
+        "D4",
+        "PRISMA",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí",
+        "D4=Sí"
+      ],
+      "expected": "409 CONFLICT"
+    },
+    {
+      "id": "error-handler-34",
+      "input": {
+        "kind": "prisma",
+        "code": "P2025",
+        "environment": "development",
+        "file": true
+      },
+      "route": [
+        "S",
+        "D1",
+        "CLEAN",
+        "D2",
+        "D3",
+        "MAP",
+        "D4",
+        "PRISMA",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí",
+        "D4=Sí"
+      ],
+      "expected": "404 NOT_FOUND"
+    },
+    {
+      "id": "error-handler-35",
+      "input": {
+        "kind": "prisma",
+        "code": "P9999",
+        "environment": "development",
+        "file": true
+      },
+      "route": [
+        "S",
+        "D1",
+        "CLEAN",
+        "D2",
+        "D3",
+        "MAP",
+        "D4",
+        "D5",
+        "NAME",
+        "D6",
+        "D8",
+        "TYPE",
+        "D9",
+        "D10",
+        "LOG",
+        "INTERNAL",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí",
+        "D4=No",
+        "D5=Sí",
+        "D6=No",
+        "D8=Sí",
+        "D9=No",
+        "D10=Sí"
+      ],
+      "expected": "500 INTERNAL"
+    },
+    {
+      "id": "error-handler-36",
+      "input": {
+        "kind": "multer",
+        "code": "LIMIT_FILE_SIZE",
+        "environment": "development",
+        "file": true
+      },
+      "route": [
+        "S",
+        "D1",
+        "CLEAN",
+        "D2",
+        "D3",
+        "D5",
+        "NAME",
+        "D6",
+        "D7",
+        "SIZE",
+        "UPLOAD",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=No",
+        "D5=Sí",
+        "D6=Sí",
+        "D7=Sí"
+      ],
+      "expected": "400 UPLOAD_ERROR"
+    },
+    {
+      "id": "error-handler-37",
+      "input": {
+        "kind": "multer",
+        "code": "LIMIT_UNEXPECTED_FILE",
+        "environment": "development",
+        "file": true
+      },
+      "route": [
+        "S",
+        "D1",
+        "CLEAN",
+        "D2",
+        "D3",
+        "D5",
+        "NAME",
+        "D6",
+        "D7",
+        "OTHER_UPLOAD",
+        "UPLOAD",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=No",
+        "D5=Sí",
+        "D6=Sí",
+        "D7=No"
+      ],
+      "expected": "400 UPLOAD_ERROR"
+    },
+    {
+      "id": "error-handler-38",
+      "input": {
+        "kind": "parse",
+        "environment": "development",
+        "file": true
+      },
+      "route": [
+        "S",
+        "D1",
+        "CLEAN",
+        "D2",
+        "D3",
+        "D5",
+        "NAME",
+        "D6",
+        "D8",
+        "TYPE",
+        "D9",
+        "PARSE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=No",
+        "D5=Sí",
+        "D6=No",
+        "D8=Sí",
+        "D9=Sí"
+      ],
+      "expected": "400 BAD_REQUEST"
+    },
+    {
+      "id": "error-handler-39",
+      "input": {
+        "kind": "generic",
+        "environment": "development",
+        "file": true
+      },
+      "route": [
+        "S",
+        "D1",
+        "CLEAN",
+        "D2",
+        "D3",
+        "D5",
+        "NAME",
+        "D6",
+        "D8",
+        "TYPE",
+        "D9",
+        "D10",
+        "LOG",
+        "INTERNAL",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=No",
+        "D5=Sí",
+        "D6=No",
+        "D8=Sí",
+        "D9=No",
+        "D10=Sí"
+      ],
+      "expected": "500 INTERNAL"
+    },
+    {
+      "id": "error-handler-40",
+      "input": {
+        "kind": "nullish",
+        "environment": "development",
+        "file": true
+      },
+      "route": [
+        "S",
+        "D1",
+        "CLEAN",
+        "D2",
+        "D3",
+        "D5",
+        "NO_NAME",
+        "D6",
+        "D8",
+        "NO_TYPE",
+        "D9",
+        "D10",
+        "LOG",
+        "INTERNAL",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=No",
+        "D5=No",
+        "D6=No",
+        "D8=No",
+        "D9=No",
+        "D10=Sí"
+      ],
+      "expected": "500 INTERNAL"
+    }
+  ]
+}

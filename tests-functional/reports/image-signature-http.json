@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-02T21:38:55.006Z",
+  "base": "http://localhost:3000/api",
+  "scope": "API local con BD demo; se eliminan los reportes creados",
+  "cases": [
+    {
+      "id": "IMG-HTTP-JPEG3",
+      "mime": "image/jpeg",
+      "bytes": 3,
+      "status": 201,
+      "created": true,
+      "download": {
+        "status": 200,
+        "bytes": 3
+      },
+      "cleanupStatus": 204
+    },
+    {
+      "id": "IMG-HTTP-PNG8",
+      "mime": "image/png",
+      "bytes": 8,
+      "status": 201,
+      "created": true,
+      "download": {
+        "status": 200,
+        "bytes": 8
+      },
+      "cleanupStatus": 204
+    },
+    {
+      "id": "IMG-HTTP-WEBP12",
+      "mime": "image/webp",
+      "bytes": 12,
+      "status": 201,
+      "created": true,
+      "download": {
+        "status": 200,
+        "bytes": 12
+      },
+      "cleanupStatus": 204
+    }
+  ],
+  "logoutStatus": 204
+}

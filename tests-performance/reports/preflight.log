@@ -1,0 +1,312 @@
+ Image grafana/k6:0.54.0 Pulling 
+ 4f4fb700ef54 Pulling fs layer 0B
+ 707af19e45d8 Pulling fs layer 0B
+ 43c4264eed91 Pulling fs layer 0B
+ 2961e627175d Pulling fs layer 0B
+ 4f4fb700ef54 Already exists 0B
+ 43c4264eed91 Already exists 0B
+ 707af19e45d8 Download complete 0B
+ 707af19e45d8 Pull complete 0B
+ 220862cf6e3f Download complete 0B
+ 2961e627175d Downloading 1.049MB
+ 2961e627175d Downloading 2.097MB
+ 2961e627175d Downloading 3.146MB
+ 2961e627175d Downloading 4.194MB
+ 2961e627175d Downloading 5.243MB
+ 2961e627175d Downloading 6.291MB
+ 2961e627175d Downloading 8.389MB
+ 2961e627175d Downloading 9.437MB
+ 2961e627175d Downloading 10.49MB
+ 2961e627175d Downloading 11.53MB
+ 2961e627175d Downloading 12.58MB
+ 2961e627175d Downloading 13.63MB
+ 2961e627175d Downloading 15.73MB
+ 2961e627175d Downloading 16.78MB
+ 2961e627175d Downloading 17.83MB
+ 2961e627175d Downloading 18.87MB
+ 2961e627175d Downloading 19.92MB
+ 2961e627175d Downloading 20.97MB
+ 2961e627175d Downloading 22.02MB
+ 2961e627175d Downloading 23.07MB
+ 2961e627175d Downloading 25.17MB
+ 2961e627175d Downloading 26.21MB
+ 2961e627175d Downloading 28.31MB
+ 2961e627175d Downloading 29.36MB
+ 2961e627175d Downloading 30.22MB
+ 2961e627175d Download complete 0B
+ 2961e627175d Extracting 1B
+ 2961e627175d Extracting 1B
+ 2961e627175d Pull complete 0B
+ 4f4fb700ef54 Pull complete 0B
+ Image grafana/k6:0.54.0 Pulled 
+ Container cityfix-sqa-perf-k6-run-9b76e89e9222 Creating 
+ Container cityfix-sqa-perf-k6-run-9b76e89e9222 Created 
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: /scripts/read-profile.js
+        output: InfluxDBv1 (http://influxdb:8086)
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 22s max duration (incl. graceful stop):
+              * read_mix: Up to 1 looping VUs for 12s over 1 stages (gracefulRampDown: 10s, gracefulStop: 10s)
+
+
+running (01.0s), 0/1 VUs, 0 complete and 0 interrupted iterations
+read_mix   [   5% ] 0/1 VUs  00.6s/12.0s
+
+running (02.0s), 0/1 VUs, 0 complete and 0 interrupted iterations
+read_mix   [  14% ] 0/1 VUs  01.6s/12.0s
+
+running (03.0s), 0/1 VUs, 0 complete and 0 interrupted iterations
+read_mix   [  22% ] 0/1 VUs  02.6s/12.0s
+
+running (04.0s), 0/1 VUs, 0 complete and 0 interrupted iterations
+read_mix   [  30% ] 0/1 VUs  03.6s/12.0s
+
+running (05.0s), 0/1 VUs, 0 complete and 0 interrupted iterations
+read_mix   [  39% ] 0/1 VUs  04.6s/12.0s
+
+running (06.0s), 0/1 VUs, 0 complete and 0 interrupted iterations
+read_mix   [  47% ] 0/1 VUs  05.6s/12.0s
+
+running (07.0s), 0/1 VUs, 0 complete and 0 interrupted iterations
+read_mix   [  55% ] 0/1 VUs  06.6s/12.0s
+
+running (08.0s), 0/1 VUs, 0 complete and 0 interrupted iterations
+read_mix   [  64% ] 0/1 VUs  07.6s/12.0s
+
+running (09.0s), 0/1 VUs, 0 complete and 0 interrupted iterations
+read_mix   [  72% ] 0/1 VUs  08.6s/12.0s
+
+running (10.0s), 0/1 VUs, 0 complete and 0 interrupted iterations
+read_mix   [  80% ] 0/1 VUs  09.6s/12.0s
+
+running (11.0s), 0/1 VUs, 0 complete and 0 interrupted iterations
+read_mix   [  89% ] 0/1 VUs  10.6s/12.0s
+
+running (12.0s), 0/1 VUs, 0 complete and 0 interrupted iterations
+read_mix   [  97% ] 0/1 VUs  11.6s/12.0s
+time="2026-12-02T23:06:20Z" level=warning msg="No script iterations fully finished, consider making the test duration longer"
+{
+  "run": "baseline-preflight-2026-12-02T23-06-02-420Z",
+  "metrics": {
+    "http_reqs": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 2,
+        "rate": 0.16146530903372155
+      }
+    },
+    "http_req_failed{phase:workload}": {
+      "thresholds": {
+        "rate<0.01": {
+          "ok": true
+        }
+      },
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 0
+      }
+    },
+    "http_req_duration{expected_response:true}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 191.57471500000003,
+        "max": 373.893994,
+        "p(90)": 337.43013820000004,
+        "p(95)": 355.6620661,
+        "p(99)": 370.24760842,
+        "avg": 191.574715,
+        "min": 9.255436
+      }
+    },
+    "contract_errors": {
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 0
+      },
+      "thresholds": {
+        "rate<0.01": {
+          "ok": true
+        }
+      },
+      "type": "rate"
+    },
+    "http_req_blocked": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "max": 0.791205,
+        "p(90)": 0.7539706,
+        "p(95)": 0.7725878,
+        "p(99)": 0.78748156,
+        "avg": 0.605033,
+        "min": 0.418861,
+        "med": 0.605033
+      }
+    },
+    "http_req_receiving": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 0.1803704,
+        "p(99)": 0.18476128,
+        "avg": 0.130973,
+        "min": 0.076087,
+        "med": 0.130973,
+        "max": 0.185859,
+        "p(90)": 0.1748818
+      }
+    },
+    "data_sent": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 421,
+        "rate": 33.988447551598384
+      }
+    },
+    "http_req_connecting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.34932549999999996,
+        "min": 0.318924,
+        "med": 0.34932549999999996,
+        "max": 0.379727,
+        "p(90)": 0.3736467,
+        "p(95)": 0.37668684999999996,
+        "p(99)": 0.37911897
+      }
+    },
+    "http_req_waiting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "min": 9.131134,
+        "med": 191.38794700000003,
+        "max": 373.64476,
+        "p(90)": 337.19339740000004,
+        "p(95)": 355.4190787,
+        "p(99)": 369.99962374,
+        "avg": 191.387947
+      }
+    },
+    "test_epoch": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 1796252768782,
+        "min": 1796252768782,
+        "max": 1796252768782
+      }
+    },
+    "http_req_duration{phase:workload}": {
+      "thresholds": {
+        "p(95)<500": {
+          "ok": true
+        }
+      },
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(90)": 0,
+        "p(95)": 0,
+        "p(99)": 0,
+        "avg": 0,
+        "min": 0,
+        "med": 0,
+        "max": 0
+      }
+    },
+    "vus_max": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 1,
+        "min": 1,
+        "max": 1
+      }
+    },
+    "http_req_tls_handshaking": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 0,
+        "max": 0,
+        "p(90)": 0,
+        "p(95)": 0,
+        "p(99)": 0,
+        "avg": 0,
+        "min": 0
+      }
+    },
+    "http_req_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 355.6620661,
+        "p(99)": 370.24760842,
+        "avg": 191.574715,
+        "min": 9.255436,
+        "med": 191.57471500000003,
+        "max": 373.893994,
+        "p(90)": 337.43013820000004
+      }
+    },
+    "data_received": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 2342,
+        "rate": 189.07587687848795
+      }
+    },
+    "vus": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "http_req_failed": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 2
+      }
+    },
+    "http_req_sending": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "min": 0.048215,
+        "med": 0.055795,
+        "max": 0.063375,
+        "p(90)": 0.061859,
+        "p(95)": 0.062617,
+        "p(99)": 0.0632234,
+        "avg": 0.055795
+      }
+    }
+  }
+}
+
+running (12.4s), 0/1 VUs, 0 complete and 0 interrupted iterations
+read_mix ✓ [ 100% ] 0/1 VUs  12s

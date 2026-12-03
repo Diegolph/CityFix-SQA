@@ -1,0 +1,3298 @@
+{
+  "info": {
+    "name": "CityFix — contratos SQA",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Contratos derivados de backend/README.md, shared/src y rutas en commit 504da54. Ejecutar en orden en entorno aislado. Los casos negativos conservan expectativas de contrato aunque fallen."
+  },
+  "variable": [],
+  "event": [],
+  "item": [
+    {
+      "name": "01 Salud y autenticación",
+      "item": [
+        {
+          "name": "API-001 Health con BD",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const k=pm.variables.replaceIn('{{$guid}}');pm.collectionVariables.set('runKey',k);pm.collectionVariables.set('clientId',pm.variables.replaceIn('{{$guid}}'));pm.collectionVariables.set('missingId',pm.variables.replaceIn('{{$guid}}'));pm.collectionVariables.set('emailA','sqa.a.'+k+'@example.test');pm.collectionVariables.set('emailB','sqa.b.'+k+'@example.test');pm.collectionVariables.set('emailUnicode','sqa.u.'+k+'@example.test');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"status\":{\"enum\":[\"ok\"]}},\"required\":[\"status\"],\"additionalProperties\":false}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-002 GeoJSON público",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/geo/municipalities"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"type\":{\"enum\":[\"FeatureCollection\"]},\"features\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"type\",\"geometry\",\"properties\"]}}},\"required\":[\"type\",\"features\"],\"additionalProperties\":true}));",
+                  "pm.test(\"15 municipios\",()=>{pm.expect(pm.response.json().features.length).to.eql(15);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-003 Lectura sin token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código UNAUTHORIZED',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','UNAUTHORIZED'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-004 Token falsificado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{invalidToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código UNAUTHORIZED',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','UNAUTHORIZED'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-005 Login administrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{adminEmail}}\",\"password\":\"{{adminPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"user\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"},\"email\":{\"type\":\"string\",\"format\":\"email\"},\"role\":{\"enum\":[\"ADMIN\",\"OPERATOR\",\"CITIZEN\"]},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"name\",\"email\",\"role\",\"createdAt\"],\"additionalProperties\":false},\"accessToken\":{\"type\":\"string\",\"minLength\":20},\"refreshToken\":{\"type\":\"string\",\"minLength\":20}},\"required\":[\"user\",\"accessToken\",\"refreshToken\"],\"additionalProperties\":false}));",
+                  "pm.test(\"Rol ADMIN\",()=>{pm.expect(pm.response.json().user.role).to.eql('ADMIN');});",
+                  "if(pm.response.code===200){const b=pm.response.json(); pm.collectionVariables.set('adminToken',b.accessToken);pm.collectionVariables.set('adminRefresh',b.refreshToken);pm.collectionVariables.set('adminId',b.user.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-006 Login operador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{operatorEmail}}\",\"password\":\"{{operatorPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"user\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"},\"email\":{\"type\":\"string\",\"format\":\"email\"},\"role\":{\"enum\":[\"ADMIN\",\"OPERATOR\",\"CITIZEN\"]},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"name\",\"email\",\"role\",\"createdAt\"],\"additionalProperties\":false},\"accessToken\":{\"type\":\"string\",\"minLength\":20},\"refreshToken\":{\"type\":\"string\",\"minLength\":20}},\"required\":[\"user\",\"accessToken\",\"refreshToken\"],\"additionalProperties\":false}));",
+                  "if(pm.response.code===200){const b=pm.response.json(); pm.collectionVariables.set('operatorToken',b.accessToken);pm.collectionVariables.set('operatorRefresh',b.refreshToken);pm.collectionVariables.set('operatorId',b.user.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-007 Registro ciudadano; no permite elegir ADMIN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Ciudadano SQA A\",\"email\":\"{{emailA}}\",\"password\":\"Password123!\",\"role\":\"ADMIN\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"user\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"},\"email\":{\"type\":\"string\",\"format\":\"email\"},\"role\":{\"enum\":[\"ADMIN\",\"OPERATOR\",\"CITIZEN\"]},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"name\",\"email\",\"role\",\"createdAt\"],\"additionalProperties\":false},\"accessToken\":{\"type\":\"string\",\"minLength\":20},\"refreshToken\":{\"type\":\"string\",\"minLength\":20}},\"required\":[\"user\",\"accessToken\",\"refreshToken\"],\"additionalProperties\":false}));",
+                  "pm.test(\"No escalamiento al registrar\",()=>{pm.expect(pm.response.json().user.role).to.eql('CITIZEN');});",
+                  "if(pm.response.code===201){const b=pm.response.json(); pm.collectionVariables.set('aToken',b.accessToken);pm.collectionVariables.set('aRefresh',b.refreshToken);pm.collectionVariables.set('aId',b.user.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-008 Segundo ciudadano",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Ciudadano SQA B\",\"email\":\"{{emailB}}\",\"password\":\"Password123!\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"user\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"},\"email\":{\"type\":\"string\",\"format\":\"email\"},\"role\":{\"enum\":[\"ADMIN\",\"OPERATOR\",\"CITIZEN\"]},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"name\",\"email\",\"role\",\"createdAt\"],\"additionalProperties\":false},\"accessToken\":{\"type\":\"string\",\"minLength\":20},\"refreshToken\":{\"type\":\"string\",\"minLength\":20}},\"required\":[\"user\",\"accessToken\",\"refreshToken\"],\"additionalProperties\":false}));",
+                  "if(pm.response.code===201){const b=pm.response.json(); pm.collectionVariables.set('bToken',b.accessToken);pm.collectionVariables.set('bRefresh',b.refreshToken);pm.collectionVariables.set('bId',b.user.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-009 Correo duplicado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Duplicado\",\"email\":\"{{emailA}}\",\"password\":\"Password123!\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código CONFLICT',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','CONFLICT'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-010 Contraseña de siete caracteres",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Corto\",\"email\":\"short.{{runKey}}@example.test\",\"password\":\"Abc1234\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código VALIDATION_ERROR',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','VALIDATION_ERROR'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-011 Email inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Email\",\"email\":\"no-email\",\"password\":\"Password123!\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código VALIDATION_ERROR',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','VALIDATION_ERROR'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-012 Credenciales incorrectas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{emailA}}\",\"password\":\"incorrecta\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código UNAUTHORIZED',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','UNAUTHORIZED'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-013 JSON malformado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código BAD_REQUEST',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','BAD_REQUEST'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-014 Identidad sin passwordHash",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"},\"email\":{\"type\":\"string\",\"format\":\"email\"},\"role\":{\"enum\":[\"ADMIN\",\"OPERATOR\",\"CITIZEN\"]},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"name\",\"email\",\"role\",\"createdAt\"],\"additionalProperties\":false}));",
+                  "pm.test(\"Identidad encadenada\",()=>{pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('aId'));});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-015 Token expirado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{expiredToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código UNAUTHORIZED',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','UNAUTHORIZED'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Categorías",
+      "item": [
+        {
+          "name": "API-016 Ciudadano no administra categorías",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Denegada\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',()=>pm.response.to.have.status(403));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código FORBIDDEN',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','FORBIDDEN'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-017 Nombre corto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"X\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código VALIDATION_ERROR',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','VALIDATION_ERROR'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-018 Crear categoría",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"SQA {{runKey}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false}));",
+                  "if(pm.response.code===201){const b=pm.response.json(); pm.collectionVariables.set('categoryId',b.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-019 Categoría duplicada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"SQA {{runKey}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código CONFLICT',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','CONFLICT'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-020 Listar categorías",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/categories"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false}}));",
+                  "pm.test(\"Incluye categoría creada\",()=>{pm.expect(pm.response.json().some(x=>x.id===pm.collectionVariables.get('categoryId'))).to.eql(true);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-021 Renombrar categoría",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/categories/{{categoryId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"SQA editada {{runKey}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-022 Categoría inexistente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/categories/{{missingId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"No existe\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404',()=>pm.response.to.have.status(404));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código NOT_FOUND',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','NOT_FOUND'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Reportes y fronteras",
+      "item": [
+        {
+          "name": "API-023 ADMIN no crea reportes ciudadanos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "type": "text",
+                  "value": "Bache SQA {{runKey}}"
+                },
+                {
+                  "key": "description",
+                  "type": "text",
+                  "value": "Descripción suficiente para comprobar el contrato de reportes."
+                },
+                {
+                  "key": "categoryId",
+                  "type": "text",
+                  "value": "{{categoryId}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',()=>pm.response.to.have.status(403));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código FORBIDDEN',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','FORBIDDEN'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-024 Título menor al mínimo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "type": "text",
+                  "value": "ab"
+                },
+                {
+                  "key": "description",
+                  "type": "text",
+                  "value": "Descripción suficiente para comprobar el contrato de reportes."
+                },
+                {
+                  "key": "categoryId",
+                  "type": "text",
+                  "value": "{{categoryId}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código VALIDATION_ERROR',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','VALIDATION_ERROR'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-025 Título mayor al máximo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "type": "text",
+                  "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                },
+                {
+                  "key": "description",
+                  "type": "text",
+                  "value": "Descripción suficiente para comprobar el contrato de reportes."
+                },
+                {
+                  "key": "categoryId",
+                  "type": "text",
+                  "value": "{{categoryId}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código VALIDATION_ERROR',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','VALIDATION_ERROR'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-026 Coordenadas sin pareja",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "type": "text",
+                  "value": "Bache SQA {{runKey}}"
+                },
+                {
+                  "key": "description",
+                  "type": "text",
+                  "value": "Descripción suficiente para comprobar el contrato de reportes."
+                },
+                {
+                  "key": "categoryId",
+                  "type": "text",
+                  "value": "{{categoryId}}"
+                },
+                {
+                  "key": "latitude",
+                  "type": "text",
+                  "value": "17.06"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código VALIDATION_ERROR',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','VALIDATION_ERROR'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-027 Latitud fuera de rango",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "type": "text",
+                  "value": "Bache SQA {{runKey}}"
+                },
+                {
+                  "key": "description",
+                  "type": "text",
+                  "value": "Descripción suficiente para comprobar el contrato de reportes."
+                },
+                {
+                  "key": "categoryId",
+                  "type": "text",
+                  "value": "{{categoryId}}"
+                },
+                {
+                  "key": "latitude",
+                  "type": "text",
+                  "value": "90.01"
+                },
+                {
+                  "key": "longitude",
+                  "type": "text",
+                  "value": "-96"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código VALIDATION_ERROR',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','VALIDATION_ERROR'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-028 Categoría inexistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "type": "text",
+                  "value": "Bache SQA {{runKey}}"
+                },
+                {
+                  "key": "description",
+                  "type": "text",
+                  "value": "Descripción suficiente para comprobar el contrato de reportes."
+                },
+                {
+                  "key": "categoryId",
+                  "type": "text",
+                  "value": "{{missingId}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código BAD_REQUEST',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','BAD_REQUEST'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-029 Subida de texto como PNG",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "type": "text",
+                  "value": "Bache SQA {{runKey}}"
+                },
+                {
+                  "key": "description",
+                  "type": "text",
+                  "value": "Descripción suficiente para comprobar el contrato de reportes."
+                },
+                {
+                  "key": "categoryId",
+                  "type": "text",
+                  "value": "{{categoryId}}"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": "postman/fixtures/fake.png"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código BAD_REQUEST',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','BAD_REQUEST'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-030 Crear reporte geolocalizado con PNG válido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "type": "text",
+                  "value": "Bache SQA {{runKey}}"
+                },
+                {
+                  "key": "description",
+                  "type": "text",
+                  "value": "Descripción suficiente para comprobar el contrato de reportes."
+                },
+                {
+                  "key": "categoryId",
+                  "type": "text",
+                  "value": "{{categoryId}}"
+                },
+                {
+                  "key": "latitude",
+                  "type": "text",
+                  "value": "17.0607"
+                },
+                {
+                  "key": "longitude",
+                  "type": "text",
+                  "value": "-96.7253"
+                },
+                {
+                  "key": "clientId",
+                  "type": "text",
+                  "value": "{{clientId}}"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": "postman/fixtures/valid.png"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"title\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"imageUrl\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"latitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"longitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"status\":{\"enum\":[\"OPEN\",\"ASSIGNED\",\"IN_PROGRESS\",\"RESOLVED\",\"REJECTED\"]},\"category\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"author\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"assignee\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},{\"type\":\"null\"}]},\"commentsCount\":{\"type\":\"integer\",\"minimum\":0},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"},\"updatedAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"title\",\"description\",\"imageUrl\",\"latitude\",\"longitude\",\"status\",\"category\",\"author\",\"assignee\",\"commentsCount\",\"createdAt\",\"updatedAt\"],\"additionalProperties\":false}));",
+                  "pm.test(\"Nuevo OPEN sin responsable\",()=>{const b=pm.response.json();pm.expect(b.status).to.eql('OPEN');pm.expect(b.assignee).to.eql(null);pm.expect(b.author.id).to.eql(pm.collectionVariables.get('aId'));});",
+                  "if(pm.response.code===201){const b=pm.response.json(); pm.collectionVariables.set('reportId',b.id);pm.collectionVariables.set('imageUrl',b.imageUrl);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-031 Reintento idempotente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "type": "text",
+                  "value": "Bache SQA {{runKey}}"
+                },
+                {
+                  "key": "description",
+                  "type": "text",
+                  "value": "Descripción suficiente para comprobar el contrato de reportes."
+                },
+                {
+                  "key": "categoryId",
+                  "type": "text",
+                  "value": "{{categoryId}}"
+                },
+                {
+                  "key": "clientId",
+                  "type": "text",
+                  "value": "{{clientId}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"title\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"imageUrl\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"latitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"longitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"status\":{\"enum\":[\"OPEN\",\"ASSIGNED\",\"IN_PROGRESS\",\"RESOLVED\",\"REJECTED\"]},\"category\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"author\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"assignee\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},{\"type\":\"null\"}]},\"commentsCount\":{\"type\":\"integer\",\"minimum\":0},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"},\"updatedAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"title\",\"description\",\"imageUrl\",\"latitude\",\"longitude\",\"status\",\"category\",\"author\",\"assignee\",\"commentsCount\",\"createdAt\",\"updatedAt\"],\"additionalProperties\":false}));",
+                  "pm.test(\"Mismo ID\",()=>{pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('reportId'));});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-032 Listado paginado y filtro",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports?categoryId={{categoryId}}&limit=1&page=1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"data\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"title\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"imageUrl\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"latitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"longitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"status\":{\"enum\":[\"OPEN\",\"ASSIGNED\",\"IN_PROGRESS\",\"RESOLVED\",\"REJECTED\"]},\"category\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"author\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"assignee\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},{\"type\":\"null\"}]},\"commentsCount\":{\"type\":\"integer\",\"minimum\":0},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"},\"updatedAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"title\",\"description\",\"imageUrl\",\"latitude\",\"longitude\",\"status\",\"category\",\"author\",\"assignee\",\"commentsCount\",\"createdAt\",\"updatedAt\"],\"additionalProperties\":false}},\"meta\":{\"type\":\"object\",\"properties\":{\"page\":{\"type\":\"integer\",\"minimum\":1},\"limit\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":100},\"total\":{\"type\":\"integer\",\"minimum\":0},\"totalPages\":{\"type\":\"integer\",\"minimum\":1}},\"required\":[\"page\",\"limit\",\"total\",\"totalPages\"],\"additionalProperties\":false}},\"required\":[\"data\",\"meta\"],\"additionalProperties\":false}));",
+                  "pm.test(\"Una sola creación\",()=>{const b=pm.response.json();pm.expect(b.meta.total).to.eql(1);pm.expect(b.data.length).to.eql(1);pm.expect(b.meta.totalPages).to.eql(Math.max(1,Math.ceil(b.meta.total/b.meta.limit)));});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-033 Página cero",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports?page=0"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código VALIDATION_ERROR',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','VALIDATION_ERROR'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-034 Límite 101",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports?limit=101"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código VALIDATION_ERROR',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','VALIDATION_ERROR'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-035 Mapa filtrado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/map?categoryId={{categoryId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"title\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"imageUrl\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"latitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"longitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"status\":{\"enum\":[\"OPEN\",\"ASSIGNED\",\"IN_PROGRESS\",\"RESOLVED\",\"REJECTED\"]},\"category\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"author\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"assignee\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},{\"type\":\"null\"}]},\"commentsCount\":{\"type\":\"integer\",\"minimum\":0},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"},\"updatedAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"title\",\"description\",\"imageUrl\",\"latitude\",\"longitude\",\"status\",\"category\",\"author\",\"assignee\",\"commentsCount\",\"createdAt\",\"updatedAt\"],\"additionalProperties\":false}}));",
+                  "pm.test(\"Punto incluido\",()=>{pm.expect(pm.response.json().some(x=>x.id===pm.collectionVariables.get('reportId'))).to.eql(true);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-036 Consultar reporte",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"title\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"imageUrl\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"latitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"longitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"status\":{\"enum\":[\"OPEN\",\"ASSIGNED\",\"IN_PROGRESS\",\"RESOLVED\",\"REJECTED\"]},\"category\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"author\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"assignee\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},{\"type\":\"null\"}]},\"commentsCount\":{\"type\":\"integer\",\"minimum\":0},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"},\"updatedAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"title\",\"description\",\"imageUrl\",\"latitude\",\"longitude\",\"status\",\"category\",\"author\",\"assignee\",\"commentsCount\",\"createdAt\",\"updatedAt\"],\"additionalProperties\":false}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-037 UUID inválido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/no-uuid"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código VALIDATION_ERROR',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','VALIDATION_ERROR'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-038 Reporte inexistente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{missingId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404',()=>pm.response.to.have.status(404));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código NOT_FOUND',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','NOT_FOUND'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-039 Ajeno no edita",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"No autorizado\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',()=>pm.response.to.have.status(403));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código FORBIDDEN',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','FORBIDDEN'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-040 Actualización vacía",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código VALIDATION_ERROR',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','VALIDATION_ERROR'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-041 Autor edita OPEN",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Reporte editado SQA\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"title\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"imageUrl\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"latitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"longitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"status\":{\"enum\":[\"OPEN\",\"ASSIGNED\",\"IN_PROGRESS\",\"RESOLVED\",\"REJECTED\"]},\"category\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"author\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"assignee\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},{\"type\":\"null\"}]},\"commentsCount\":{\"type\":\"integer\",\"minimum\":0},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"},\"updatedAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"title\",\"description\",\"imageUrl\",\"latitude\",\"longitude\",\"status\",\"category\",\"author\",\"assignee\",\"commentsCount\",\"createdAt\",\"updatedAt\"],\"additionalProperties\":false}));",
+                  "pm.test(\"Título actualizado\",()=>{pm.expect(pm.response.json().title).to.eql('Reporte editado SQA');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-042 No borra categoría con reportes",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/categories/{{categoryId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código CONFLICT',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','CONFLICT'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Permisos estados e historiales",
+      "item": [
+        {
+          "name": "API-043 Ciudadano no cambia estado",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"RESOLVED\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',()=>pm.response.to.have.status(403));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código FORBIDDEN',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','FORBIDDEN'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-044 Operador ajeno no cambia estado",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{operatorToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"IN_PROGRESS\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',()=>pm.response.to.have.status(403));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código FORBIDDEN',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','FORBIDDEN'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-045 Enum de estado inválido",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"INVALID\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código VALIDATION_ERROR',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','VALIDATION_ERROR'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-046 ASSIGNED exige responsable",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"ASSIGNED\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código BAD_REQUEST',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','BAD_REQUEST'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-047 No asignar a ciudadano",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}/assignee",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"assigneeId\":\"{{aId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código BAD_REQUEST',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','BAD_REQUEST'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-048 Asignar operador",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}/assignee",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"assigneeId\":\"{{operatorId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"title\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"imageUrl\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"latitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"longitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"status\":{\"enum\":[\"OPEN\",\"ASSIGNED\",\"IN_PROGRESS\",\"RESOLVED\",\"REJECTED\"]},\"category\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"author\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"assignee\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},{\"type\":\"null\"}]},\"commentsCount\":{\"type\":\"integer\",\"minimum\":0},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"},\"updatedAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"title\",\"description\",\"imageUrl\",\"latitude\",\"longitude\",\"status\",\"category\",\"author\",\"assignee\",\"commentsCount\",\"createdAt\",\"updatedAt\"],\"additionalProperties\":false}));",
+                  "pm.test(\"Asignación y estado\",()=>{const b=pm.response.json();pm.expect(b.status).to.eql('ASSIGNED');pm.expect(b.assignee.id).to.eql(pm.collectionVariables.get('operatorId'));});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-049 Asignación idempotente",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}/assignee",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"assigneeId\":\"{{operatorId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"title\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"imageUrl\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"latitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"longitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"status\":{\"enum\":[\"OPEN\",\"ASSIGNED\",\"IN_PROGRESS\",\"RESOLVED\",\"REJECTED\"]},\"category\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"author\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"assignee\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},{\"type\":\"null\"}]},\"commentsCount\":{\"type\":\"integer\",\"minimum\":0},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"},\"updatedAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"title\",\"description\",\"imageUrl\",\"latitude\",\"longitude\",\"status\",\"category\",\"author\",\"assignee\",\"commentsCount\",\"createdAt\",\"updatedAt\"],\"additionalProperties\":false}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-050 OPEN exige quitar responsable",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"OPEN\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código BAD_REQUEST',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','BAD_REQUEST'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-051 Autor no edita ASSIGNED",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"No debe editar\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',()=>pm.response.to.have.status(403));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código FORBIDDEN',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','FORBIDDEN'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-052 Operador responsable inicia trabajo",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{operatorToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"IN_PROGRESS\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"title\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"imageUrl\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"latitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"longitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"status\":{\"enum\":[\"OPEN\",\"ASSIGNED\",\"IN_PROGRESS\",\"RESOLVED\",\"REJECTED\"]},\"category\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"author\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"assignee\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},{\"type\":\"null\"}]},\"commentsCount\":{\"type\":\"integer\",\"minimum\":0},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"},\"updatedAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"title\",\"description\",\"imageUrl\",\"latitude\",\"longitude\",\"status\",\"category\",\"author\",\"assignee\",\"commentsCount\",\"createdAt\",\"updatedAt\"],\"additionalProperties\":false}));",
+                  "pm.test(\"IN_PROGRESS\",()=>{pm.expect(pm.response.json().status).to.eql('IN_PROGRESS');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-053 No repetir estado",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{operatorToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"IN_PROGRESS\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código BAD_REQUEST',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','BAD_REQUEST'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-054 Historial visible al autor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}/history"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"from\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"to\":{\"type\":\"string\"},\"changedBy\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"from\",\"to\",\"changedBy\",\"createdAt\"],\"additionalProperties\":false}}));",
+                  "pm.test(\"Secuencia de estados\",()=>{pm.expect(pm.response.json().map(x=>x.to)).to.eql(['OPEN','ASSIGNED','IN_PROGRESS']);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-055 Historial no visible a otro ciudadano",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}/history"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',()=>pm.response.to.have.status(403));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código FORBIDDEN',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','FORBIDDEN'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-056 Historial asignaciones sin duplicados",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}/assignments"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"from\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},{\"type\":\"null\"}]},\"to\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},{\"type\":\"null\"}]},\"changedBy\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"reason\":{\"enum\":[\"MANUAL\",\"ROLE_CHANGE\"]},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"from\",\"to\",\"changedBy\",\"reason\",\"createdAt\"],\"additionalProperties\":false}}));",
+                  "pm.test(\"Una sola asignación manual\",()=>{const b=pm.response.json();pm.expect(b.length).to.eql(1);pm.expect(b[0].reason).to.eql('MANUAL');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-057 Ciudadano no lee asignaciones",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}/assignments"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',()=>pm.response.to.have.status(403));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código FORBIDDEN',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','FORBIDDEN'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Comentarios y estadísticas",
+      "item": [
+        {
+          "name": "API-058 Comentario vacío",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}/comments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"content\":\"\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código VALIDATION_ERROR',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','VALIDATION_ERROR'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-059 Crear comentario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}/comments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"content\":\"Comentario SQA\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"content\":{\"type\":\"string\"},\"reportId\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"author\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"content\",\"reportId\",\"author\",\"createdAt\"],\"additionalProperties\":false}));",
+                  "if(pm.response.code===201){const b=pm.response.json(); pm.collectionVariables.set('commentId',b.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-060 Listado de comentarios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}/comments?limit=1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"data\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"content\":{\"type\":\"string\"},\"reportId\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"author\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"content\",\"reportId\",\"author\",\"createdAt\"],\"additionalProperties\":false}},\"meta\":{\"type\":\"object\",\"properties\":{\"page\":{\"type\":\"integer\",\"minimum\":1},\"limit\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":100},\"total\":{\"type\":\"integer\",\"minimum\":0},\"totalPages\":{\"type\":\"integer\",\"minimum\":1}},\"required\":[\"page\",\"limit\",\"total\",\"totalPages\"],\"additionalProperties\":false}},\"required\":[\"data\",\"meta\"],\"additionalProperties\":false}));",
+                  "pm.test(\"Total de comentarios\",()=>{pm.expect(pm.response.json().meta.total).to.eql(1);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-061 Conteo de comentarios en DTO",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"title\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"imageUrl\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"latitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"longitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"status\":{\"enum\":[\"OPEN\",\"ASSIGNED\",\"IN_PROGRESS\",\"RESOLVED\",\"REJECTED\"]},\"category\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"author\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"assignee\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},{\"type\":\"null\"}]},\"commentsCount\":{\"type\":\"integer\",\"minimum\":0},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"},\"updatedAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"title\",\"description\",\"imageUrl\",\"latitude\",\"longitude\",\"status\",\"category\",\"author\",\"assignee\",\"commentsCount\",\"createdAt\",\"updatedAt\"],\"additionalProperties\":false}));",
+                  "pm.test(\"commentsCount=1\",()=>{pm.expect(pm.response.json().commentsCount).to.eql(1);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-062 No borrar comentario ajeno",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/comments/{{commentId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',()=>pm.response.to.have.status(403));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código FORBIDDEN',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','FORBIDDEN'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-063 Autor borra comentario",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/comments/{{commentId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204',()=>pm.response.to.have.status(204));",
+                  "pm.test('Respuesta vacía',()=>pm.expect(pm.response.text()).to.eql(''));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-064 Comentario eliminado",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/comments/{{commentId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404',()=>pm.response.to.have.status(404));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código NOT_FOUND',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','NOT_FOUND'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-065 Ciudadano no lee estadísticas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/stats/reports-by-status"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',()=>pm.response.to.have.status(403));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código FORBIDDEN',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','FORBIDDEN'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-066 Estadísticas y suma de estados",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{operatorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/stats/reports-by-status"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"total\":{\"type\":\"integer\",\"minimum\":0},\"unassigned\":{\"type\":\"integer\",\"minimum\":0},\"byStatus\":{\"type\":\"object\",\"properties\":{\"OPEN\":{\"type\":\"integer\",\"minimum\":0},\"ASSIGNED\":{\"type\":\"integer\",\"minimum\":0},\"IN_PROGRESS\":{\"type\":\"integer\",\"minimum\":0},\"RESOLVED\":{\"type\":\"integer\",\"minimum\":0},\"REJECTED\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"OPEN\",\"ASSIGNED\",\"IN_PROGRESS\",\"RESOLVED\",\"REJECTED\"],\"additionalProperties\":false}},\"required\":[\"total\",\"unassigned\",\"byStatus\"],\"additionalProperties\":false}));",
+                  "pm.test(\"Total=sumatoria y positivos\",()=>{const b=pm.response.json();pm.expect(b.total).to.eql(Object.values(b.byStatus).reduce((a,v)=>a+v,0));pm.expect(b.unassigned).to.be.at.most(b.total);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-067 Estadísticas por categoría",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/stats/reports-by-category"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"},\"count\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"id\",\"name\",\"count\"],\"additionalProperties\":false}}));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 Administración y sesiones",
+      "item": [
+        {
+          "name": "API-068 Ciudadano no lista usuarios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/users"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',()=>pm.response.to.have.status(403));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código FORBIDDEN',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','FORBIDDEN'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-069 Listado administrativo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/users?limit=100"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"data\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"},\"email\":{\"type\":\"string\",\"format\":\"email\"},\"role\":{\"enum\":[\"ADMIN\",\"OPERATOR\",\"CITIZEN\"]},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"name\",\"email\",\"role\",\"createdAt\"],\"additionalProperties\":false}},\"meta\":{\"type\":\"object\",\"properties\":{\"page\":{\"type\":\"integer\",\"minimum\":1},\"limit\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":100},\"total\":{\"type\":\"integer\",\"minimum\":0},\"totalPages\":{\"type\":\"integer\",\"minimum\":1}},\"required\":[\"page\",\"limit\",\"total\",\"totalPages\"],\"additionalProperties\":false}},\"required\":[\"data\",\"meta\"],\"additionalProperties\":false}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-070 No cambiar su propio rol",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users/{{adminId}}/role",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role\":\"CITIZEN\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código BAD_REQUEST',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','BAD_REQUEST'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-071 Promover segundo ciudadano",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users/{{bId}}/role",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role\":\"OPERATOR\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"},\"email\":{\"type\":\"string\",\"format\":\"email\"},\"role\":{\"enum\":[\"ADMIN\",\"OPERATOR\",\"CITIZEN\"]},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"name\",\"email\",\"role\",\"createdAt\"],\"additionalProperties\":false}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-072 Rol nuevo aplica tras login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{emailB}}\",\"password\":\"Password123!\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"user\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"},\"email\":{\"type\":\"string\",\"format\":\"email\"},\"role\":{\"enum\":[\"ADMIN\",\"OPERATOR\",\"CITIZEN\"]},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"name\",\"email\",\"role\",\"createdAt\"],\"additionalProperties\":false},\"accessToken\":{\"type\":\"string\",\"minLength\":20},\"refreshToken\":{\"type\":\"string\",\"minLength\":20}},\"required\":[\"user\",\"accessToken\",\"refreshToken\"],\"additionalProperties\":false}));",
+                  "pm.test(\"OPERATOR nuevo\",()=>{pm.expect(pm.response.json().user.role).to.eql('OPERATOR');});",
+                  "if(pm.response.code===200){const b=pm.response.json(); pm.collectionVariables.set('bToken',b.accessToken);pm.collectionVariables.set('bRefresh',b.refreshToken);pm.collectionVariables.set('bId',b.user.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-073 Cambio de responsable",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}/assignee",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"assigneeId\":\"{{bId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"title\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"imageUrl\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"latitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"longitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"status\":{\"enum\":[\"OPEN\",\"ASSIGNED\",\"IN_PROGRESS\",\"RESOLVED\",\"REJECTED\"]},\"category\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"author\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"assignee\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},{\"type\":\"null\"}]},\"commentsCount\":{\"type\":\"integer\",\"minimum\":0},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"},\"updatedAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"title\",\"description\",\"imageUrl\",\"latitude\",\"longitude\",\"status\",\"category\",\"author\",\"assignee\",\"commentsCount\",\"createdAt\",\"updatedAt\"],\"additionalProperties\":false}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-074 Bajar responsable a ciudadano",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/users/{{bId}}/role",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role\":\"CITIZEN\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"},\"email\":{\"type\":\"string\",\"format\":\"email\"},\"role\":{\"enum\":[\"ADMIN\",\"OPERATOR\",\"CITIZEN\"]},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"name\",\"email\",\"role\",\"createdAt\"],\"additionalProperties\":false}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-075 Democión quita asignación sin alterar IN_PROGRESS",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"title\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"imageUrl\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"latitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"longitude\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]},\"status\":{\"enum\":[\"OPEN\",\"ASSIGNED\",\"IN_PROGRESS\",\"RESOLVED\",\"REJECTED\"]},\"category\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"author\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"assignee\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},{\"type\":\"null\"}]},\"commentsCount\":{\"type\":\"integer\",\"minimum\":0},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"},\"updatedAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"title\",\"description\",\"imageUrl\",\"latitude\",\"longitude\",\"status\",\"category\",\"author\",\"assignee\",\"commentsCount\",\"createdAt\",\"updatedAt\"],\"additionalProperties\":false}));",
+                  "pm.test(\"Sin responsable y estado conservado\",()=>{const b=pm.response.json();pm.expect(b.assignee).to.eql(null);pm.expect(b.status).to.eql('IN_PROGRESS');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-076 Historial ROLE_CHANGE",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}/assignments"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"from\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},{\"type\":\"null\"}]},\"to\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},{\"type\":\"null\"}]},\"changedBy\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"}},\"required\":[\"id\",\"name\"],\"additionalProperties\":false},\"reason\":{\"enum\":[\"MANUAL\",\"ROLE_CHANGE\"]},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"from\",\"to\",\"changedBy\",\"reason\",\"createdAt\"],\"additionalProperties\":false}}));",
+                  "pm.test(\"Motivo de democión\",()=>{pm.expect(pm.response.json().at(-1).reason).to.eql('ROLE_CHANGE');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-077 Refresh revocado tras cambio de rol",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"refreshToken\":\"{{bRefresh}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código UNAUTHORIZED',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','UNAUTHORIZED'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-078 Rotación del refresh ciudadano",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"refreshToken\":\"{{aRefresh}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"accessToken\":{\"type\":\"string\",\"minLength\":20},\"refreshToken\":{\"type\":\"string\",\"minLength\":20}},\"required\":[\"accessToken\",\"refreshToken\"],\"additionalProperties\":false}));",
+                  "if(pm.response.code===200){const b=pm.response.json(); pm.collectionVariables.set('oldARefresh',pm.collectionVariables.get('aRefresh'));pm.collectionVariables.set('aRefresh',b.refreshToken);pm.collectionVariables.set('aToken',b.accessToken);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-079 Reutilización de refresh antiguo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"refreshToken\":\"{{oldARefresh}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código UNAUTHORIZED',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','UNAUTHORIZED'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-080 Familia revocada por reutilización",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"refreshToken\":\"{{aRefresh}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código UNAUTHORIZED',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','UNAUTHORIZED'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 Limpieza y seguridad",
+      "item": [
+        {
+          "name": "API-081 Ajeno no borra reporte",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403',()=>pm.response.to.have.status(403));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código FORBIDDEN',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','FORBIDDEN'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-082 ADMIN elimina reporte",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204',()=>pm.response.to.have.status(204));",
+                  "pm.test('Respuesta vacía',()=>pm.expect(pm.response.text()).to.eql(''));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-083 Reporte eliminado",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{aToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/reports/{{reportId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404',()=>pm.response.to.have.status(404));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código NOT_FOUND',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','NOT_FOUND'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-084 Eliminar categoría sin reportes",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/categories/{{categoryId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204',()=>pm.response.to.have.status(204));",
+                  "pm.test('Respuesta vacía',()=>pm.expect(pm.response.text()).to.eql(''));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-085 Categoría ya eliminada",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/categories/{{categoryId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404',()=>pm.response.to.have.status(404));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código NOT_FOUND',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','NOT_FOUND'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-086 Ruta inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/no-existe-sqa"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404',()=>pm.response.to.have.status(404));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código NOT_FOUND',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','NOT_FOUND'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-087 Unicode: registrar contraseña de 73 bytes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Unicode SQA\",\"email\":\"{{emailUnicode}}\",\"password\":\"ááááááááááááááááááááááááááááááááááááA\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"user\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"},\"email\":{\"type\":\"string\",\"format\":\"email\"},\"role\":{\"enum\":[\"ADMIN\",\"OPERATOR\",\"CITIZEN\"]},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"name\",\"email\",\"role\",\"createdAt\"],\"additionalProperties\":false},\"accessToken\":{\"type\":\"string\",\"minLength\":20},\"refreshToken\":{\"type\":\"string\",\"minLength\":20}},\"required\":[\"user\",\"accessToken\",\"refreshToken\"],\"additionalProperties\":false}));",
+                  "if(pm.response.code===201){const b=pm.response.json(); pm.collectionVariables.set('unicodeToken',b.accessToken);pm.collectionVariables.set('unicodeRefresh',b.refreshToken);pm.collectionVariables.set('unicodeId',b.user.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-088 Unicode: contraseña exacta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{emailUnicode}}\",\"password\":\"ááááááááááááááááááááááááááááááááááááA\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema JSON',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"user\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\"},\"name\":{\"type\":\"string\"},\"email\":{\"type\":\"string\",\"format\":\"email\"},\"role\":{\"enum\":[\"ADMIN\",\"OPERATOR\",\"CITIZEN\"]},\"createdAt\":{\"type\":\"string\",\"format\":\"date-time\"}},\"required\":[\"id\",\"name\",\"email\",\"role\",\"createdAt\"],\"additionalProperties\":false},\"accessToken\":{\"type\":\"string\",\"minLength\":20},\"refreshToken\":{\"type\":\"string\",\"minLength\":20}},\"required\":[\"user\",\"accessToken\",\"refreshToken\"],\"additionalProperties\":false}));",
+                  "if(pm.response.code===200){const b=pm.response.json(); pm.collectionVariables.set('unicodeToken',b.accessToken);pm.collectionVariables.set('unicodeRefresh',b.refreshToken);pm.collectionVariables.set('unicodeId',b.user.id);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-089 SEC-UNICODE: contraseña distinta después del byte 72",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{emailUnicode}}\",\"password\":\"ááááááááááááááááááááááááááááááááááááB\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código UNAUTHORIZED',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','UNAUTHORIZED'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-090 Cerrar sesión administrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/logout",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"refreshToken\":\"{{adminRefresh}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204',()=>pm.response.to.have.status(204));",
+                  "pm.test('Respuesta vacía',()=>pm.expect(pm.response.text()).to.eql(''));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-091 Logout idempotente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/logout",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"refreshToken\":\"{{adminRefresh}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204',()=>pm.response.to.have.status(204));",
+                  "pm.test('Respuesta vacía',()=>pm.expect(pm.response.text()).to.eql(''));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-092 Refresh después de logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/refresh",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"refreshToken\":\"{{adminRefresh}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+                  "pm.test('Content-Type JSON',()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+                  "pm.test('Esquema de error',()=>pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"object\",\"properties\":{\"code\":{\"type\":\"string\"},\"message\":{\"type\":\"string\"},\"details\":{}},\"required\":[\"code\",\"message\"],\"additionalProperties\":false}},\"required\":[\"error\"],\"additionalProperties\":false}));",
+                  "pm.test('Código UNAUTHORIZED',()=>pm.expect(pm.response.json()).to.have.nested.property('error.code','UNAUTHORIZED'));",
+                  "pm.test('Sin detalles internos de BD ni stack',()=>pm.expect(pm.response.text()).not.to.match(/PrismaClient|schema\\.prisma|Invalid[^\\n]*prisma\\.|passwordHash|\"stack\"/i));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

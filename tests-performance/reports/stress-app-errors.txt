@@ -1,0 +1,100 @@
+  code: 'P2024',
+  meta: { modelName: 'Report', connection_limit: 8, timeout: 10 },
+  clientVersion: '6.19.3'
+}
+PrismaClientKnownRequestError: 
+Invalid `prisma.report.findMany()` invocation:
+
+
+Timed out fetching a new connection from the connection pool. More info: http://pris.ly/d/connection-pool (Current connection pool timeout: 10, connection limit: 8)
+    at ei.handleRequestError (/app/node_modules/@prisma/client/runtime/library.js:121:7268)
+    at ei.handleAndLogRequestError (/app/node_modules/@prisma/client/runtime/library.js:121:6593)
+    at ei.request (/app/node_modules/@prisma/client/runtime/library.js:121:6300)
+    at async a (/app/node_modules/@prisma/client/runtime/library.js:130:9551) {
+  code: 'P2024',
+  meta: { modelName: 'Report', connection_limit: 8, timeout: 10 },
+  clientVersion: '6.19.3'
+}
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction (/app/node_modules/@prisma/client/runtime/library.js:111:11521)
+    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/runtime/library.js:130:8044)
+    at async Object.reportsByStatus (/app/backend/src/services/stats.service.ts:6:36)
+    at async <anonymous> (/app/backend/src/controllers/stats.controller.ts:5:56) {
+  code: 'P2028',
+  meta: { error: 'Unable to start a transaction in the given time.' },
+  clientVersion: '6.19.3'
+}
+PrismaClientKnownRequestError: 
+Invalid `prisma.report.findMany()` invocation:
+
+
+Timed out fetching a new connection from the connection pool. More info: http://pris.ly/d/connection-pool (Current connection pool timeout: 10, connection limit: 8)
+    at ei.handleRequestError (/app/node_modules/@prisma/client/runtime/library.js:121:7268)
+    at ei.handleAndLogRequestError (/app/node_modules/@prisma/client/runtime/library.js:121:6593)
+    at ei.request (/app/node_modules/@prisma/client/runtime/library.js:121:6300)
+    at async a (/app/node_modules/@prisma/client/runtime/library.js:130:9551) {
+  code: 'P2024',
+  meta: { modelName: 'Report', connection_limit: 8, timeout: 10 },
+  clientVersion: '6.19.3'
+}
+PrismaClientKnownRequestError: 
+Invalid `prisma.report.findMany()` invocation:
+
+
+Timed out fetching a new connection from the connection pool. More info: http://pris.ly/d/connection-pool (Current connection pool timeout: 10, connection limit: 8)
+    at ei.handleRequestError (/app/node_modules/@prisma/client/runtime/library.js:121:7268)
+    at ei.handleAndLogRequestError (/app/node_modules/@prisma/client/runtime/library.js:121:6593)
+    at ei.request (/app/node_modules/@prisma/client/runtime/library.js:121:6300)
+    at async a (/app/node_modules/@prisma/client/runtime/library.js:130:9551) {
+  code: 'P2024',
+  meta: { modelName: 'Report', connection_limit: 8, timeout: 10 },
+  clientVersion: '6.19.3'
+}
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction (/app/node_modules/@prisma/client/runtime/library.js:111:11521)
+    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/runtime/library.js:130:8044)
+    at async Object.reportsByStatus (/app/backend/src/services/stats.service.ts:6:36)
+    at async <anonymous> (/app/backend/src/controllers/stats.controller.ts:5:56) {
+  code: 'P2028',
+  meta: { error: 'Unable to start a transaction in the given time.' },
+  clientVersion: '6.19.3'
+}
+PrismaClientKnownRequestError: 
+Invalid `prisma.report.findMany()` invocation:
+
+
+Timed out fetching a new connection from the connection pool. More info: http://pris.ly/d/connection-pool (Current connection pool timeout: 10, connection limit: 8)
+    at ei.handleRequestError (/app/node_modules/@prisma/client/runtime/library.js:121:7268)
+    at ei.handleAndLogRequestError (/app/node_modules/@prisma/client/runtime/library.js:121:6593)
+    at ei.request (/app/node_modules/@prisma/client/runtime/library.js:121:6300)
+    at async a (/app/node_modules/@prisma/client/runtime/library.js:130:9551) {
+  code: 'P2024',
+  meta: { modelName: 'Report', connection_limit: 8, timeout: 10 },
+  clientVersion: '6.19.3'
+}
+PrismaClientKnownRequestError: 
+Invalid `prisma.report.findMany()` invocation:
+
+
+Timed out fetching a new connection from the connection pool. More info: http://pris.ly/d/connection-pool (Current connection pool timeout: 10, connection limit: 8)
+    at ei.handleRequestError (/app/node_modules/@prisma/client/runtime/library.js:121:7268)
+    at ei.handleAndLogRequestError (/app/node_modules/@prisma/client/runtime/library.js:121:6593)
+    at ei.request (/app/node_modules/@prisma/client/runtime/library.js:121:6300)
+    at async a (/app/node_modules/@prisma/client/runtime/library.js:130:9551) {
+  code: 'P2024',
+  meta: { modelName: 'Report', connection_limit: 8, timeout: 10 },
+  clientVersion: '6.19.3'
+}
+PrismaClientKnownRequestError: 
+Invalid `prisma.report.findMany()` invocation:
+
+
+Timed out fetching a new connection from the connection pool. More info: http://pris.ly/d/connection-pool (Current connection pool timeout: 10, connection limit: 8)
+    at ei.handleRequestError (/app/node_modules/@prisma/client/runtime/library.js:121:7268)
+    at ei.handleAndLogRequestError (/app/node_modules/@prisma/client/runtime/library.js:121:6593)
+    at ei.request (/app/node_modules/@prisma/client/runtime/library.js:121:6300)
+    at async a (/app/node_modules/@prisma/client/runtime/library.js:130:9551) {
+  code: 'P2024',
+  meta: { modelName: 'Report', connection_limit: 8, timeout: 10 },
+  clientVersion: '6.19.3'
+}

@@ -1,0 +1,17 @@
+Seed OK. Admin: admin@cityfix.local · Operador: operador@cityfix.local
+DO
+BEGIN
+INSERT 0 1000
+INSERT 0 50000
+INSERT 0 150000
+INSERT 0 50000
+COMMIT
+ANALYZE
+    entity     | count  
+---------------+--------
+ User          |   1002
+ StatusHistory |  50000
+ Report        |  50000
+ Comment       | 150000
+(4 rows)
+

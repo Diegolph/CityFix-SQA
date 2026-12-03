@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: CityFix SQA
+    folder: CityFix SQA
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

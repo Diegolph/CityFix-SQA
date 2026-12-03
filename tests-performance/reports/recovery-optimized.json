@@ -1,0 +1,101 @@
+{
+  "scope": "GET /api/health after stress, includes SELECT 1; not full API recovery",
+  "samples": [
+    {
+      "started": "2026-12-02T23:43:09.583Z",
+      "status": 200,
+      "body": {
+        "status": "ok"
+      },
+      "durationMs": 41.0736
+    },
+    {
+      "started": "2026-12-02T23:43:14.650Z",
+      "status": 200,
+      "body": {
+        "status": "ok"
+      },
+      "durationMs": 13.361700000000383
+    },
+    {
+      "started": "2026-12-02T23:43:19.670Z",
+      "status": 200,
+      "body": {
+        "status": "ok"
+      },
+      "durationMs": 5.509400000000824
+    },
+    {
+      "started": "2026-12-02T23:43:24.688Z",
+      "status": 200,
+      "body": {
+        "status": "ok"
+      },
+      "durationMs": 5.047200000000885
+    },
+    {
+      "started": "2026-12-02T23:43:29.705Z",
+      "status": 200,
+      "body": {
+        "status": "ok"
+      },
+      "durationMs": 4.930599999999686
+    },
+    {
+      "started": "2026-12-02T23:43:34.724Z",
+      "status": 200,
+      "body": {
+        "status": "ok"
+      },
+      "durationMs": 5.0328000000008615
+    },
+    {
+      "started": "2026-12-02T23:43:39.740Z",
+      "status": 200,
+      "body": {
+        "status": "ok"
+      },
+      "durationMs": 5.744900000001508
+    },
+    {
+      "started": "2026-12-02T23:43:44.756Z",
+      "status": 200,
+      "body": {
+        "status": "ok"
+      },
+      "durationMs": 11.830300000001444
+    },
+    {
+      "started": "2026-12-02T23:43:49.775Z",
+      "status": 200,
+      "body": {
+        "status": "ok"
+      },
+      "durationMs": 20.002599999999802
+    },
+    {
+      "started": "2026-12-02T23:43:54.802Z",
+      "status": 200,
+      "body": {
+        "status": "ok"
+      },
+      "durationMs": 8.520100000001548
+    },
+    {
+      "started": "2026-12-02T23:43:59.825Z",
+      "status": 200,
+      "body": {
+        "status": "ok"
+      },
+      "durationMs": 5.519399999997404
+    },
+    {
+      "started": "2026-12-02T23:44:04.841Z",
+      "status": 200,
+      "body": {
+        "status": "ok"
+      },
+      "durationMs": 10.49210000000312
+    }
+  ]
+}

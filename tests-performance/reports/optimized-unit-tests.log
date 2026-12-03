@@ -1,0 +1,14 @@
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 C:/Users/diego/OneDrive/Documentos/ChatGPT/Desarrollo de Software/CityFix
+
+ ✓ tests-functional/unit/error-paths.test.ts (42 tests) 48ms
+ ✓ tests-functional/unit/image-paths.test.ts (23 tests) 83ms
+ ✓ tests-functional/unit/status-paths.test.ts (123 tests) 47ms
+
+ Test Files  3 passed (3)
+      Tests  188 passed (188)
+   Start at  17:32:11
+   Duration  1.17s (transform 501ms, setup 0ms, collect 1.01s, tests 178ms, environment 1ms, prepare 627ms)
+
+JSON report written to C:/Users/diego/OneDrive/Documentos/ChatGPT/Desarrollo de Software/CityFix/tests-performance/reports/optimized-unit-tests.json

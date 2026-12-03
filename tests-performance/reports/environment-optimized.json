@@ -1,0 +1,100 @@
+{
+  "recordedAt": "2026-12-02T23:32:37.151Z",
+  "commit": "504da54d14b8512309e222665f7189b7e6fba0c7",
+  "branch": "sqa/auditoria-calidad",
+  "trackedDiff": "backend/prisma/schema.prisma            |  3 +++\n backend/src/repositories/report.repo.ts | 37 +++++++++++++++++++++++++++------\n backend/src/services/report.service.ts  |  2 +-\n 3 files changed, 35 insertions(+), 7 deletions(-)",
+  "host": {
+    "engine": "29.10.1",
+    "os": "Docker Desktop",
+    "architecture": "x86_64",
+    "ncpu": 12,
+    "memoryBytes": 8182251520
+  },
+  "images": [
+    {
+      "image": "cityfix-sqa-perf:optimized",
+      "id": "sha256:22621c0915e9d4c582854a40b2c98f40792c60988705f7b9994fb45f0a807d24",
+      "repoDigests": [
+        "cityfix-sqa-perf@sha256:22621c0915e9d4c582854a40b2c98f40792c60988705f7b9994fb45f0a807d24"
+      ],
+      "created": "2026-12-02T23:29:50.724929359Z",
+      "architecture": "amd64"
+    },
+    {
+      "image": "postgres:16-alpine",
+      "id": "sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d",
+      "repoDigests": [
+        "postgres@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d"
+      ],
+      "created": "2026-11-18T21:32:50.659168288Z",
+      "architecture": "amd64"
+    },
+    {
+      "image": "influxdb:1.8",
+      "id": "sha256:299ebda2c7e308dbef42e26ac9b8fd1d9b3bcb8a0aee80c6509aa0219c1d0290",
+      "repoDigests": [
+        "influxdb@sha256:299ebda2c7e308dbef42e26ac9b8fd1d9b3bcb8a0aee80c6509aa0219c1d0290"
+      ],
+      "created": "2024-08-16T20:18:45Z",
+      "architecture": "amd64"
+    },
+    {
+      "image": "telegraf:1.32-alpine",
+      "id": "sha256:9613ea0126325721f7087013726dadd23bf0aff8caed38d9337c449cdb66f05b",
+      "repoDigests": [
+        "telegraf@sha256:9613ea0126325721f7087013726dadd23bf0aff8caed38d9337c449cdb66f05b"
+      ],
+      "created": "2025-02-10T22:49:00Z",
+      "architecture": "amd64"
+    },
+    {
+      "image": "grafana/grafana:11.3.0",
+      "id": "sha256:a0f881232a6fb71a0554a47d0fe2203b6888fe77f4cefb7ea62bed7eb54e13c3",
+      "repoDigests": [
+        "grafana/grafana@sha256:a0f881232a6fb71a0554a47d0fe2203b6888fe77f4cefb7ea62bed7eb54e13c3"
+      ],
+      "created": "2024-10-22T16:50:35.448895301Z",
+      "architecture": "amd64"
+    },
+    {
+      "image": "grafana/grafana-image-renderer:3.11.6",
+      "id": "sha256:c7af27f500676c96f8b957da30b2aae96b9e892366e2999ddaeff58a710b5a61",
+      "repoDigests": [
+        "grafana/grafana-image-renderer@sha256:c7af27f500676c96f8b957da30b2aae96b9e892366e2999ddaeff58a710b5a61"
+      ],
+      "created": "2024-10-17T13:39:16.477000684Z",
+      "architecture": "amd64"
+    },
+    {
+      "image": "grafana/k6:0.54.0",
+      "id": "sha256:1f40432b1cbe7234e977f96c362c9bc550a2d2b583d014dd8669fe40d3e9e755",
+      "repoDigests": [
+        "grafana/k6@sha256:1f40432b1cbe7234e977f96c362c9bc550a2d2b583d014dd8669fe40d3e9e755"
+      ],
+      "created": "2024-09-30T09:44:57.858943115Z",
+      "architecture": "amd64"
+    }
+  ],
+  "containers": [
+    {
+      "name": "cityfix-sqa-perf-app-1",
+      "image": "sha256:22621c0915e9d4c582854a40b2c98f40792c60988705f7b9994fb45f0a807d24",
+      "memoryBytes": 805306368,
+      "nanoCPUs": 1000000000
+    },
+    {
+      "name": "cityfix-sqa-perf-db-1",
+      "image": "sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d",
+      "memoryBytes": 1073741824,
+      "nanoCPUs": 1000000000
+    },
+    {
+      "name": "cityfix-sqa-perf-telegraf-1",
+      "image": "sha256:9613ea0126325721f7087013726dadd23bf0aff8caed38d9337c449cdb66f05b",
+      "memoryBytes": 268435456,
+      "nanoCPUs": 0
+    }
+  ],
+  "appVersions": "{\"node\":\"v22.23.5\",\"prisma\":\"6.19.3\",\"express\":\"4.22.3\"}",
+  "lockSHA256": "6e07016cbacbaba584d59711c252326efa433168974d876596c6f394c5c21bb5"
+}

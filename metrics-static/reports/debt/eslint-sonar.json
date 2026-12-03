@@ -1,0 +1,643 @@
+[
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\app.ts",
+    "messages": [
+      {
+        "ruleId": "sonarjs/cors",
+        "severity": 2,
+        "message": "Make sure that enabling CORS is safe here.",
+        "line": 13,
+        "column": 1,
+        "nodeType": "CallExpression",
+        "endLine": 13,
+        "endColumn": 16
+      }
+    ],
+    "suppressedMessages": [],
+    "errorCount": 1,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "source": "import cors from 'cors';\r\nimport express from 'express';\r\nimport helmet from 'helmet';\r\nimport path from 'node:path';\r\nimport { env } from './config/env';\r\nimport { apiLimiter } from './middlewares/rateLimit';\r\nimport { errorHandler, notFoundHandler } from './middlewares/error';\r\nimport { apiRouter } from './routes';\r\n\r\nexport const app = express();\r\nif (env.TRUST_PROXY) app.set('trust proxy', env.TRUST_PROXY);\r\napp.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));\r\napp.use(cors());\r\napp.use(express.json({ limit: '100kb' }));\r\napp.use('/uploads', express.static(path.resolve(env.UPLOAD_DIR), { maxAge: '365d', immutable: true }));\r\napp.use('/api', apiLimiter, apiRouter);\r\napp.use(notFoundHandler);\r\napp.use(errorHandler);\r\n",
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\config\\env.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\controllers\\auth.controller.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\controllers\\category.controller.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\controllers\\report.controller.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\controllers\\stats.controller.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\controllers\\user.controller.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\lib\\AppError.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\lib\\asyncHandler.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\lib\\files.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\lib\\pagination.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\lib\\prisma.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\middlewares\\authenticate.ts",
+    "messages": [
+      {
+        "ruleId": "sonarjs/null-dereference",
+        "severity": 2,
+        "message": "TypeError can be thrown as \"header\" might be null or undefined here.",
+        "line": 17,
+        "column": 39,
+        "nodeType": "Identifier",
+        "messageId": "nullDereference",
+        "endLine": 17,
+        "endColumn": 45
+      },
+      {
+        "ruleId": "sonarjs/argument-type",
+        "severity": 2,
+        "message": "Verify that argument is of correct type: expected 'T' instead of 'string'.",
+        "line": 29,
+        "column": 25,
+        "nodeType": "MemberExpression",
+        "endLine": 29,
+        "endColumn": 38
+      }
+    ],
+    "suppressedMessages": [
+      {
+        "ruleId": "@typescript-eslint/no-namespace",
+        "severity": 2,
+        "message": "ES2015 module syntax is preferred over namespaces.",
+        "line": 8,
+        "column": 3,
+        "nodeType": "TSModuleDeclaration",
+        "messageId": "moduleSyntaxIsPreferred",
+        "endLine": 10,
+        "endColumn": 4,
+        "suppressions": [
+          {
+            "kind": "directive",
+            "justification": ""
+          }
+        ]
+      }
+    ],
+    "errorCount": 2,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "source": "import type { RequestHandler } from 'express';\r\nimport type { Role } from '@cityfix/shared';\r\nimport { AppError } from '../lib/AppError';\r\nimport { verifyAccessToken } from '../services/token.service';\r\n\r\ndeclare global {\r\n  // eslint-disable-next-line @typescript-eslint/no-namespace\r\n  namespace Express {\r\n    interface Request { user?: { id: string; role: Role } }\r\n  }\r\n}\r\n\r\nexport const authenticate: RequestHandler = (req, _res, next) => {\r\n  const header = req.headers.authorization;\r\n  if (!header?.startsWith('Bearer ')) return next(AppError.unauthorized());\r\n  try {\r\n    const payload = verifyAccessToken(header.slice(7));\r\n    req.user = { id: payload.sub, role: payload.role };\r\n    next();\r\n  } catch {\r\n    next(AppError.unauthorized('Token inválido o expirado'));\r\n  }\r\n};\r\n\r\nexport const requireRole =\r\n  (...roles: Role[]): RequestHandler =>\r\n  (req, _res, next) => {\r\n    if (!req.user) return next(AppError.unauthorized());\r\n    if (!roles.includes(req.user.role)) return next(AppError.forbidden());\r\n    next();\r\n  };\r\n",
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\middlewares\\error.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 11. Maximum allowed is 10.",
+        "line": 15,
+        "column": 73,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 15,
+        "endColumn": 75
+      }
+    ],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 1,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "source": "import { Prisma } from '@prisma/client';\r\nimport type { ErrorRequestHandler, RequestHandler } from 'express';\r\nimport { AppError } from '../lib/AppError';\r\nimport { env } from '../config/env';\r\nimport { removeUpload } from '../lib/files';\r\n\r\nconst PRISMA_ERROR_MAP: Record<string, { status: number; code: string; message: string }> = {\r\n  P2002: { status: 409, code: 'CONFLICT', message: 'El registro ya existe' },\r\n  P2003: { status: 409, code: 'CONFLICT', message: 'El recurso tiene registros asociados o referencia inválida' },\r\n  P2025: { status: 404, code: 'NOT_FOUND', message: 'No encontrado' },\r\n};\r\n\r\nexport const notFoundHandler: RequestHandler = (_req, _res, next) => next(AppError.notFound('Ruta no encontrada'));\r\n\r\nexport const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {\r\n  // si falló después de subir un archivo, no dejarlo huérfano\r\n  if (req.file) void removeUpload(req.file.filename);\r\n  if (err instanceof AppError) {\r\n    return res.status(err.statusCode).json({ error: { code: err.code, message: err.message, details: err.details } });\r\n  }\r\n  // carreras que pasan la comprobación previa y chocan con restricciones o registros ya modificados\r\n  if (err instanceof Prisma.PrismaClientKnownRequestError) {\r\n    const mapped = PRISMA_ERROR_MAP[err.code];\r\n    if (mapped) return res.status(mapped.status).json({ error: { code: mapped.code, message: mapped.message } });\r\n  }\r\n  if (err?.name === 'MulterError') {\r\n    const message = err.code === 'LIMIT_FILE_SIZE' ? 'La imagen excede 5 MB' : err.message;\r\n    return res.status(400).json({ error: { code: 'UPLOAD_ERROR', message } });\r\n  }\r\n  if (err?.type === 'entity.parse.failed') {\r\n    return res.status(400).json({ error: { code: 'BAD_REQUEST', message: 'JSON inválido' } });\r\n  }\r\n  if (env.NODE_ENV !== 'test') console.error(err);\r\n  res.status(500).json({ error: { code: 'INTERNAL', message: 'Error interno del servidor' } });\r\n};\r\n",
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\middlewares\\rateLimit.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\middlewares\\upload.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\middlewares\\validate.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\repositories\\category.repo.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\repositories\\comment.repo.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\repositories\\refreshToken.repo.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\repositories\\report.repo.ts",
+    "messages": [
+      {
+        "ruleId": "sonarjs/no-nested-conditional",
+        "severity": 2,
+        "message": "Extract this nested ternary operation into an independent statement.",
+        "line": 42,
+        "column": 50,
+        "nodeType": "ConditionalExpression",
+        "messageId": "extractTernary",
+        "endLine": 42,
+        "endColumn": 98
+      }
+    ],
+    "suppressedMessages": [],
+    "errorCount": 1,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "source": "import type { Prisma, ReportStatus } from '@prisma/client';\r\nimport { prisma } from '../lib/prisma';\r\n\r\nexport const reportInclude = {\r\n  category: { select: { id: true, name: true } },\r\n  author: { select: { id: true, name: true } },\r\n  assignee: { select: { id: true, name: true } },\r\n  _count: { select: { comments: true } },\r\n} satisfies Prisma.ReportInclude;\r\n\r\nexport type ReportRow = Prisma.ReportGetPayload<{ include: typeof reportInclude }>;\r\n\r\nexport const reportRepo = {\r\n  async list(where: Prisma.ReportWhereInput, orderBy: Prisma.ReportOrderByWithRelationInput | Prisma.ReportOrderByWithRelationInput[], skip: number, take: number) {\r\n    const [rows, total] = await prisma.$transaction([\r\n      prisma.report.findMany({ where, orderBy, skip, take, include: reportInclude }),\r\n      prisma.report.count({ where }),\r\n    ]);\r\n    return { rows, total };\r\n  },\r\n  findByClientId: (authorId: string, clientId: string) =>\r\n    prisma.report.findUnique({ where: { authorId_clientId: { authorId, clientId } }, include: reportInclude }),\r\n  findById: (id: string) => prisma.report.findUnique({ where: { id }, include: reportInclude }),\r\n  create: (data: Prisma.ReportUncheckedCreateInput) =>\r\n    prisma.report.create({\r\n      data: { ...data, history: { create: { changedBy: data.authorId, from: null, to: 'OPEN' } } },\r\n      include: reportInclude,\r\n    }),\r\n  update: (id: string, data: Prisma.ReportUncheckedUpdateInput) =>\r\n    prisma.report.update({ where: { id }, data, include: reportInclude }),\r\n  changeStatus: (id: string, from: ReportStatus, to: ReportStatus, changedBy: string) =>\r\n    prisma.report.update({\r\n      where: { id },\r\n      data: { status: to, history: { create: { changedBy, from, to } } },\r\n      include: reportInclude,\r\n    }),\r\n  /** Cambia el responsable y, en la misma transacción, el estado: OPEN pasa a ASSIGNED y viceversa. */\r\n  assign: (id: string, toId: string | null, changedById: string) =>\r\n    prisma.$transaction(async (tx) => {\r\n      const { status, assigneeId: fromId } = await tx.report.findUniqueOrThrow({ where: { id } });\r\n      const next: ReportStatus =\r\n        status === 'OPEN' && toId ? 'ASSIGNED' : status === 'ASSIGNED' && !toId ? 'OPEN' : status;\r\n      return tx.report.update({\r\n        where: { id },\r\n        data: {\r\n          assigneeId: toId,\r\n          status: next,\r\n          assignments: { create: { fromId, toId, changedById, reason: 'MANUAL' } },\r\n          ...(next !== status && { history: { create: { changedBy: changedById, from: status, to: next } } }),\r\n        },\r\n        include: reportInclude,\r\n      });\r\n    }),\r\n  assignments: (reportId: string) =>\r\n    prisma.assignmentHistory.findMany({\r\n      where: { reportId },\r\n      orderBy: { createdAt: 'asc' },\r\n      include: {\r\n        from: { select: { id: true, name: true } },\r\n        to: { select: { id: true, name: true } },\r\n        changedBy: { select: { id: true, name: true } },\r\n      },\r\n    }),\r\n  delete: (id: string) => prisma.report.delete({ where: { id } }),\r\n  history: (reportId: string) =>\r\n    prisma.statusHistory.findMany({\r\n      where: { reportId },\r\n      orderBy: { createdAt: 'asc' },\r\n      include: { user: { select: { id: true, name: true } } },\r\n    }),\r\n};\r\n",
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\repositories\\stats.repo.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\repositories\\user.repo.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\routes\\auth.routes.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\routes\\category.routes.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\routes\\geo.routes.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\routes\\index.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\routes\\report.routes.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\routes\\stats.routes.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\routes\\user.routes.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\server.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\services\\auth.service.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\services\\category.service.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\services\\comment.service.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\services\\report.service.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\services\\stats.service.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\services\\token.service.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\backend\\src\\services\\user.service.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\shared\\src\\auth.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\shared\\src\\category.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\shared\\src\\comment.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\shared\\src\\common.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\shared\\src\\geo.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\shared\\src\\index.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\shared\\src\\report.ts",
+    "messages": [
+      {
+        "ruleId": "sonarjs/function-return-type",
+        "severity": 2,
+        "message": "Refactor this function to always return the same type.",
+        "line": 8,
+        "column": 68,
+        "nodeType": null,
+        "endLine": 8,
+        "endColumn": 70
+      },
+      {
+        "ruleId": "sonarjs/null-dereference",
+        "severity": 2,
+        "message": "TypeError can be thrown as \"v\" might be null or undefined here.",
+        "line": 12,
+        "column": 21,
+        "nodeType": "Identifier",
+        "messageId": "nullDereference",
+        "endLine": 12,
+        "endColumn": 22
+      },
+      {
+        "ruleId": "sonarjs/different-types-comparison",
+        "severity": 2,
+        "message": "Remove this \"!==\" check; it will always be true. Did you mean to use \"!=\"?",
+        "line": 49,
+        "column": 49,
+        "nodeType": null,
+        "endLine": 49,
+        "endColumn": 52,
+        "suggestions": [
+          {
+            "desc": "Replace \"!==\" with \"!=\"",
+            "fix": {
+              "range": [
+                1987,
+                1990
+              ],
+              "text": "!="
+            }
+          }
+        ]
+      }
+    ],
+    "suppressedMessages": [],
+    "errorCount": 3,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "source": "import { z } from 'zod';\r\nimport { paginationSchema } from './common';\r\n\r\n/** Reporte nuevo = OPEN. Asignar responsable lo pasa a ASSIGNED y quitarlo lo regresa a OPEN. */\r\nexport const REPORT_STATUSES = ['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'RESOLVED', 'REJECTED'] as const;\r\nexport type ReportStatus = (typeof REPORT_STATUSES)[number];\r\n\r\nconst coerceCoord = (emptyValue: undefined | null) => (v: unknown) => {\r\n  if (v === undefined) return undefined;\r\n  if (v === null) return emptyValue;\r\n  if (typeof v === 'string') {\r\n    const trimmed = v.trim();\r\n    return trimmed === '' ? emptyValue : Number(trimmed);\r\n  }\r\n  return v;\r\n};\r\n\r\nconst optionalCoord = (min: number, max: number) =>\r\n  z.preprocess(coerceCoord(undefined), z.number().finite().min(min).max(max).optional());\r\n\r\nconst nullableCoord = (min: number, max: number) =>\r\n  z.preprocess(coerceCoord(null), z.number().finite().min(min).max(max).nullable().optional());\r\n\r\n// Se usa también con multipart/form-data, por eso coerce en lat/lng.\r\nexport const createReportSchema = z\r\n  .object({\r\n    title: z.string().trim().min(3).max(120),\r\n    description: z.string().trim().min(10).max(2000),\r\n    categoryId: z.string().uuid(),\r\n    latitude: optionalCoord(-90, 90),\r\n    longitude: optionalCoord(-180, 180),\r\n    /** Clave de idempotencia opcional para reintentos desde móvil. */\r\n    clientId: z.string().uuid().optional(),\r\n  })\r\n  .refine((v) => (v.latitude === undefined) === (v.longitude === undefined), {\r\n    message: 'Indica latitud y longitud juntas',\r\n    path: ['longitude'],\r\n  });\r\nexport type CreateReportDto = z.infer<typeof createReportSchema>;\r\n\r\nexport const updateReportSchema = z\r\n  .object({\r\n    title: z.string().trim().min(3).max(120).optional(),\r\n    description: z.string().trim().min(10).max(2000).optional(),\r\n    categoryId: z.string().uuid().optional(),\r\n    latitude: nullableCoord(-90, 90),\r\n    longitude: nullableCoord(-180, 180),\r\n  })\r\n  .refine((v) => Object.values(v).some((x) => x !== undefined), 'Nada que actualizar')\r\n  .refine(\r\n    (v) => {\r\n      if (v.latitude === undefined && v.longitude === undefined) return true;\r\n      if (v.latitude === null && v.longitude === null) return true;\r\n      return typeof v.latitude === 'number' && typeof v.longitude === 'number';\r\n    },\r\n    { message: 'Indica latitud y longitud juntas', path: ['longitude'] },\r\n  );\r\nexport type UpdateReportDto = z.infer<typeof updateReportSchema>;\r\n\r\nexport const updateStatusSchema = z.object({ status: z.enum(REPORT_STATUSES) });\r\nexport type UpdateStatusDto = z.infer<typeof updateStatusSchema>;\r\n\r\n/** `null` quita la asignación. */\r\nexport const assignReportSchema = z.object({ assigneeId: z.string().uuid().nullable() });\r\nexport type AssignReportDto = z.infer<typeof assignReportSchema>;\r\n\r\nexport const listReportsSchema = paginationSchema.extend({\r\n  status: z.enum(REPORT_STATUSES).optional(),\r\n  categoryId: z.string().uuid().optional(),\r\n  authorId: z.string().uuid().optional(),\r\n  /** UUID del responsable, o `none` para los reportes sin asignar. */\r\n  assigneeId: z.union([z.string().uuid(), z.literal('none')]).optional(),\r\n  q: z.string().trim().min(1).max(100).optional(),\r\n  sortBy: z.enum(['createdAt', 'updatedAt', 'status']).default('createdAt'),\r\n  order: z.enum(['asc', 'desc']).default('desc'),\r\n});\r\nexport type ListReportsQuery = z.infer<typeof listReportsSchema>;\r\n\r\n/** Mapa: mismos filtros, sin paginación. */\r\nexport const mapReportsSchema = listReportsSchema.omit({ page: true, limit: true, sortBy: true, order: true });\r\nexport type MapReportsQuery = z.infer<typeof mapReportsSchema>;\r\nexport const MAP_REPORTS_LIMIT = 1000;\r\n\r\nexport interface ReportDto {\r\n  id: string;\r\n  title: string;\r\n  description: string;\r\n  imageUrl: string | null;\r\n  latitude: number | null;\r\n  longitude: number | null;\r\n  status: ReportStatus;\r\n  category: { id: string; name: string };\r\n  author: { id: string; name: string };\r\n  assignee: { id: string; name: string } | null;\r\n  commentsCount: number;\r\n  createdAt: string;\r\n  updatedAt: string;\r\n}\r\n\r\nexport const ASSIGNMENT_REASONS = ['MANUAL', 'ROLE_CHANGE'] as const;\r\nexport type AssignmentReason = (typeof ASSIGNMENT_REASONS)[number];\r\n\r\n/** Cambio de responsable. `from`/`to` null = sin asignar. */\r\nexport interface AssignmentHistoryDto {\r\n  id: string;\r\n  from: { id: string; name: string } | null;\r\n  to: { id: string; name: string } | null;\r\n  changedBy: { id: string; name: string };\r\n  reason: AssignmentReason;\r\n  createdAt: string;\r\n}\r\n\r\nexport interface StatusHistoryDto {\r\n  id: string;\r\n  from: ReportStatus | null;\r\n  to: ReportStatus;\r\n  changedBy: { id: string; name: string };\r\n  createdAt: string;\r\n}\r\n",
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\shared\\src\\stats.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "C:\\Users\\diego\\OneDrive\\Documentos\\ChatGPT\\Desarrollo de Software\\CityFix\\shared\\src\\user.ts",
+    "messages": [],
+    "suppressedMessages": [],
+    "errorCount": 0,
+    "fatalErrorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "usedDeprecatedRules": []
+  }
+]

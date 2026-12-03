@@ -1,0 +1,45 @@
+{
+  "at": "2026-12-02T23:32:28.903Z",
+  "node": "v24.22.3",
+  "newman": "6.2.3",
+  "base": "http://127.0.0.1:3100/api",
+  "database": "cityfix_sqa_contracts_1796254330913",
+  "requests": 92,
+  "requestsPassing": 91,
+  "requestSuccessPct": 98.91,
+  "assertions": 393,
+  "assertionsPassed": 390,
+  "assertionsFailed": 3,
+  "assertionSuccessPct": 99.24,
+  "transportErrors": 0,
+  "failedRequests": [
+    {
+      "name": "API-089 SEC-UNICODE: contraseña distinta después del byte 72",
+      "status": 200
+    }
+  ],
+  "smoke": {
+    "passed": 6,
+    "total": 6,
+    "ok": true,
+    "durationMs": 369
+  },
+  "negativeSmoke": {
+    "ok": false,
+    "expected": "FAIL y código de salida 1",
+    "exitCode": 1
+  },
+  "rateLimit": {
+    "ok": true,
+    "statuses": [
+      401,
+      401,
+      401,
+      429
+    ]
+  },
+  "routes": {
+    "total": 28,
+    "visited": 28
+  }
+}

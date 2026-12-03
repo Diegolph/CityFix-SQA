@@ -1,0 +1,144 @@
+{
+  "at": "2026-12-03T01:10:00.820Z",
+  "baseCommit": "504da54d14b8512309e222665f7189b7e6fba0c7",
+  "model": "ISO/IEC 25010:2011; academic scope, no certification",
+  "matrix": {
+    "characteristics": 8,
+    "subcharacteristics": 31,
+    "states": {
+      "C": 1,
+      "P": 17,
+      "NC": 3,
+      "NE": 10
+    }
+  },
+  "checks": [
+    {
+      "name": "Three formal CFG values and feasible ranks",
+      "passed": true
+    },
+    {
+      "name": "Structural scope and LCOM applicability",
+      "passed": true
+    },
+    {
+      "name": "Static debt and dependency scopes",
+      "passed": true
+    },
+    {
+      "name": "Unit and integration evidence kept separate",
+      "passed": true
+    },
+    {
+      "name": "API retains AUTH-01 instead of false green status",
+      "passed": true
+    },
+    {
+      "name": "Performance figures match preserved k6 comparison",
+      "passed": true
+    },
+    {
+      "name": "Recovery samples and last preflight",
+      "passed": true
+    },
+    {
+      "name": "Product still matches measured optimization source hashes",
+      "passed": true
+    },
+    {
+      "name": "31 ISO subcharacteristics have a declared status",
+      "passed": true
+    },
+    {
+      "name": "Relative documentation and evidence links exist",
+      "passed": true
+    }
+  ],
+  "documentsChecked": 22,
+  "localLinksChecked": 184,
+  "documentHashes": {
+    "README.md": "09a9d153c7c57933bef18f7979a2e08f12abefad1eabb4f38c2af80ef656446d",
+    "docs/sqa/matriz-iso25010.md": "3564530d68d8dcfb791f777b64b5898591d17aeb7fcb680b821031b7105bb2e0",
+    "docs/sqa/dictamen-final.md": "128906bc65b9f0feee3df38094edc4f318ff761729e8164e7aa85d1c13bbf096"
+  },
+  "evidence": {
+    "cfg": [
+      {
+        "name": "errorHandler",
+        "N": 26,
+        "E": 35,
+        "vg": 11,
+        "rank": 10,
+        "distinctRoutes": 22,
+        "coveredEdges": "35/35"
+      },
+      {
+        "name": "reportService.changeStatus",
+        "N": 17,
+        "E": 24,
+        "vg": 9,
+        "rank": 9,
+        "distinctRoutes": 12,
+        "coveredEdges": "24/24"
+      },
+      {
+        "name": "isRealImage",
+        "N": 13,
+        "E": 18,
+        "vg": 7,
+        "rank": 7,
+        "distinctRoutes": 7,
+        "coveredEdges": "18/18"
+      }
+    ],
+    "staticSources": 47,
+    "unitPassed": 188,
+    "backendPassed": 59,
+    "postman": {
+      "passed": 390,
+      "total": 393,
+      "knownFailedCase": "API-089 / AUTH-01"
+    },
+    "performance": [
+      {
+        "mode": "nominal",
+        "before": {
+          "p95": 5001.054418,
+          "p99": 5001.3297853,
+          "errorRate": 0.911504424778761,
+          "contractErrorRate": 0.911504424778761,
+          "passes": false,
+          "successes": 70
+        },
+        "after": {
+          "p95": 136.45583779999995,
+          "p99": 205.1674378599999,
+          "errorRate": 0,
+          "contractErrorRate": 0,
+          "passes": true,
+          "successes": 4035
+        }
+      },
+      {
+        "mode": "stress",
+        "before": {
+          "p95": 5001.0194625,
+          "p99": 5001.2556205,
+          "errorRate": 0.9853125784584484,
+          "contractErrorRate": 0.9853125784584484,
+          "passes": false,
+          "successes": 117
+        },
+        "after": {
+          "p95": 2239.5800983,
+          "p99": 2384.9048914600003,
+          "errorRate": 0.22822822822822822,
+          "contractErrorRate": 0.22822822822822822,
+          "passes": false,
+          "successes": 16191
+        }
+      }
+    ]
+  },
+  "limitations": "Checks report integrity and links; does not rerun product tests, load, remote URLs, or certify ISO conformity."
+}

@@ -1,0 +1,120 @@
+DO
+    entity     | count  
+---------------+--------
+ User          |   1002
+ Report        |  50000
+ StatusHistory |  50000
+ Comment       | 150000
+(4 rows)
+
+                                                                     QUERY PLAN                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=4771.28..4771.29 rows=1 width=8) (actual time=10.519..10.521 rows=1 loops=1)
+   Buffers: shared hit=4367
+   ->  Bitmap Heap Scan on "Report"  (cost=132.43..4746.02 rows=10105 width=0) (actual time=1.769..10.173 rows=10000 loops=1)
+         Recheck Cond: ((title ~~* '%bache%'::text) OR (description ~~* '%bache%'::text))
+         Heap Blocks: exact=4342
+         Buffers: shared hit=4367
+         ->  BitmapOr  (cost=132.43..132.43 rows=10106 width=0) (actual time=1.364..1.365 rows=0 loops=1)
+               Buffers: shared hit=25
+               ->  Bitmap Index Scan on "Report_title_trgm_idx"  (cost=0.00..93.05 rows=10101 width=0) (actual time=1.346..1.346 rows=10000 loops=1)
+                     Index Cond: (title ~~* '%bache%'::text)
+                     Buffers: shared hit=18
+               ->  Bitmap Index Scan on "Report_description_trgm_idx"  (cost=0.00..34.32 rows=5 width=0) (actual time=0.017..0.018 rows=0 loops=1)
+                     Index Cond: (description ~~* '%bache%'::text)
+                     Buffers: shared hit=7
+ Planning:
+   Buffers: shared hit=20
+ Planning Time: 1.470 ms
+ Execution Time: 10.689 ms
+(18 rows)
+
+                                                                         QUERY PLAN                                                                          
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..38.96 rows=20 width=726) (actual time=0.015..0.345 rows=20 loops=1)
+   Buffers: shared hit=98
+   ->  Index Scan Backward using "Report_createdAt_idx" on "Report" r  (cost=0.29..19539.71 rows=10105 width=726) (actual time=0.014..0.343 rows=20 loops=1)
+         Filter: ((title ~~* '%bache%'::text) OR (description ~~* '%bache%'::text))
+         Rows Removed by Filter: 76
+         Buffers: shared hit=98
+ Planning:
+   Buffers: shared hit=43
+ Planning Time: 1.209 ms
+ Execution Time: 0.379 ms
+(10 rows)
+
+                                                                                 QUERY PLAN                                                                                 
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ HashAggregate  (cost=129.76..130.36 rows=60 width=45) (actual time=0.446..0.448 rows=20 loops=1)
+   Group Key: "Comment"."reportId"
+   Batches: 1  Memory Usage: 24kB
+   Buffers: shared hit=159
+   ->  Nested Loop  (cost=39.63..129.46 rows=60 width=37) (actual time=0.382..0.434 rows=60 loops=1)
+         Buffers: shared hit=159
+         ->  HashAggregate  (cost=39.21..39.41 rows=20 width=37) (actual time=0.357..0.359 rows=20 loops=1)
+               Group Key: "Report".id
+               Batches: 1  Memory Usage: 24kB
+               Buffers: shared hit=98
+               ->  Limit  (cost=0.29..38.96 rows=20 width=45) (actual time=0.017..0.350 rows=20 loops=1)
+                     Buffers: shared hit=98
+                     ->  Index Scan Backward using "Report_createdAt_idx" on "Report"  (cost=0.29..19539.71 rows=10105 width=45) (actual time=0.016..0.348 rows=20 loops=1)
+                           Filter: ((title ~~* '%bache%'::text) OR (description ~~* '%bache%'::text))
+                           Rows Removed by Filter: 76
+                           Buffers: shared hit=98
+         ->  Index Only Scan using "Comment_reportId_idx" on "Comment"  (cost=0.42..4.47 rows=3 width=37) (actual time=0.003..0.003 rows=3 loops=20)
+               Index Cond: ("reportId" = "Report".id)
+               Heap Fetches: 0
+               Buffers: shared hit=61
+ Planning:
+   Buffers: shared hit=52
+ Planning Time: 1.589 ms
+ Execution Time: 0.500 ms
+(24 rows)
+
+                                                                         QUERY PLAN                                                                          
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..382.16 rows=1000 width=726) (actual time=0.014..0.893 rows=1000 loops=1)
+   Buffers: shared hit=1005
+   ->  Index Scan using "Report_status_createdAt_idx" on "Report" r  (cost=0.29..19093.97 rows=50000 width=726) (actual time=0.014..0.847 rows=1000 loops=1)
+         Filter: ((latitude IS NOT NULL) AND (longitude IS NOT NULL))
+         Buffers: shared hit=1005
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.098 ms
+ Execution Time: 0.963 ms
+(9 rows)
+
+                                                                                 QUERY PLAN                                                                                 
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ HashAggregate  (cost=3290.26..3320.46 rows=3020 width=45) (actual time=4.210..4.290 rows=1000 loops=1)
+   Group Key: "Comment"."reportId"
+   Batches: 1  Memory Usage: 241kB
+   Buffers: shared hit=4006
+   ->  Nested Loop  (cost=395.08..3275.16 rows=3020 width=37) (actual time=0.892..3.690 rows=3000 loops=1)
+         Buffers: shared hit=4006
+         ->  HashAggregate  (cost=394.66..404.66 rows=1000 width=37) (actual time=0.871..0.950 rows=1000 loops=1)
+               Group Key: "Report".id
+               Batches: 1  Memory Usage: 193kB
+               Buffers: shared hit=1005
+               ->  Limit  (cost=0.29..382.16 rows=1000 width=49) (actual time=0.013..0.647 rows=1000 loops=1)
+                     Buffers: shared hit=1005
+                     ->  Index Scan using "Report_status_createdAt_idx" on "Report"  (cost=0.29..19093.97 rows=50000 width=49) (actual time=0.012..0.601 rows=1000 loops=1)
+                           Filter: ((latitude IS NOT NULL) AND (longitude IS NOT NULL))
+                           Buffers: shared hit=1005
+         ->  Index Only Scan using "Comment_reportId_idx" on "Comment"  (cost=0.42..2.84 rows=3 width=37) (actual time=0.002..0.002 rows=3 loops=1000)
+               Index Cond: ("reportId" = "Report".id)
+               Heap Fetches: 0
+               Buffers: shared hit=3001
+ Planning:
+   Buffers: shared hit=8
+ Planning Time: 0.242 ms
+ Execution Time: 4.485 ms
+(23 rows)
+
+        indexrelname         |  size   
+-----------------------------+---------
+ Report_title_trgm_idx       | 2376 kB
+ Report_description_trgm_idx | 4664 kB
+ Report_status_createdAt_idx | 1552 kB
+(3 rows)
+

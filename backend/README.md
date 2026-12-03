@@ -6,17 +6,21 @@ Express + Prisma (PostgreSQL) + Zod. Los schemas y DTOs compartidos viven en `sh
 
 ```bash
 docker compose -f docker-compose.dev.yml up -d   # Postgres (desde la raíz)
-npm install                                      # desde la raíz (workspaces)
+npm ci                                           # desde la raíz (workspaces)
 cp backend/.env.example backend/.env             # y ajustar JWT_ACCESS_SECRET (≥32 chars)
 cd backend
-npx prisma migrate dev && npm run db:seed        # admin@cityfix.local / Admin1234!, operador@cityfix.local / Operador1234!
+npx prisma generate
+npx prisma migrate deploy
+node --require dotenv/config --import tsx prisma/seed.ts
 npm run dev                                      # http://localhost:3000/api
-npm test                                         # BD aislada cityfix_test (se crea sola)
+npm test                                         # BD aislada cityfix_test; debe existir antes
 ```
 
 Variables de entorno (validadas con Zod al arrancar): `DATABASE_URL`, `JWT_ACCESS_SECRET`, `ACCESS_TTL` (15m),
 `REFRESH_TTL_DAYS` (7), `PORT`, `UPLOAD_DIR`, `AUTH_RATE_LIMIT_MAX` (10), `API_RATE_LIMIT_MAX` (300),
 `TRUST_PROXY` (1 detrás de nginx/compose).
+
+El seed carga `.env` explícitamente (ENV-01). La migración de optimización requiere PostgreSQL con `pg_trgm` y permiso para instalar la extensión; planificar creación de índices si hay tráfico. Para crear `cityfix_test` una sola vez, desde la raíz y con la DB activa: `docker compose -f docker-compose.dev.yml exec -T db createdb -U cityfix cityfix_test`. Las pruebas vacían tablas de esa base; no usar una conexión a datos reales. [Portafolio y dictamen SQA](../docs/sqa/dictamen-final.md).
 
 ## Convenciones
 

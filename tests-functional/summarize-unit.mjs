@@ -1,0 +1,38 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const dir=path.join(root,'tests-functional/reports');
+const unit=JSON.parse(fs.readFileSync(path.join(dir,'unit-results.json')));
+const coverage=JSON.parse(fs.readFileSync(path.join(dir,'coverage/coverage-final.json')));
+const total=JSON.parse(fs.readFileSync(path.join(dir,'coverage/coverage-summary.json'))).total;
+const targets=[['backend/src/middlewares/error.ts','errorHandler'],['backend/src/services/report.service.ts','changeStatus'],['backend/src/lib/files.ts','isRealImage']];
+const targetCoverage=targets.map(([file,name])=>{
+  const c=Object.entries(coverage).find(([p])=>p.replaceAll('\\','/').endsWith(file))?.[1];
+  if(!c)throw new Error(`Falta cobertura ${file}`);
+  const pair=Object.entries(c.fnMap).find(([,f])=>f.name===name);
+  if(!pair)throw new Error(`Falta función ${name}`);
+  const [id,fn]=pair;
+  const statements=Object.entries(c.statementMap).filter(([,s])=>s.start.line>=fn.loc.start.line && s.end.line<=fn.loc.end.line).map(([k])=>c.s[k]);
+  const branches=Object.entries(c.branchMap).filter(([,b])=>b.loc.start.line>=fn.loc.start.line && b.loc.end.line<=fn.loc.end.line).flatMap(([k])=>c.b[k]);
+  return {file,function:name,start:fn.loc.start.line,end:fn.loc.end.line,calls:c.f[id],statements:{covered:statements.filter(x=>x>0).length,total:statements.length},v8BranchCounters:{covered:branches.filter(x=>x>0).length,total:branches.length}};
+});
+const results=unit.testResults.flatMap(r=>r.assertionResults);
+const cfgIds=['error-handler','change-status','real-image'];
+const traceability=cfgIds.map(id=>{
+  const cfg=JSON.parse(fs.readFileSync(path.join(root,`metrics-static/reports/cfg/${id}.json`)));
+  const basis=cfg.basis.map(b=>({case:b.id,status:results.find(t=>t.title.startsWith(`${b.id}:`))?.status??'not-run',routeFromStaticCFG:b.route}));
+  return {function:cfg.name,vg:cfg.vg,staticBasisRank:cfg.selectedRank,basis};
+});
+const summary={startedAt:new Date(unit.startTime).toISOString(),tests:unit.numTotalTests,passed:unit.numPassedTests,failed:unit.numFailedTests,pending:unit.numPendingTests,success:unit.success,files:unit.testResults.map(r=>({file:path.relative(root,r.name).replaceAll('\\','/'),tests:r.assertionResults.length,status:r.status})),scopeTotals:total,targetCoverage,traceability,limitations:['Los repositorios de changeStatus están simulados; no verifica transacciones ni concurrencia real.','Los IDs del plan se vinculan a las entradas ejecutadas. Las secuencias de nodos se infieren del CFG; no se instrumentó una traza dinámica de cada predicado.','100% de contadores V8 no demuestra todos los caminos factibles ni MC/DC.','Los casos de caracterización de firmas esperan el comportamiento actual; sus aprobaciones no acreditan validez de formato completo.']};
+if(summary.failed || traceability.some(t=>t.basis.some(b=>b.status!=='passed')))throw new Error('Hay casos de base sin aprobar');
+fs.writeFileSync(path.join(dir,'unit-summary.json'),JSON.stringify(summary,null,2)+'\n');
+let md=`# Resultados de caja blanca\n\nInicio: ${summary.startedAt}.\n\n**${summary.passed}/${summary.tests} aprobadas; ${summary.failed} fallidas; ${summary.pending} pendientes.**\n\n| Archivo | Pruebas | Estado |\n|---|---:|---|\n`;
+for(const f of summary.files)md+=`| ${f.file} | ${f.tests} | ${f.status} |\n`;
+md+='\n## Alcance de cobertura\n\n| Función | Invocaciones | Sentencias en rango cubiertas/total | Contadores de rama V8 cubiertos/total |\n|---|---:|---:|---:|\n';
+for(const f of targetCoverage)md+=`| ${f.function} | ${f.calls} | ${f.statements.covered}/${f.statements.total} | ${f.v8BranchCounters.covered}/${f.v8BranchCounters.total} |\n`;
+md+=`\nTotales de los **tres archivos completos**, incluidas funciones fuera de la selección: sentencias ${total.statements.pct}%, ramas V8 ${total.branches.pct}%, funciones ${total.functions.pct}%. No son porcentajes de todo el backend ni se suman a los del arnés de integración previo.\n\n## Trazabilidad\n\n`;
+for(const t of traceability)md+=`- ${t.function}: V(G)=${t.vg}; base estática seleccionada de rango ${t.staticBasisRank}; ${t.basis.filter(b=>b.status==='passed').length}/${t.basis.length} entradas de esa base aprobadas en el SUT.\n`;
+md+='\n## Límites\n\n'+summary.limitations.map(x=>`- ${x}`).join('\n')+'\n\nJUnit: `junit-unit.xml`; detalle: `unit-results.json`; correspondencia de IDs: `unit-summary.json`; cobertura HTML local: `coverage/index.html`.\n';
+fs.writeFileSync(path.join(dir,'unit-summary.md'),md);
+console.log(JSON.stringify({tests:summary.tests,passed:summary.passed,targetCoverage},null,2));

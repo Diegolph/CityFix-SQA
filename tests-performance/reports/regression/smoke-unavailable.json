@@ -1,0 +1,16 @@
+{
+  "at": "2026-12-02T23:32:30.711Z",
+  "base": "http://127.0.0.1:3102/api",
+  "passed": 0,
+  "total": 1,
+  "ok": false,
+  "durationMs": 32,
+  "checks": [
+    {
+      "name": "health 200 y BD disponible",
+      "ok": false,
+      "ms": 31,
+      "error": "fetch failed"
+    }
+  ]
+}

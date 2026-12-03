@@ -1,0 +1,13 @@
+        state        | wait_event_type | wait_event |                                                                                                                                                                                                                                                      query                                                                                                                                                                                                                                                       
+---------------------+-----------------+------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ idle                | Client          | ClientRead | SELECT "public"."User"."id", "public"."User"."name" FROM "public"."User" WHERE "public"."User"."id" IN ($1) OFFSET $2
+ idle                | Client          | ClientRead | SELECT * FROM pg_stat_bgwriter
+ idle                | Client          | ClientRead | COMMIT
+ idle                | Client          | ClientRead | SELECT "public"."User"."id", "public"."User"."name" FROM "public"."User" WHERE "public"."User"."id" IN ($1) OFFSET $2
+ idle                | Client          | ClientRead | COMMIT
+ idle                | Client          | ClientRead | COMMIT
+ idle in transaction | Client          | ClientRead | SELECT "public"."Report"."id", "public"."Report"."title", "public"."Report"."description", "public"."Report"."imageUrl", "public"."Report"."clientId", "public"."Report"."latitude", "public"."Report"."longitude", "public"."Report"."status"::text, "public"."Report"."authorId", "public"."Report"."assigneeId", "public"."Report"."categoryId", "public"."Report"."createdAt", "public"."Report"."updatedAt" FROM "public"."Report" WHERE 1=1 ORDER BY "public"."Report"."createdAt" DESC LIMIT $1 OFFSET $2
+ idle                | Client          | ClientRead | COMMIT
+ idle                | Client          | ClientRead | COMMIT
+(9 rows)
+

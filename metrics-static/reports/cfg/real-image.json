@@ -1,0 +1,791 @@
+{
+  "name": "isRealImage",
+  "file": "backend/src/lib/files.ts",
+  "sourceHash": "3667a86f5ed80a7ff1a6995be565ee54c6aca8ec37933ece56ac36d5c1b2d533",
+  "N": 13,
+  "E": 18,
+  "P": 1,
+  "vg": 7,
+  "predicates": 6,
+  "nodes": [
+    {
+      "id": "S",
+      "label": "Abrir archivo y leer hasta 12 bytes",
+      "line": 15,
+      "next": "D1"
+    },
+    {
+      "id": "D1",
+      "label": "MIME JPEG",
+      "line": 19,
+      "yes": "D2",
+      "no": "D4"
+    },
+    {
+      "id": "D2",
+      "label": "byte 0 igual FF (&& izquierdo)",
+      "line": 19,
+      "yes": "D3",
+      "no": "FALSE"
+    },
+    {
+      "id": "D3",
+      "label": "byte 1 igual D8 (&& izquierdo)",
+      "line": 19,
+      "yes": "JPEG",
+      "no": "FALSE"
+    },
+    {
+      "id": "JPEG",
+      "label": "Retornar comparación byte 2 con FF",
+      "line": 19,
+      "next": "CLOSE"
+    },
+    {
+      "id": "D4",
+      "label": "MIME PNG",
+      "line": 20,
+      "yes": "PNG",
+      "no": "D5"
+    },
+    {
+      "id": "PNG",
+      "label": "Retornar igualdad de firma PNG (8 bytes)",
+      "line": 20,
+      "next": "CLOSE"
+    },
+    {
+      "id": "D5",
+      "label": "MIME WebP",
+      "line": 21,
+      "yes": "D6",
+      "no": "FALSE"
+    },
+    {
+      "id": "D6",
+      "label": "bytes 0 a 3 son RIFF (&& izquierdo)",
+      "line": 21,
+      "yes": "WEBP",
+      "no": "FALSE"
+    },
+    {
+      "id": "WEBP",
+      "label": "Retornar igualdad bytes 8 a 11 con WEBP",
+      "line": 21,
+      "next": "CLOSE"
+    },
+    {
+      "id": "FALSE",
+      "label": "Retornar false",
+      "line": 19,
+      "next": "CLOSE"
+    },
+    {
+      "id": "CLOSE",
+      "label": "finally: await fh.close()",
+      "line": 24,
+      "next": "X"
+    },
+    {
+      "id": "X",
+      "label": "Salida con booleano",
+      "line": 26,
+      "next": null
+    }
+  ],
+  "edges": [
+    {
+      "from": "S",
+      "to": "D1",
+      "label": ""
+    },
+    {
+      "from": "D1",
+      "to": "D2",
+      "label": "Sí"
+    },
+    {
+      "from": "D1",
+      "to": "D4",
+      "label": "No"
+    },
+    {
+      "from": "D2",
+      "to": "D3",
+      "label": "Sí"
+    },
+    {
+      "from": "D2",
+      "to": "FALSE",
+      "label": "No"
+    },
+    {
+      "from": "D3",
+      "to": "JPEG",
+      "label": "Sí"
+    },
+    {
+      "from": "D3",
+      "to": "FALSE",
+      "label": "No"
+    },
+    {
+      "from": "JPEG",
+      "to": "CLOSE",
+      "label": ""
+    },
+    {
+      "from": "D4",
+      "to": "PNG",
+      "label": "Sí"
+    },
+    {
+      "from": "D4",
+      "to": "D5",
+      "label": "No"
+    },
+    {
+      "from": "PNG",
+      "to": "CLOSE",
+      "label": ""
+    },
+    {
+      "from": "D5",
+      "to": "D6",
+      "label": "Sí"
+    },
+    {
+      "from": "D5",
+      "to": "FALSE",
+      "label": "No"
+    },
+    {
+      "from": "D6",
+      "to": "WEBP",
+      "label": "Sí"
+    },
+    {
+      "from": "D6",
+      "to": "FALSE",
+      "label": "No"
+    },
+    {
+      "from": "WEBP",
+      "to": "CLOSE",
+      "label": ""
+    },
+    {
+      "from": "FALSE",
+      "to": "CLOSE",
+      "label": ""
+    },
+    {
+      "from": "CLOSE",
+      "to": "X",
+      "label": ""
+    }
+  ],
+  "candidateCount": 10,
+  "distinctRoutes": 7,
+  "selectedRank": 7,
+  "coveredEdges": 18,
+  "basis": [
+    {
+      "id": "real-image-01",
+      "input": {
+        "mime": "image/jpeg",
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "FALSE",
+        "CLOSE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No"
+      ],
+      "expected": false
+    },
+    {
+      "id": "real-image-02",
+      "input": {
+        "mime": "image/jpeg",
+        "bytes": [
+          255,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "FALSE",
+        "CLOSE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No"
+      ],
+      "expected": false
+    },
+    {
+      "id": "real-image-03",
+      "input": {
+        "mime": "image/jpeg",
+        "bytes": [
+          255,
+          216,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "JPEG",
+        "CLOSE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": false
+    },
+    {
+      "id": "real-image-05",
+      "input": {
+        "mime": "image/png",
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "PNG",
+        "CLOSE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=Sí"
+      ],
+      "expected": false
+    },
+    {
+      "id": "real-image-07",
+      "input": {
+        "mime": "image/webp",
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "FALSE",
+        "CLOSE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=Sí",
+        "D6=No"
+      ],
+      "expected": false
+    },
+    {
+      "id": "real-image-08",
+      "input": {
+        "mime": "image/webp",
+        "bytes": [
+          82,
+          73,
+          70,
+          70,
+          48,
+          48,
+          48,
+          48,
+          70,
+          65,
+          73,
+          76
+        ]
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "WEBP",
+        "CLOSE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=Sí",
+        "D6=Sí"
+      ],
+      "expected": false
+    },
+    {
+      "id": "real-image-10",
+      "input": {
+        "mime": "text/plain",
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "FALSE",
+        "CLOSE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No"
+      ],
+      "expected": false
+    }
+  ],
+  "cases": [
+    {
+      "id": "real-image-01",
+      "input": {
+        "mime": "image/jpeg",
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "FALSE",
+        "CLOSE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No"
+      ],
+      "expected": false
+    },
+    {
+      "id": "real-image-02",
+      "input": {
+        "mime": "image/jpeg",
+        "bytes": [
+          255,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "FALSE",
+        "CLOSE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No"
+      ],
+      "expected": false
+    },
+    {
+      "id": "real-image-03",
+      "input": {
+        "mime": "image/jpeg",
+        "bytes": [
+          255,
+          216,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "JPEG",
+        "CLOSE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": false
+    },
+    {
+      "id": "real-image-04",
+      "input": {
+        "mime": "image/jpeg",
+        "bytes": [
+          255,
+          216,
+          255,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "D3",
+        "JPEG",
+        "CLOSE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": true
+    },
+    {
+      "id": "real-image-05",
+      "input": {
+        "mime": "image/png",
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "PNG",
+        "CLOSE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=Sí"
+      ],
+      "expected": false
+    },
+    {
+      "id": "real-image-06",
+      "input": {
+        "mime": "image/png",
+        "bytes": [
+          137,
+          80,
+          78,
+          71,
+          13,
+          10,
+          26,
+          10,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "PNG",
+        "CLOSE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=Sí"
+      ],
+      "expected": true
+    },
+    {
+      "id": "real-image-07",
+      "input": {
+        "mime": "image/webp",
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "FALSE",
+        "CLOSE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=Sí",
+        "D6=No"
+      ],
+      "expected": false
+    },
+    {
+      "id": "real-image-08",
+      "input": {
+        "mime": "image/webp",
+        "bytes": [
+          82,
+          73,
+          70,
+          70,
+          48,
+          48,
+          48,
+          48,
+          70,
+          65,
+          73,
+          76
+        ]
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "WEBP",
+        "CLOSE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=Sí",
+        "D6=Sí"
+      ],
+      "expected": false
+    },
+    {
+      "id": "real-image-09",
+      "input": {
+        "mime": "image/webp",
+        "bytes": [
+          82,
+          73,
+          70,
+          70,
+          48,
+          48,
+          48,
+          48,
+          87,
+          69,
+          66,
+          80
+        ]
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "WEBP",
+        "CLOSE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=Sí",
+        "D6=Sí"
+      ],
+      "expected": true
+    },
+    {
+      "id": "real-image-10",
+      "input": {
+        "mime": "text/plain",
+        "bytes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "FALSE",
+        "CLOSE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No"
+      ],
+      "expected": false
+    }
+  ]
+}

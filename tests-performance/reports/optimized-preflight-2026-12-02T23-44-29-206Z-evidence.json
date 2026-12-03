@@ -1,0 +1,459 @@
+{
+  "run": {
+    "id": "optimized-preflight-2026-12-02T23-44-29-206Z",
+    "mode": "preflight",
+    "variant": "optimized",
+    "appImage": "cityfix-sqa-perf:optimized",
+    "appImageId": "sha256:22621c0915e9d4c582854a40b2c98f40792c60988705f7b9994fb45f0a807d24",
+    "start": "2026-12-02T23:44:29.207Z",
+    "end": "2026-12-02T23:44:42.997Z",
+    "exit": 0,
+    "profileSHA256": "039596d774d2b2f495791e629a44c9bbb475a04a1ccbc2fc81ddfa7c64a89e0e"
+  },
+  "epoch": 1796255070162,
+  "latency": {
+    "results": [
+      {
+        "statement_id": 0,
+        "series": [
+          {
+            "name": "http_req_duration",
+            "tags": {
+              "name": "detail"
+            },
+            "columns": [
+              "time",
+              "n",
+              "mean",
+              "p50",
+              "p95",
+              "p99",
+              "max"
+            ],
+            "values": [
+              [
+                "1970-01-01T00:00:00Z",
+                11,
+                4.022349454545455,
+                3.856974,
+                4.973934,
+                5.468165,
+                5.468165
+              ]
+            ]
+          },
+          {
+            "name": "http_req_duration",
+            "tags": {
+              "name": "health"
+            },
+            "columns": [
+              "time",
+              "n",
+              "mean",
+              "p50",
+              "p95",
+              "p99",
+              "max"
+            ],
+            "values": [
+              [
+                "1970-01-01T00:00:00Z",
+                11,
+                1.2180433636363637,
+                1.152608,
+                1.371404,
+                1.752628,
+                1.752628
+              ]
+            ]
+          },
+          {
+            "name": "http_req_duration",
+            "tags": {
+              "name": "list"
+            },
+            "columns": [
+              "time",
+              "n",
+              "mean",
+              "p50",
+              "p95",
+              "p99",
+              "max"
+            ],
+            "values": [
+              [
+                "1970-01-01T00:00:00Z",
+                11,
+                9.493712636363638,
+                9.245365,
+                10.399083,
+                11.183692,
+                11.183692
+              ]
+            ]
+          },
+          {
+            "name": "http_req_duration",
+            "tags": {
+              "name": "map"
+            },
+            "columns": [
+              "time",
+              "n",
+              "mean",
+              "p50",
+              "p95",
+              "p99",
+              "max"
+            ],
+            "values": [
+              [
+                "1970-01-01T00:00:00Z",
+                11,
+                69.865757,
+                68.522061,
+                75.76987,
+                85.798832,
+                85.798832
+              ]
+            ]
+          },
+          {
+            "name": "http_req_duration",
+            "tags": {
+              "name": "search"
+            },
+            "columns": [
+              "time",
+              "n",
+              "mean",
+              "p50",
+              "p95",
+              "p99",
+              "max"
+            ],
+            "values": [
+              [
+                "1970-01-01T00:00:00Z",
+                11,
+                25.87526609090909,
+                25.421038,
+                36.064519,
+                39.210923,
+                39.210923
+              ]
+            ]
+          },
+          {
+            "name": "http_req_duration",
+            "tags": {
+              "name": "stats"
+            },
+            "columns": [
+              "time",
+              "n",
+              "mean",
+              "p50",
+              "p95",
+              "p99",
+              "max"
+            ],
+            "values": [
+              [
+                "1970-01-01T00:00:00Z",
+                11,
+                7.221995545454546,
+                6.959424,
+                7.829335,
+                8.794227,
+                8.794227
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "overall": {
+    "results": [
+      {
+        "statement_id": 0,
+        "series": [
+          {
+            "name": "http_req_duration",
+            "columns": [
+              "time",
+              "n",
+              "mean",
+              "p95",
+              "p99"
+            ],
+            "values": [
+              [
+                "1970-01-01T00:00:00Z",
+                66,
+                19.61618734848485,
+                70.424411,
+                75.76987
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "statuses": {
+    "results": [
+      {
+        "statement_id": 0,
+        "series": [
+          {
+            "name": "http_req_duration",
+            "tags": {
+              "status": "200"
+            },
+            "columns": [
+              "time",
+              "n"
+            ],
+            "values": [
+              [
+                "1970-01-01T00:00:00Z",
+                66
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "resources": {
+    "results": [
+      {
+        "statement_id": 0,
+        "series": [
+          {
+            "name": "docker_container_cpu",
+            "tags": {
+              "container_name": "cityfix-sqa-perf-app-1"
+            },
+            "columns": [
+              "time",
+              "mean_cpu",
+              "max_cpu"
+            ],
+            "values": [
+              [
+                "2026-12-02T23:44:30.162Z",
+                11.607927272727274,
+                12.113454545454546
+              ]
+            ]
+          },
+          {
+            "name": "docker_container_cpu",
+            "tags": {
+              "container_name": "cityfix-sqa-perf-db-1"
+            },
+            "columns": [
+              "time",
+              "mean_cpu",
+              "max_cpu"
+            ],
+            "values": [
+              [
+                "2026-12-02T23:44:30.162Z",
+                2.9756368726144395,
+                2.9979017485428807
+              ]
+            ]
+          },
+          {
+            "name": "docker_container_cpu",
+            "tags": {
+              "container_name": "cityfix-sqa-perf-k6-run-527a598b050e"
+            },
+            "columns": [
+              "time",
+              "mean_cpu",
+              "max_cpu"
+            ],
+            "values": [
+              [
+                "2026-12-02T23:44:30.162Z",
+                3.303337049193865,
+                3.72896265560166
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "memory": {
+    "results": [
+      {
+        "statement_id": 0,
+        "series": [
+          {
+            "name": "docker_container_mem",
+            "tags": {
+              "container_name": "cityfix-sqa-perf-app-1"
+            },
+            "columns": [
+              "time",
+              "max_bytes"
+            ],
+            "values": [
+              [
+                "2026-12-02T23:44:37Z",
+                93941760
+              ]
+            ]
+          },
+          {
+            "name": "docker_container_mem",
+            "tags": {
+              "container_name": "cityfix-sqa-perf-db-1"
+            },
+            "columns": [
+              "time",
+              "max_bytes"
+            ],
+            "values": [
+              [
+                "2026-12-02T23:44:37Z",
+                169480192
+              ]
+            ]
+          },
+          {
+            "name": "docker_container_mem",
+            "tags": {
+              "container_name": "cityfix-sqa-perf-k6-run-527a598b050e"
+            },
+            "columns": [
+              "time",
+              "max_bytes"
+            ],
+            "values": [
+              [
+                "2026-12-02T23:44:36Z",
+                19288064
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "connections": {
+    "results": [
+      {
+        "statement_id": 0,
+        "series": [
+          {
+            "name": "postgresql",
+            "columns": [
+              "time",
+              "max_connections"
+            ],
+            "values": [
+              [
+                "2026-12-02T23:44:35Z",
+                9
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "stages": [],
+  "series": {
+    "results": [
+      {
+        "statement_id": 0,
+        "series": [
+          {
+            "name": "http_req_duration",
+            "columns": [
+              "time",
+              "p95",
+              "n"
+            ],
+            "values": [
+              [
+                "2026-12-02T23:44:30Z",
+                68.830218,
+                54
+              ],
+              [
+                "2026-12-02T23:44:40Z",
+                65.556485,
+                12
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "vus": {
+    "results": [
+      {
+        "statement_id": 0,
+        "series": [
+          {
+            "name": "vus",
+            "columns": [
+              "time",
+              "min_vus",
+              "max_vus"
+            ],
+            "values": [
+              [
+                "2026-12-02T23:44:30Z",
+                1,
+                1
+              ],
+              [
+                "2026-12-02T23:44:40Z",
+                1,
+                1
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "failures": {
+    "results": [
+      {
+        "statement_id": 0,
+        "series": [
+          {
+            "name": "http_req_failed",
+            "columns": [
+              "time",
+              "error_rate"
+            ],
+            "values": [
+              [
+                "2026-12-02T23:44:30Z",
+                0
+              ],
+              [
+                "2026-12-02T23:44:40Z",
+                0
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "at": "2026-12-02T22:26:54.134Z",
+  "purpose": "Contrastar cinco avisos de SonarJS con guards y contratos reales; no es un conteo de vulnerabilidades ni sustituye la suite funcional.",
+  "node": "v24.22.3",
+  "passed": 17,
+  "total": 17,
+  "results": [
+    {
+      "id": "REV-HEADER",
+      "description": "Authorization=ausente",
+      "passed": true
+    },
+    {
+      "id": "REV-HEADER",
+      "description": "Authorization=Basic abc",
+      "passed": true
+    },
+    {
+      "id": "REV-HEADER",
+      "description": "Authorization=Bearer not-a-jwt",
+      "passed": true
+    },
+    {
+      "id": "REV-HEADER-VALID",
+      "description": "Bearer válido no falla al leer el header",
+      "passed": true
+    },
+    {
+      "id": "REV-ROLE",
+      "description": "requireRole ADMIN con sin usuario",
+      "passed": true
+    },
+    {
+      "id": "REV-ROLE",
+      "description": "requireRole ADMIN con CITIZEN",
+      "passed": true
+    },
+    {
+      "id": "REV-ROLE",
+      "description": "requireRole ADMIN con ADMIN",
+      "passed": true
+    },
+    {
+      "id": "REV-COORD",
+      "description": "Coordenada undefined",
+      "passed": true
+    },
+    {
+      "id": "REV-COORD",
+      "description": "Coordenada null",
+      "passed": true
+    },
+    {
+      "id": "REV-COORD",
+      "description": "Coordenada ",
+      "passed": true
+    },
+    {
+      "id": "REV-COORD",
+      "description": "Coordenada   ",
+      "passed": true
+    },
+    {
+      "id": "REV-COORD",
+      "description": "Coordenada 17.06",
+      "passed": true
+    },
+    {
+      "id": "REV-COORD",
+      "description": "Coordenada 17.06",
+      "passed": true
+    },
+    {
+      "id": "REV-UPDATE",
+      "description": "Actualización {}",
+      "passed": true
+    },
+    {
+      "id": "REV-UPDATE",
+      "description": "Actualización {}",
+      "passed": true
+    },
+    {
+      "id": "REV-UPDATE",
+      "description": "Actualización {\"title\":\"Nuevo título\"}",
+      "passed": true
+    },
+    {
+      "id": "REV-UPDATE",
+      "description": "Actualización {\"latitude\":null,\"longitude\":null}",
+      "passed": true
+    }
+  ]
+}

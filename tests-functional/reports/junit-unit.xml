@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="188" failures="0" errors="0" time="1.135">
+    <testsuite name="tests-functional/unit/error-paths.test.ts" timestamp="2026-12-02T21:37:44.795Z" hostname="LAPTOP-9HQR5M44" tests="42" failures="0" errors="0" skipped="0" time="0.0276068">
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-01: app, archivo=false, entorno=test" time="0.0043767">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-02: prisma, archivo=false, entorno=test" time="0.00086">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-03: prisma, archivo=false, entorno=test" time="0.0004795">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-04: prisma, archivo=false, entorno=test" time="0.0003878">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-05: prisma, archivo=false, entorno=test" time="0.0003706">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-06: multer, archivo=false, entorno=test" time="0.0005883">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-07: multer, archivo=false, entorno=test" time="0.0003496">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-08: parse, archivo=false, entorno=test" time="0.000341">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-09: generic, archivo=false, entorno=test" time="0.0004444">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-10: nullish, archivo=false, entorno=test" time="0.0004731">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-11: app, archivo=true, entorno=test" time="0.0005742">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-12: prisma, archivo=true, entorno=test" time="0.0005789">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-13: prisma, archivo=true, entorno=test" time="0.0005202">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-14: prisma, archivo=true, entorno=test" time="0.0005001">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-15: prisma, archivo=true, entorno=test" time="0.0004797">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-16: multer, archivo=true, entorno=test" time="0.0005093">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-17: multer, archivo=true, entorno=test" time="0.0004263">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-18: parse, archivo=true, entorno=test" time="0.0003656">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-19: generic, archivo=true, entorno=test" time="0.0003872">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-20: nullish, archivo=true, entorno=test" time="0.0004264">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-21: app, archivo=false, entorno=development" time="0.0006167">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-22: prisma, archivo=false, entorno=development" time="0.0006016">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-23: prisma, archivo=false, entorno=development" time="0.0004054">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-24: prisma, archivo=false, entorno=development" time="0.0003309">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-25: prisma, archivo=false, entorno=development" time="0.0005235">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-26: multer, archivo=false, entorno=development" time="0.000465">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-27: multer, archivo=false, entorno=development" time="0.0003986">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-28: parse, archivo=false, entorno=development" time="0.0003582">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-29: generic, archivo=false, entorno=development" time="0.0003865">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-30: nullish, archivo=false, entorno=development" time="0.0004652">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-31: app, archivo=true, entorno=development" time="0.000499">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-32: prisma, archivo=true, entorno=development" time="0.0007672">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-33: prisma, archivo=true, entorno=development" time="0.0004607">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-34: prisma, archivo=true, entorno=development" time="0.0004181">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-35: prisma, archivo=true, entorno=development" time="0.0005169">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-36: multer, archivo=true, entorno=development" time="0.0004149">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-37: multer, archivo=true, entorno=development" time="0.0004113">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-38: parse, archivo=true, entorno=development" time="0.0003862">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-39: generic, archivo=true, entorno=development" time="0.000756">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; error-handler-40: nullish, archivo=true, entorno=development" time="0.0005964">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; EH-EXTRA-01: undefined es entrada defensiva directa, no un next(undefined) HTTP" time="0.0013844">
+        </testcase>
+        <testcase classname="tests-functional/unit/error-paths.test.ts" name="errorHandler: casos del CFG sobre el middleware real &gt; EH-EXTRA-02: la respuesta no espera a que termine la limpieza del archivo" time="0.0005203">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests-functional/unit/image-paths.test.ts" timestamp="2026-12-02T21:37:44.802Z" hostname="LAPTOP-9HQR5M44" tests="23" failures="0" errors="0" skipped="0" time="0.0502029">
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; real-image-01: image/jpeg, resultado=false" time="0.0041193">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; real-image-02: image/jpeg, resultado=false" time="0.0020704">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; real-image-03: image/jpeg, resultado=false" time="0.0019104">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; real-image-04: image/jpeg, resultado=true" time="0.0019458">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; real-image-05: image/png, resultado=false" time="0.0019672">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; real-image-06: image/png, resultado=true" time="0.0020016">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; real-image-07: image/webp, resultado=false" time="0.0019321">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; real-image-08: image/webp, resultado=false" time="0.0020232">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; real-image-09: image/webp, resultado=true" time="0.0021863">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; real-image-10: text/plain, resultado=false" time="0.0017339">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; IMG-B01: frontera 0 bytes / image/jpeg; comportamiento actual" time="0.0010281">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; IMG-B02: frontera 2 bytes / image/jpeg; comportamiento actual" time="0.000841">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; IMG-B03: frontera 3 bytes / image/jpeg; comportamiento actual" time="0.0011562">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; IMG-B04: frontera 7 bytes / image/png; comportamiento actual" time="0.002196">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; IMG-B05: frontera 8 bytes / image/png; comportamiento actual" time="0.0021702">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; IMG-B06: frontera 11 bytes / image/webp; comportamiento actual" time="0.0021788">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; IMG-B07: frontera 12 bytes / image/webp; comportamiento actual" time="0.0022086">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; IMG-B08: frontera 8 bytes / image/jpeg; comportamiento actual" time="0.0020889">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; IMG-B09: frontera 3 bytes / text/plain; comportamiento actual" time="0.0010029">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; IMG-VALID-01: PNG completo de 1×1 reconocido" time="0.0026932">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; IMG-IO01: archivo inexistente rechaza con ENOENT" time="0.0016156">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; IMG-IO02: finally cierra el handle si read falla" time="0.0015081">
+        </testcase>
+        <testcase classname="tests-functional/unit/image-paths.test.ts" name="isRealImage: archivos reales y rutas del CFG &gt; IMG-IO03: un fallo en close hace rechazar aunque el prefijo sea correcto" time="0.0017166">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests-functional/unit/status-paths.test.ts" timestamp="2026-12-02T21:37:44.806Z" hostname="LAPTOP-9HQR5M44" tests="123" failures="0" errors="0" skipped="0" time="0.0348145">
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-01: ADMIN, OPEN→OPEN, responsable=null" time="0.0046846">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-02: ADMIN, OPEN→ASSIGNED, responsable=null" time="0.0004495">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-03: ADMIN, OPEN→IN_PROGRESS, responsable=null" time="0.0016204">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-04: ADMIN, OPEN→RESOLVED, responsable=null" time="0.0003951">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-05: ADMIN, OPEN→REJECTED, responsable=null" time="0.0003427">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-06: ADMIN, IN_PROGRESS→OPEN, responsable=null" time="0.0003141">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-07: ADMIN, IN_PROGRESS→ASSIGNED, responsable=null" time="0.0002589">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-08: ADMIN, IN_PROGRESS→IN_PROGRESS, responsable=null" time="0.0002202">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-09: ADMIN, IN_PROGRESS→RESOLVED, responsable=null" time="0.0003121">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-10: ADMIN, IN_PROGRESS→REJECTED, responsable=null" time="0.0002446">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-11: ADMIN, RESOLVED→OPEN, responsable=null" time="0.0002906">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-12: ADMIN, RESOLVED→ASSIGNED, responsable=null" time="0.0002181">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-13: ADMIN, RESOLVED→IN_PROGRESS, responsable=null" time="0.0002394">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-14: ADMIN, RESOLVED→RESOLVED, responsable=null" time="0.000231">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-15: ADMIN, RESOLVED→REJECTED, responsable=null" time="0.0002511">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-16: ADMIN, REJECTED→OPEN, responsable=null" time="0.0002509">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-17: ADMIN, REJECTED→ASSIGNED, responsable=null" time="0.0001923">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-18: ADMIN, REJECTED→IN_PROGRESS, responsable=null" time="0.0002083">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-19: ADMIN, REJECTED→RESOLVED, responsable=null" time="0.0002332">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-20: ADMIN, REJECTED→REJECTED, responsable=null" time="0.0002185">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-21: ADMIN, ASSIGNED→OPEN, responsable=actor-1" time="0.0002325">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-22: ADMIN, ASSIGNED→ASSIGNED, responsable=actor-1" time="0.0002163">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-23: ADMIN, ASSIGNED→IN_PROGRESS, responsable=actor-1" time="0.0002301">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-24: ADMIN, ASSIGNED→RESOLVED, responsable=actor-1" time="0.000267">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-25: ADMIN, ASSIGNED→REJECTED, responsable=actor-1" time="0.000249">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-26: ADMIN, IN_PROGRESS→OPEN, responsable=actor-1" time="0.0001974">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-27: ADMIN, IN_PROGRESS→ASSIGNED, responsable=actor-1" time="0.000247">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-28: ADMIN, IN_PROGRESS→IN_PROGRESS, responsable=actor-1" time="0.0001776">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-29: ADMIN, IN_PROGRESS→RESOLVED, responsable=actor-1" time="0.0002023">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-30: ADMIN, IN_PROGRESS→REJECTED, responsable=actor-1" time="0.0001977">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-31: ADMIN, RESOLVED→OPEN, responsable=actor-1" time="0.0002806">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-32: ADMIN, RESOLVED→ASSIGNED, responsable=actor-1" time="0.0003685">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-33: ADMIN, RESOLVED→IN_PROGRESS, responsable=actor-1" time="0.0003021">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-34: ADMIN, RESOLVED→RESOLVED, responsable=actor-1" time="0.0001875">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-35: ADMIN, RESOLVED→REJECTED, responsable=actor-1" time="0.0002464">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-36: ADMIN, REJECTED→OPEN, responsable=actor-1" time="0.0001965">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-37: ADMIN, REJECTED→ASSIGNED, responsable=actor-1" time="0.0002431">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-38: ADMIN, REJECTED→IN_PROGRESS, responsable=actor-1" time="0.0002423">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-39: ADMIN, REJECTED→RESOLVED, responsable=actor-1" time="0.0001945">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-40: ADMIN, REJECTED→REJECTED, responsable=actor-1" time="0.0001676">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-41: ADMIN, ASSIGNED→OPEN, responsable=other-2" time="0.0003384">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-42: ADMIN, ASSIGNED→ASSIGNED, responsable=other-2" time="0.0002068">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-43: ADMIN, ASSIGNED→IN_PROGRESS, responsable=other-2" time="0.000238">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-44: ADMIN, ASSIGNED→RESOLVED, responsable=other-2" time="0.0002508">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-45: ADMIN, ASSIGNED→REJECTED, responsable=other-2" time="0.0002219">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-46: ADMIN, IN_PROGRESS→OPEN, responsable=other-2" time="0.0002207">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-47: ADMIN, IN_PROGRESS→ASSIGNED, responsable=other-2" time="0.0012613">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-48: ADMIN, IN_PROGRESS→IN_PROGRESS, responsable=other-2" time="0.0001983">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-49: ADMIN, IN_PROGRESS→RESOLVED, responsable=other-2" time="0.0001927">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-50: ADMIN, IN_PROGRESS→REJECTED, responsable=other-2" time="0.0002294">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-51: ADMIN, RESOLVED→OPEN, responsable=other-2" time="0.0002107">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-52: ADMIN, RESOLVED→ASSIGNED, responsable=other-2" time="0.0002373">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-53: ADMIN, RESOLVED→IN_PROGRESS, responsable=other-2" time="0.0001993">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-54: ADMIN, RESOLVED→RESOLVED, responsable=other-2" time="0.0001696">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-55: ADMIN, RESOLVED→REJECTED, responsable=other-2" time="0.0002515">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-56: ADMIN, REJECTED→OPEN, responsable=other-2" time="0.0001766">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-57: ADMIN, REJECTED→ASSIGNED, responsable=other-2" time="0.0001748">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-58: ADMIN, REJECTED→IN_PROGRESS, responsable=other-2" time="0.0001683">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-59: ADMIN, REJECTED→RESOLVED, responsable=other-2" time="0.0001636">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-60: ADMIN, REJECTED→REJECTED, responsable=other-2" time="0.0001995">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-61: OPERATOR, OPEN→OPEN, responsable=null" time="0.0002213">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-62: OPERATOR, OPEN→ASSIGNED, responsable=null" time="0.0001383">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-63: OPERATOR, OPEN→IN_PROGRESS, responsable=null" time="0.0001835">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-64: OPERATOR, OPEN→RESOLVED, responsable=null" time="0.0001483">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-65: OPERATOR, OPEN→REJECTED, responsable=null" time="0.000148">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-66: OPERATOR, IN_PROGRESS→OPEN, responsable=null" time="0.0001419">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-67: OPERATOR, IN_PROGRESS→ASSIGNED, responsable=null" time="0.0001329">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-68: OPERATOR, IN_PROGRESS→IN_PROGRESS, responsable=null" time="0.0001329">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-69: OPERATOR, IN_PROGRESS→RESOLVED, responsable=null" time="0.0001312">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-70: OPERATOR, IN_PROGRESS→REJECTED, responsable=null" time="0.0001319">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-71: OPERATOR, RESOLVED→OPEN, responsable=null" time="0.0001319">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-72: OPERATOR, RESOLVED→ASSIGNED, responsable=null" time="0.000132">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-73: OPERATOR, RESOLVED→IN_PROGRESS, responsable=null" time="0.0001365">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-74: OPERATOR, RESOLVED→RESOLVED, responsable=null" time="0.0001305">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-75: OPERATOR, RESOLVED→REJECTED, responsable=null" time="0.0001941">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-76: OPERATOR, REJECTED→OPEN, responsable=null" time="0.000239">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-77: OPERATOR, REJECTED→ASSIGNED, responsable=null" time="0.0001457">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-78: OPERATOR, REJECTED→IN_PROGRESS, responsable=null" time="0.0001422">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-79: OPERATOR, REJECTED→RESOLVED, responsable=null" time="0.0001549">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-80: OPERATOR, REJECTED→REJECTED, responsable=null" time="0.0001678">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-81: OPERATOR, ASSIGNED→OPEN, responsable=actor-1" time="0.0001608">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-82: OPERATOR, ASSIGNED→ASSIGNED, responsable=actor-1" time="0.0001412">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-83: OPERATOR, ASSIGNED→IN_PROGRESS, responsable=actor-1" time="0.0002008">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-84: OPERATOR, ASSIGNED→RESOLVED, responsable=actor-1" time="0.0001709">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-85: OPERATOR, ASSIGNED→REJECTED, responsable=actor-1" time="0.0001731">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-86: OPERATOR, IN_PROGRESS→OPEN, responsable=actor-1" time="0.0001518">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-87: OPERATOR, IN_PROGRESS→ASSIGNED, responsable=actor-1" time="0.0001708">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-88: OPERATOR, IN_PROGRESS→IN_PROGRESS, responsable=actor-1" time="0.0001382">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-89: OPERATOR, IN_PROGRESS→RESOLVED, responsable=actor-1" time="0.0001845">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-90: OPERATOR, IN_PROGRESS→REJECTED, responsable=actor-1" time="0.0001668">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-91: OPERATOR, RESOLVED→OPEN, responsable=actor-1" time="0.0001382">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-92: OPERATOR, RESOLVED→ASSIGNED, responsable=actor-1" time="0.0002226">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-93: OPERATOR, RESOLVED→IN_PROGRESS, responsable=actor-1" time="0.0002023">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-94: OPERATOR, RESOLVED→RESOLVED, responsable=actor-1" time="0.0001461">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-95: OPERATOR, RESOLVED→REJECTED, responsable=actor-1" time="0.0002133">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-96: OPERATOR, REJECTED→OPEN, responsable=actor-1" time="0.000144">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-97: OPERATOR, REJECTED→ASSIGNED, responsable=actor-1" time="0.000218">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-98: OPERATOR, REJECTED→IN_PROGRESS, responsable=actor-1" time="0.0001946">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-99: OPERATOR, REJECTED→RESOLVED, responsable=actor-1" time="0.0002055">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-100: OPERATOR, REJECTED→REJECTED, responsable=actor-1" time="0.0001998">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-101: OPERATOR, ASSIGNED→OPEN, responsable=other-2" time="0.0001603">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-102: OPERATOR, ASSIGNED→ASSIGNED, responsable=other-2" time="0.0001664">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-103: OPERATOR, ASSIGNED→IN_PROGRESS, responsable=other-2" time="0.0004357">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-104: OPERATOR, ASSIGNED→RESOLVED, responsable=other-2" time="0.0001841">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-105: OPERATOR, ASSIGNED→REJECTED, responsable=other-2" time="0.0002027">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-106: OPERATOR, IN_PROGRESS→OPEN, responsable=other-2" time="0.0002176">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-107: OPERATOR, IN_PROGRESS→ASSIGNED, responsable=other-2" time="0.0002087">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-108: OPERATOR, IN_PROGRESS→IN_PROGRESS, responsable=other-2" time="0.0002012">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-109: OPERATOR, IN_PROGRESS→RESOLVED, responsable=other-2" time="0.0002172">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-110: OPERATOR, IN_PROGRESS→REJECTED, responsable=other-2" time="0.0002203">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-111: OPERATOR, RESOLVED→OPEN, responsable=other-2" time="0.0002086">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-112: OPERATOR, RESOLVED→ASSIGNED, responsable=other-2" time="0.0001922">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-113: OPERATOR, RESOLVED→IN_PROGRESS, responsable=other-2" time="0.0001838">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-114: OPERATOR, RESOLVED→RESOLVED, responsable=other-2" time="0.000146">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-115: OPERATOR, RESOLVED→REJECTED, responsable=other-2" time="0.0001447">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-116: OPERATOR, REJECTED→OPEN, responsable=other-2" time="0.0001584">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-117: OPERATOR, REJECTED→ASSIGNED, responsable=other-2" time="0.000191">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-118: OPERATOR, REJECTED→IN_PROGRESS, responsable=other-2" time="0.0001738">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-119: OPERATOR, REJECTED→RESOLVED, responsable=other-2" time="0.0001941">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; change-status-120: OPERATOR, REJECTED→REJECTED, responsable=other-2" time="0.0001723">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; CS-EXTRA-01: reporte inexistente → 404, sin escritura" time="0.0003118">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; CS-EXTRA-02: fallo de lectura se propaga sin escritura" time="0.0003683">
+        </testcase>
+        <testcase classname="tests-functional/unit/status-paths.test.ts" name="changeStatus: casos del CFG sobre el servicio real &gt; CS-EXTRA-03: fallo de escritura se propaga" time="0.0001605">
+        </testcase>
+    </testsuite>
+</testsuites>

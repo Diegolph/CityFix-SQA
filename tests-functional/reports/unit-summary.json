@@ -1,0 +1,516 @@
+{
+  "startedAt": "2026-12-02T21:37:43.646Z",
+  "tests": 188,
+  "passed": 188,
+  "failed": 0,
+  "pending": 0,
+  "success": true,
+  "files": [
+    {
+      "file": "tests-functional/unit/error-paths.test.ts",
+      "tests": 42,
+      "status": "passed"
+    },
+    {
+      "file": "tests-functional/unit/image-paths.test.ts",
+      "tests": 23,
+      "status": "passed"
+    },
+    {
+      "file": "tests-functional/unit/status-paths.test.ts",
+      "tests": 123,
+      "status": "passed"
+    }
+  ],
+  "scopeTotals": {
+    "lines": {
+      "total": 155,
+      "covered": 79,
+      "skipped": 0,
+      "pct": 50.96
+    },
+    "statements": {
+      "total": 155,
+      "covered": 79,
+      "skipped": 0,
+      "pct": 50.96
+    },
+    "functions": {
+      "total": 20,
+      "covered": 5,
+      "skipped": 0,
+      "pct": 25
+    },
+    "branches": {
+      "total": 51,
+      "covered": 51,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branchesTrue": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "targetCoverage": [
+    {
+      "file": "backend/src/middlewares/error.ts",
+      "function": "errorHandler",
+      "start": 15,
+      "end": 35,
+      "calls": 42,
+      "statements": {
+        "covered": 19,
+        "total": 19
+      },
+      "v8BranchCounters": {
+        "covered": 17,
+        "total": 17
+      }
+    },
+    {
+      "file": "backend/src/services/report.service.ts",
+      "function": "changeStatus",
+      "start": 87,
+      "end": 101,
+      "calls": 123,
+      "statements": {
+        "covered": 14,
+        "total": 14
+      },
+      "v8BranchCounters": {
+        "covered": 15,
+        "total": 15
+      }
+    },
+    {
+      "file": "backend/src/lib/files.ts",
+      "function": "isRealImage",
+      "start": 14,
+      "end": 26,
+      "calls": 23,
+      "statements": {
+        "covered": 13,
+        "total": 13
+      },
+      "v8BranchCounters": {
+        "covered": 14,
+        "total": 14
+      }
+    }
+  ],
+  "traceability": [
+    {
+      "function": "errorHandler",
+      "vg": 11,
+      "staticBasisRank": 10,
+      "basis": [
+        {
+          "case": "error-handler-01",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D2",
+            "APP",
+            "X"
+          ]
+        },
+        {
+          "case": "error-handler-02",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D2",
+            "D3",
+            "MAP",
+            "D4",
+            "PRISMA",
+            "X"
+          ]
+        },
+        {
+          "case": "error-handler-05",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D2",
+            "D3",
+            "MAP",
+            "D4",
+            "D5",
+            "NAME",
+            "D6",
+            "D8",
+            "TYPE",
+            "D9",
+            "D10",
+            "INTERNAL",
+            "X"
+          ]
+        },
+        {
+          "case": "error-handler-06",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D2",
+            "D3",
+            "D5",
+            "NAME",
+            "D6",
+            "D7",
+            "SIZE",
+            "UPLOAD",
+            "X"
+          ]
+        },
+        {
+          "case": "error-handler-07",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D2",
+            "D3",
+            "D5",
+            "NAME",
+            "D6",
+            "D7",
+            "OTHER_UPLOAD",
+            "UPLOAD",
+            "X"
+          ]
+        },
+        {
+          "case": "error-handler-08",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D2",
+            "D3",
+            "D5",
+            "NAME",
+            "D6",
+            "D8",
+            "TYPE",
+            "D9",
+            "PARSE",
+            "X"
+          ]
+        },
+        {
+          "case": "error-handler-09",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D2",
+            "D3",
+            "D5",
+            "NAME",
+            "D6",
+            "D8",
+            "TYPE",
+            "D9",
+            "D10",
+            "INTERNAL",
+            "X"
+          ]
+        },
+        {
+          "case": "error-handler-10",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D2",
+            "D3",
+            "D5",
+            "NO_NAME",
+            "D6",
+            "D8",
+            "NO_TYPE",
+            "D9",
+            "D10",
+            "INTERNAL",
+            "X"
+          ]
+        },
+        {
+          "case": "error-handler-11",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "CLEAN",
+            "D2",
+            "APP",
+            "X"
+          ]
+        },
+        {
+          "case": "error-handler-25",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D2",
+            "D3",
+            "MAP",
+            "D4",
+            "D5",
+            "NAME",
+            "D6",
+            "D8",
+            "TYPE",
+            "D9",
+            "D10",
+            "LOG",
+            "INTERNAL",
+            "X"
+          ]
+        }
+      ]
+    },
+    {
+      "function": "reportService.changeStatus",
+      "vg": 9,
+      "staticBasisRank": 9,
+      "basis": [
+        {
+          "case": "change-status-01",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D4",
+            "SAME",
+            "X"
+          ]
+        },
+        {
+          "case": "change-status-02",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D4",
+            "D5",
+            "D6",
+            "NEED",
+            "X"
+          ]
+        },
+        {
+          "case": "change-status-03",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D4",
+            "D5",
+            "D7",
+            "SAVE",
+            "X"
+          ]
+        },
+        {
+          "case": "change-status-06",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D4",
+            "D5",
+            "D7",
+            "D8",
+            "SAVE",
+            "X"
+          ]
+        },
+        {
+          "case": "change-status-21",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D4",
+            "D5",
+            "D7",
+            "D8",
+            "REMOVE",
+            "X"
+          ]
+        },
+        {
+          "case": "change-status-27",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D4",
+            "D5",
+            "D6",
+            "D7",
+            "SAVE",
+            "X"
+          ]
+        },
+        {
+          "case": "change-status-61",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D2",
+            "NO_ID",
+            "D3",
+            "FORBIDDEN",
+            "X"
+          ]
+        },
+        {
+          "case": "change-status-81",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D2",
+            "ID",
+            "D3",
+            "D4",
+            "D5",
+            "D7",
+            "D8",
+            "REMOVE",
+            "X"
+          ]
+        },
+        {
+          "case": "change-status-101",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D2",
+            "ID",
+            "D3",
+            "FORBIDDEN",
+            "X"
+          ]
+        }
+      ]
+    },
+    {
+      "function": "isRealImage",
+      "vg": 7,
+      "staticBasisRank": 7,
+      "basis": [
+        {
+          "case": "real-image-01",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D2",
+            "FALSE",
+            "CLOSE",
+            "X"
+          ]
+        },
+        {
+          "case": "real-image-02",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D2",
+            "D3",
+            "FALSE",
+            "CLOSE",
+            "X"
+          ]
+        },
+        {
+          "case": "real-image-03",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D2",
+            "D3",
+            "JPEG",
+            "CLOSE",
+            "X"
+          ]
+        },
+        {
+          "case": "real-image-05",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D4",
+            "PNG",
+            "CLOSE",
+            "X"
+          ]
+        },
+        {
+          "case": "real-image-07",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D4",
+            "D5",
+            "D6",
+            "FALSE",
+            "CLOSE",
+            "X"
+          ]
+        },
+        {
+          "case": "real-image-08",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D4",
+            "D5",
+            "D6",
+            "WEBP",
+            "CLOSE",
+            "X"
+          ]
+        },
+        {
+          "case": "real-image-10",
+          "status": "passed",
+          "routeFromStaticCFG": [
+            "S",
+            "D1",
+            "D4",
+            "D5",
+            "FALSE",
+            "CLOSE",
+            "X"
+          ]
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Los repositorios de changeStatus están simulados; no verifica transacciones ni concurrencia real.",
+    "Los IDs del plan se vinculan a las entradas ejecutadas. Las secuencias de nodos se infieren del CFG; no se instrumentó una traza dinámica de cada predicado.",
+    "100% de contadores V8 no demuestra todos los caminos factibles ni MC/DC.",
+    "Los casos de caracterización de firmas esperan el comportamiento actual; sus aprobaciones no acreditan validez de formato completo."
+  ]
+}

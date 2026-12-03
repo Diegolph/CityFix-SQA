@@ -1,0 +1,937 @@
+{
+  "at": "2026-12-02T23:46:08.161Z",
+  "environment": {
+    "recordedAt": "2026-12-02T23:32:37.151Z",
+    "commit": "504da54d14b8512309e222665f7189b7e6fba0c7",
+    "branch": "sqa/auditoria-calidad",
+    "trackedDiff": "backend/prisma/schema.prisma            |  3 +++\n backend/src/repositories/report.repo.ts | 37 +++++++++++++++++++++++++++------\n backend/src/services/report.service.ts  |  2 +-\n 3 files changed, 35 insertions(+), 7 deletions(-)",
+    "host": {
+      "engine": "29.10.1",
+      "os": "Docker Desktop",
+      "architecture": "x86_64",
+      "ncpu": 12,
+      "memoryBytes": 8182251520
+    },
+    "images": [
+      {
+        "image": "cityfix-sqa-perf:optimized",
+        "id": "sha256:22621c0915e9d4c582854a40b2c98f40792c60988705f7b9994fb45f0a807d24",
+        "repoDigests": [
+          "cityfix-sqa-perf@sha256:22621c0915e9d4c582854a40b2c98f40792c60988705f7b9994fb45f0a807d24"
+        ],
+        "created": "2026-12-02T23:29:50.724929359Z",
+        "architecture": "amd64"
+      },
+      {
+        "image": "postgres:16-alpine",
+        "id": "sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d",
+        "repoDigests": [
+          "postgres@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d"
+        ],
+        "created": "2026-11-18T21:32:50.659168288Z",
+        "architecture": "amd64"
+      },
+      {
+        "image": "influxdb:1.8",
+        "id": "sha256:299ebda2c7e308dbef42e26ac9b8fd1d9b3bcb8a0aee80c6509aa0219c1d0290",
+        "repoDigests": [
+          "influxdb@sha256:299ebda2c7e308dbef42e26ac9b8fd1d9b3bcb8a0aee80c6509aa0219c1d0290"
+        ],
+        "created": "2024-08-16T20:18:45Z",
+        "architecture": "amd64"
+      },
+      {
+        "image": "telegraf:1.32-alpine",
+        "id": "sha256:9613ea0126325721f7087013726dadd23bf0aff8caed38d9337c449cdb66f05b",
+        "repoDigests": [
+          "telegraf@sha256:9613ea0126325721f7087013726dadd23bf0aff8caed38d9337c449cdb66f05b"
+        ],
+        "created": "2025-02-10T22:49:00Z",
+        "architecture": "amd64"
+      },
+      {
+        "image": "grafana/grafana:11.3.0",
+        "id": "sha256:a0f881232a6fb71a0554a47d0fe2203b6888fe77f4cefb7ea62bed7eb54e13c3",
+        "repoDigests": [
+          "grafana/grafana@sha256:a0f881232a6fb71a0554a47d0fe2203b6888fe77f4cefb7ea62bed7eb54e13c3"
+        ],
+        "created": "2024-10-22T16:50:35.448895301Z",
+        "architecture": "amd64"
+      },
+      {
+        "image": "grafana/grafana-image-renderer:3.11.6",
+        "id": "sha256:c7af27f500676c96f8b957da30b2aae96b9e892366e2999ddaeff58a710b5a61",
+        "repoDigests": [
+          "grafana/grafana-image-renderer@sha256:c7af27f500676c96f8b957da30b2aae96b9e892366e2999ddaeff58a710b5a61"
+        ],
+        "created": "2024-10-17T13:39:16.477000684Z",
+        "architecture": "amd64"
+      },
+      {
+        "image": "grafana/k6:0.54.0",
+        "id": "sha256:1f40432b1cbe7234e977f96c362c9bc550a2d2b583d014dd8669fe40d3e9e755",
+        "repoDigests": [
+          "grafana/k6@sha256:1f40432b1cbe7234e977f96c362c9bc550a2d2b583d014dd8669fe40d3e9e755"
+        ],
+        "created": "2024-09-30T09:44:57.858943115Z",
+        "architecture": "amd64"
+      }
+    ],
+    "containers": [
+      {
+        "name": "cityfix-sqa-perf-app-1",
+        "image": "sha256:22621c0915e9d4c582854a40b2c98f40792c60988705f7b9994fb45f0a807d24",
+        "memoryBytes": 805306368,
+        "nanoCPUs": 1000000000
+      },
+      {
+        "name": "cityfix-sqa-perf-db-1",
+        "image": "sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d",
+        "memoryBytes": 1073741824,
+        "nanoCPUs": 1000000000
+      },
+      {
+        "name": "cityfix-sqa-perf-telegraf-1",
+        "image": "sha256:9613ea0126325721f7087013726dadd23bf0aff8caed38d9337c449cdb66f05b",
+        "memoryBytes": 268435456,
+        "nanoCPUs": 0
+      }
+    ],
+    "appVersions": "{\"node\":\"v22.23.5\",\"prisma\":\"6.19.3\",\"express\":\"4.22.3\"}",
+    "lockSHA256": "6e07016cbacbaba584d59711c252326efa433168974d876596c6f394c5c21bb5"
+  },
+  "change": {
+    "at": "2026-12-02T23:34:12.809Z",
+    "baseCommit": "504da54d14b8512309e222665f7189b7e6fba0c7",
+    "version": "working tree; no new commit created",
+    "files": {
+      "backend/src/repositories/report.repo.ts": "58956579b4ce4f4d29e36bfc69bfd62c9e6e5a8fd5344bcc93308de2c320801d",
+      "backend/src/services/report.service.ts": "45296ac8a82fdf799f3b6a53b4c10db184844c212adc2c0b7e8f5ef92f184887",
+      "backend/prisma/schema.prisma": "4dad4d7b6e7d2a65bae64a89438812913679b8c33095fe4a233cd39a4242dc0e",
+      "backend/prisma/migrations/20261202233000_optimize_report_reads/migration.sql": "299213d4c1c4456f3d02fcdb1c9a0cc45b89cd21928c6e9ce39cf72bedf5442f"
+    },
+    "deployedFilesVerified": true,
+    "dependenciesAndResourceLimitsVerified": true,
+    "migration": "backend/prisma/migrations/20261202233000_optimize_report_reads/migration.sql",
+    "scope": "Page-first report reads + bounded comment aggregation + no unused map total + GIN trigram and map order indexes",
+    "limitations": "Bundle comparison does not isolate the individual contribution of each change; write overhead and short/common search terms are not benchmarked."
+  },
+  "pairs": [
+    {
+      "mode": "nominal",
+      "before": {
+        "run": {
+          "id": "baseline-nominal-2026-12-02T23-07-27-050Z",
+          "mode": "nominal",
+          "start": "2026-12-02T23:07:27.051Z",
+          "end": "2026-12-02T23:11:30.265Z",
+          "exit": 99
+        },
+        "epoch": 1796252848021,
+        "operations": [
+          {
+            "name": "detail",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 73,
+            "mean": 4788.75061530137,
+            "p50": 5000.51997,
+            "p95": 5001.083167,
+            "p99": 5001.329735,
+            "max": 5001.335398
+          },
+          {
+            "name": "health",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 30,
+            "mean": 4535.630707666667,
+            "p50": 5000.442926,
+            "p95": 5001.017171,
+            "p99": 5001.278828,
+            "max": 5001.278828
+          },
+          {
+            "name": "list",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 201,
+            "mean": 4621.308575348259,
+            "p50": 5000.442096,
+            "p95": 5001.138328,
+            "p99": 5001.315775,
+            "max": 5001.487664
+          },
+          {
+            "name": "map",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 132,
+            "mean": 4681.888143007574,
+            "p50": 5000.349818,
+            "p95": 5001.029957,
+            "p99": 5001.316995,
+            "max": 5001.489662
+          },
+          {
+            "name": "search",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 262,
+            "mean": 4877.61598929771,
+            "p50": 5000.428476,
+            "p95": 5001.06203,
+            "p99": 5001.345866,
+            "max": 5002.731239
+          },
+          {
+            "name": "stats",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 93,
+            "mean": 1866.0793406989249,
+            "p50": 2003.658507,
+            "p95": 2006.541619,
+            "p99": 2021.197351,
+            "max": 2097.183781
+          }
+        ],
+        "overall": {
+          "time": "1970-01-01T00:00:00Z",
+          "n": 791,
+          "mean": 4404.577424209861,
+          "p95": 5001.053629,
+          "p99": 5001.329735
+        },
+        "statuses": [
+          {
+            "status": "0",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 636
+          },
+          {
+            "status": "200",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 70
+          },
+          {
+            "status": "500",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 85
+          }
+        ],
+        "stages": [
+          {
+            "label": "estable 20 VU",
+            "from": 30,
+            "to": 210,
+            "target": 20,
+            "time": "2026-12-02T23:07:58.021Z",
+            "n": 638,
+            "mean": 4622.090194509406,
+            "p95": 5001.053629,
+            "p99": 5001.329735,
+            "error_rate": 0.9937304075235109,
+            "successful": 4,
+            "successfulPerSecond": 0.022222222222222223,
+            "requestsPerSecond": 3.5444444444444443,
+            "violatesSLO": true
+          }
+        ],
+        "firstDegradationWindow": {
+          "time": "2026-12-02T23:07:30Z",
+          "p95": 2296.573619,
+          "n": 23,
+          "min_vus": 1,
+          "max_vus": 7,
+          "error_rate": 0
+        },
+        "resources": [
+          {
+            "container_name": "cityfix-sqa-perf-app-1",
+            "time": "2026-12-02T23:07:28.021Z",
+            "mean_cpu": 5.569089943489614,
+            "max_cpu": 22.787546259050686
+          },
+          {
+            "container_name": "cityfix-sqa-perf-db-1",
+            "time": "2026-12-02T23:07:28.021Z",
+            "mean_cpu": 95.68039071232822,
+            "max_cpu": 98.32712550607287
+          },
+          {
+            "container_name": "cityfix-sqa-perf-k6-run-7a02a94f16d5",
+            "time": "2026-12-02T23:07:28.021Z",
+            "mean_cpu": 1.0094058165392972,
+            "max_cpu": 1.9004180064308682
+          }
+        ],
+        "memory": [
+          {
+            "container_name": "cityfix-sqa-perf-app-1",
+            "time": "2026-12-02T23:10:47Z",
+            "max_bytes": 96833536
+          },
+          {
+            "container_name": "cityfix-sqa-perf-db-1",
+            "time": "2026-12-02T23:07:47Z",
+            "max_bytes": 353423360
+          },
+          {
+            "container_name": "cityfix-sqa-perf-k6-run-7a02a94f16d5",
+            "time": "2026-12-02T23:08:02Z",
+            "max_bytes": 33738752
+          }
+        ],
+        "connections": [
+          {
+            "time": "2026-12-02T23:11:10Z",
+            "max_connections": 16
+          }
+        ]
+      },
+      "after": {
+        "run": {
+          "id": "optimized-nominal-2026-12-02T23-33-10-448Z",
+          "mode": "nominal",
+          "variant": "optimized",
+          "appImage": "cityfix-sqa-perf:optimized",
+          "appImageId": "sha256:22621c0915e9d4c582854a40b2c98f40792c60988705f7b9994fb45f0a807d24",
+          "start": "2026-12-02T23:33:10.449Z",
+          "end": "2026-12-02T23:37:11.861Z",
+          "exit": 0,
+          "profileSHA256": "039596d774d2b2f495791e629a44c9bbb475a04a1ccbc2fc81ddfa7c64a89e0e"
+        },
+        "epoch": 1796254391385,
+        "operations": [
+          {
+            "name": "detail",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 403,
+            "mean": 11.390687047146413,
+            "p50": 5.028876,
+            "p95": 48.545637,
+            "p99": 80.314202,
+            "max": 100.576936
+          },
+          {
+            "name": "health",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 195,
+            "mean": 6.015290805128206,
+            "p50": 2.158117,
+            "p95": 29.46374,
+            "p99": 62.024798,
+            "max": 98.939554
+          },
+          {
+            "name": "list",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 1033,
+            "mean": 31.880794452081282,
+            "p50": 13.173317,
+            "p95": 123.063706,
+            "p99": 213.148814,
+            "max": 311.062013
+          },
+          {
+            "name": "map",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 625,
+            "mean": 99.39846936639996,
+            "p50": 78.152331,
+            "p95": 195.958042,
+            "p99": 273.789765,
+            "max": 398.579469
+          },
+          {
+            "name": "search",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 1376,
+            "mean": 39.033733765261594,
+            "p50": 22.299622,
+            "p95": 124.962936,
+            "p99": 190.69934,
+            "max": 358.510908
+          },
+          {
+            "name": "stats",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 403,
+            "mean": 22.403202627791565,
+            "p50": 10.750168,
+            "p95": 76.073312,
+            "p99": 124.412616,
+            "max": 167.509316
+          }
+        ],
+        "overall": {
+          "time": "1970-01-01T00:00:00Z",
+          "n": 4035,
+          "mean": 40.535127863692665,
+          "p95": 136.405844,
+          "p99": 205.430282
+        },
+        "statuses": [
+          {
+            "status": "200",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 4035
+          }
+        ],
+        "stages": [
+          {
+            "label": "estable 20 VU",
+            "from": 30,
+            "to": 210,
+            "target": 20,
+            "time": "2026-12-02T23:33:41.385Z",
+            "n": 3451,
+            "mean": 42.09494353549694,
+            "p95": 143.232298,
+            "p99": 217.314711,
+            "error_rate": 0,
+            "successful": 3451,
+            "successfulPerSecond": 19.17222222222222,
+            "requestsPerSecond": 19.17222222222222,
+            "violatesSLO": false
+          }
+        ],
+        "resources": [
+          {
+            "container_name": "cityfix-sqa-perf-app-1",
+            "time": "2026-12-02T23:33:11.385Z",
+            "mean_cpu": 32.08284085924131,
+            "max_cpu": 56.645032894736836
+          },
+          {
+            "container_name": "cityfix-sqa-perf-db-1",
+            "time": "2026-12-02T23:33:11.385Z",
+            "mean_cpu": 12.828909722293476,
+            "max_cpu": 20.69367634854772
+          },
+          {
+            "container_name": "cityfix-sqa-perf-k6-run-d87f02dc84d6",
+            "time": "2026-12-02T23:33:11.385Z",
+            "mean_cpu": 6.706718783436363,
+            "max_cpu": 11.58242774566474
+          }
+        ],
+        "memory": [
+          {
+            "container_name": "cityfix-sqa-perf-app-1",
+            "time": "2026-12-02T23:36:42Z",
+            "max_bytes": 97255424
+          },
+          {
+            "container_name": "cityfix-sqa-perf-db-1",
+            "time": "2026-12-02T23:35:36Z",
+            "max_bytes": 170131456
+          },
+          {
+            "container_name": "cityfix-sqa-perf-k6-run-d87f02dc84d6",
+            "time": "2026-12-02T23:36:37Z",
+            "max_bytes": 72900608
+          }
+        ],
+        "connections": [
+          {
+            "time": "2026-12-02T23:33:50Z",
+            "max_connections": 9
+          }
+        ]
+      },
+      "beforeMetrics": {
+        "p95": 5001.054418,
+        "p99": 5001.3297853,
+        "errorRate": 0.911504424778761,
+        "contractErrorRate": 0.911504424778761,
+        "passes": false,
+        "successes": 70
+      },
+      "afterMetrics": {
+        "p95": 136.45583779999995,
+        "p99": 205.1674378599999,
+        "errorRate": 0,
+        "contractErrorRate": 0,
+        "passes": true,
+        "successes": 4035
+      },
+      "p95ReductionPercent": 97.27145864862294,
+      "errorReductionPercentagePoints": 91.1504424778761
+    },
+    {
+      "mode": "stress",
+      "before": {
+        "run": {
+          "id": "baseline-stress-2026-12-02T23-12-05-931Z",
+          "mode": "stress",
+          "start": "2026-12-02T23:12:05.932Z",
+          "end": "2026-12-02T23:17:46.916Z",
+          "exit": 99,
+          "profileSHA256": "039596d774d2b2f495791e629a44c9bbb475a04a1ccbc2fc81ddfa7c64a89e0e"
+        },
+        "epoch": 1796253127028,
+        "operations": [
+          {
+            "name": "detail",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 781,
+            "mean": 4931.748544480155,
+            "p50": 5000.460311,
+            "p95": 5001.014656,
+            "p99": 5001.195851,
+            "max": 5004.457746
+          },
+          {
+            "name": "health",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 423,
+            "mean": 4925.143313401891,
+            "p50": 5000.46125,
+            "p95": 5001.02186,
+            "p99": 5001.193992,
+            "max": 5006.097274
+          },
+          {
+            "name": "list",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 1954,
+            "mean": 4952.068004353119,
+            "p50": 5000.508722,
+            "p95": 5001.027196,
+            "p99": 5001.24292,
+            "max": 5003.778581
+          },
+          {
+            "name": "map",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 1209,
+            "mean": 4960.562851987595,
+            "p50": 5000.511667,
+            "p95": 5001.045897,
+            "p99": 5001.257205,
+            "max": 5005.148112
+          },
+          {
+            "name": "search",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 2811,
+            "mean": 4977.732827805401,
+            "p50": 5000.473238,
+            "p95": 5001.036983,
+            "p99": 5001.324807,
+            "max": 5004.963068
+          },
+          {
+            "name": "stats",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 788,
+            "mean": 1968.9471461814708,
+            "p50": 2003.126007,
+            "p95": 2006.453488,
+            "p99": 2027.947217,
+            "max": 2190.403638
+          }
+        ],
+        "overall": {
+          "time": "1970-01-01T00:00:00Z",
+          "n": 7966,
+          "mean": 4663.900318041549,
+          "p95": 5001.019503,
+          "p99": 5001.25498
+        },
+        "statuses": [
+          {
+            "status": "0",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 7079
+          },
+          {
+            "status": "200",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 117
+          },
+          {
+            "status": "500",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 770
+          }
+        ],
+        "stages": [
+          {
+            "label": "rampa 1",
+            "from": 0,
+            "to": 60,
+            "target": 20,
+            "time": "2026-12-02T23:12:07.028Z",
+            "n": 166,
+            "mean": 2657.9216418012043,
+            "p95": 5001.243451,
+            "p99": 5003.069365,
+            "error_rate": 0.29518072289156627,
+            "successful": 117,
+            "successfulPerSecond": 1.95,
+            "requestsPerSecond": 2.7666666666666666,
+            "violatesSLO": true
+          },
+          {
+            "label": "rampa 2",
+            "from": 60,
+            "to": 120,
+            "target": 50,
+            "time": "2026-12-02T23:13:07.028Z",
+            "n": 385,
+            "mean": 4673.593329498702,
+            "p95": 5001.006755,
+            "p99": 5001.153759,
+            "error_rate": 1,
+            "successful": 0,
+            "successfulPerSecond": 0,
+            "requestsPerSecond": 6.416666666666667,
+            "violatesSLO": true
+          },
+          {
+            "label": "rampa 3",
+            "from": 120,
+            "to": 180,
+            "target": 100,
+            "time": "2026-12-02T23:14:07.028Z",
+            "n": 835,
+            "mean": 4724.122995643112,
+            "p95": 5001.043038,
+            "p99": 5001.25681,
+            "error_rate": 1,
+            "successful": 0,
+            "successfulPerSecond": 0,
+            "requestsPerSecond": 13.916666666666666,
+            "violatesSLO": true
+          },
+          {
+            "label": "rampa 4",
+            "from": 180,
+            "to": 240,
+            "target": 200,
+            "time": "2026-12-02T23:15:07.028Z",
+            "n": 1692,
+            "mean": 4685.235530102247,
+            "p95": 5001.018485,
+            "p99": 5001.224274,
+            "error_rate": 1,
+            "successful": 0,
+            "successfulPerSecond": 0,
+            "requestsPerSecond": 28.2,
+            "violatesSLO": true
+          },
+          {
+            "label": "rampa 5",
+            "from": 240,
+            "to": 300,
+            "target": 400,
+            "time": "2026-12-02T23:16:07.028Z",
+            "n": 3363,
+            "mean": 4706.420128070472,
+            "p95": 5001.00236,
+            "p99": 5001.205607,
+            "error_rate": 1,
+            "successful": 0,
+            "successfulPerSecond": 0,
+            "requestsPerSecond": 56.05,
+            "violatesSLO": true
+          }
+        ],
+        "firstDegradationWindow": {
+          "time": "2026-12-02T23:12:10Z",
+          "p95": 716.573044,
+          "n": 24,
+          "min_vus": 1,
+          "max_vus": 4,
+          "error_rate": 0
+        },
+        "resources": [
+          {
+            "container_name": "cityfix-sqa-perf-app-1",
+            "time": "2026-12-02T23:12:07.028Z",
+            "mean_cpu": 12.317607885445947,
+            "max_cpu": 41.432832
+          },
+          {
+            "container_name": "cityfix-sqa-perf-db-1",
+            "time": "2026-12-02T23:12:07.028Z",
+            "mean_cpu": 95.49926397689178,
+            "max_cpu": 104.86163666121114
+          },
+          {
+            "container_name": "cityfix-sqa-perf-k6-run-1ba0401e793d",
+            "time": "2026-12-02T23:12:07.028Z",
+            "mean_cpu": 4.084882569922653,
+            "max_cpu": 15.93688960515713
+          }
+        ],
+        "memory": [
+          {
+            "container_name": "cityfix-sqa-perf-app-1",
+            "time": "2026-12-02T23:17:12Z",
+            "max_bytes": 144183296
+          },
+          {
+            "container_name": "cityfix-sqa-perf-db-1",
+            "time": "2026-12-02T23:17:07Z",
+            "max_bytes": 312569856
+          },
+          {
+            "container_name": "cityfix-sqa-perf-k6-run-1ba0401e793d",
+            "time": "2026-12-02T23:17:22Z",
+            "max_bytes": 134918144
+          }
+        ],
+        "connections": [
+          {
+            "time": "2026-12-02T23:12:45Z",
+            "max_connections": 16
+          }
+        ]
+      },
+      "after": {
+        "run": {
+          "id": "optimized-stress-2026-12-02T23-37-24-642Z",
+          "mode": "stress",
+          "variant": "optimized",
+          "appImage": "cityfix-sqa-perf:optimized",
+          "appImageId": "sha256:22621c0915e9d4c582854a40b2c98f40792c60988705f7b9994fb45f0a807d24",
+          "start": "2026-12-02T23:37:24.643Z",
+          "end": "2026-12-02T23:42:56.632Z",
+          "exit": 99,
+          "profileSHA256": "039596d774d2b2f495791e629a44c9bbb475a04a1ccbc2fc81ddfa7c64a89e0e"
+        },
+        "epoch": 1796254645570,
+        "operations": [
+          {
+            "name": "detail",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 2073,
+            "mean": 1328.948733676315,
+            "p50": 1808.694307,
+            "p95": 2212.396931,
+            "p99": 2314.109156,
+            "max": 2393.227851
+          },
+          {
+            "name": "health",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 1092,
+            "mean": 1338.3385213965216,
+            "p50": 1814.846607,
+            "p95": 2183.193969,
+            "p99": 2275.844821,
+            "max": 2341.226436
+          },
+          {
+            "name": "list",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 5230,
+            "mean": 1429.0339921214156,
+            "p50": 1937.05054,
+            "p95": 2227.294465,
+            "p99": 2380.372451,
+            "max": 2659.444698
+          },
+          {
+            "name": "map",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 3198,
+            "mean": 1512.2616396147582,
+            "p50": 2015.316485,
+            "p95": 2317.521424,
+            "p99": 2447.537691,
+            "max": 2601.282343
+          },
+          {
+            "name": "search",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 7302,
+            "mean": 1445.7039546926878,
+            "p50": 1989.603195,
+            "p95": 2240.115777,
+            "p99": 2378.34013,
+            "max": 2597.095155
+          },
+          {
+            "name": "stats",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 2084,
+            "mean": 1395.0015942063342,
+            "p50": 1902.793429,
+            "p95": 2168.895467,
+            "p99": 2258.335349,
+            "max": 2406.954306
+          }
+        ],
+        "overall": {
+          "time": "1970-01-01T00:00:00Z",
+          "n": 20979,
+          "mean": 1429.5319363197011,
+          "p95": 2239.568399,
+          "p99": 2384.885313
+        },
+        "statuses": [
+          {
+            "status": "200",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 16191
+          },
+          {
+            "status": "500",
+            "time": "1970-01-01T00:00:00Z",
+            "n": 4788
+          }
+        ],
+        "stages": [
+          {
+            "label": "rampa 1",
+            "from": 0,
+            "to": 60,
+            "target": 20,
+            "time": "2026-12-02T23:37:25.57Z",
+            "n": 1061,
+            "mean": 39.118997304429804,
+            "p95": 127.355523,
+            "p99": 189.307148,
+            "error_rate": 0,
+            "successful": 1061,
+            "successfulPerSecond": 17.683333333333334,
+            "requestsPerSecond": 17.683333333333334,
+            "violatesSLO": false
+          },
+          {
+            "label": "rampa 2",
+            "from": 60,
+            "to": 120,
+            "target": 50,
+            "time": "2026-12-02T23:38:25.57Z",
+            "n": 2962,
+            "mean": 196.0288554581363,
+            "p95": 589.954199,
+            "p99": 752.724382,
+            "error_rate": 0,
+            "successful": 2962,
+            "successfulPerSecond": 49.36666666666667,
+            "requestsPerSecond": 49.36666666666667,
+            "violatesSLO": true
+          },
+          {
+            "label": "rampa 3",
+            "from": 120,
+            "to": 180,
+            "target": 100,
+            "time": "2026-12-02T23:39:25.57Z",
+            "n": 3486,
+            "mean": 773.080927207688,
+            "p95": 1333.204292,
+            "p99": 1503.936489,
+            "error_rate": 0,
+            "successful": 3486,
+            "successfulPerSecond": 58.1,
+            "requestsPerSecond": 58.1,
+            "violatesSLO": true
+          },
+          {
+            "label": "rampa 4",
+            "from": 180,
+            "to": 240,
+            "target": 200,
+            "time": "2026-12-02T23:40:25.57Z",
+            "n": 3837,
+            "mean": 1803.3669654659889,
+            "p95": 2208.878068,
+            "p99": 2343.46223,
+            "error_rate": 0.09747198332030232,
+            "successful": 3463,
+            "successfulPerSecond": 57.71666666666667,
+            "requestsPerSecond": 63.95,
+            "violatesSLO": true
+          },
+          {
+            "label": "rampa 5",
+            "from": 240,
+            "to": 300,
+            "target": 400,
+            "time": "2026-12-02T23:41:25.57Z",
+            "n": 6808,
+            "mean": 2102.8171433936545,
+            "p95": 2302.451922,
+            "p99": 2417.511433,
+            "error_rate": 0.48017038777908344,
+            "successful": 3539,
+            "successfulPerSecond": 58.983333333333334,
+            "requestsPerSecond": 113.46666666666667,
+            "violatesSLO": true
+          }
+        ],
+        "firstDegradationWindow": {
+          "time": "2026-12-02T23:39:10Z",
+          "p95": 635.70683,
+          "n": 581,
+          "min_vus": 42,
+          "max_vus": 46,
+          "error_rate": 0
+        },
+        "resources": [
+          {
+            "container_name": "cityfix-sqa-perf-app-1",
+            "time": "2026-12-02T23:37:25.57Z",
+            "mean_cpu": 82.6603428761749,
+            "max_cpu": 100.86935323383084
+          },
+          {
+            "container_name": "cityfix-sqa-perf-db-1",
+            "time": "2026-12-02T23:37:25.57Z",
+            "mean_cpu": 35.00658903861982,
+            "max_cpu": 76.79439803439804
+          },
+          {
+            "container_name": "cityfix-sqa-perf-k6-run-07160a5a8d23",
+            "time": "2026-12-02T23:37:25.57Z",
+            "mean_cpu": 16.714682055646566,
+            "max_cpu": 27.4714006514658
+          }
+        ],
+        "memory": [
+          {
+            "container_name": "cityfix-sqa-perf-app-1",
+            "time": "2026-12-02T23:41:57Z",
+            "max_bytes": 118419456
+          },
+          {
+            "container_name": "cityfix-sqa-perf-db-1",
+            "time": "2026-12-02T23:40:42Z",
+            "max_bytes": 172027904
+          },
+          {
+            "container_name": "cityfix-sqa-perf-k6-run-07160a5a8d23",
+            "time": "2026-12-02T23:42:22Z",
+            "max_bytes": 187772928
+          }
+        ],
+        "connections": [
+          {
+            "time": "2026-12-02T23:37:30Z",
+            "max_connections": 9
+          }
+        ]
+      },
+      "beforeMetrics": {
+        "p95": 5001.0194625,
+        "p99": 5001.2556205,
+        "errorRate": 0.9853125784584484,
+        "contractErrorRate": 0.9853125784584484,
+        "passes": false,
+        "successes": 117
+      },
+      "afterMetrics": {
+        "p95": 2239.5800983,
+        "p99": 2384.9048914600003,
+        "errorRate": 0.22822822822822822,
+        "contractErrorRate": 0.22822822822822822,
+        "passes": false,
+        "successes": 16191
+      },
+      "p95ReductionPercent": 55.21752884400017,
+      "errorReductionPercentagePoints": 75.70843502302202
+    }
+  ]
+}

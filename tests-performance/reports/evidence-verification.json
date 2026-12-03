@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-02T23:21:25.941Z",
+  "checks": [
+    {
+      "mode": "nominal",
+      "run": "baseline-nominal-2026-12-02T23-07-27-050Z",
+      "workloadCount": 791,
+      "verified": true
+    },
+    {
+      "mode": "stress",
+      "run": "baseline-stress-2026-12-02T23-12-05-931Z",
+      "workloadCount": 7966,
+      "verified": true
+    }
+  ],
+  "publicReportsContainNoGeneratedCredentials": true
+}

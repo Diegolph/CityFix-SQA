@@ -1,0 +1,51 @@
+{
+  "at": "2026-12-02T21:50:35.196Z",
+  "database": "cityfix_sqa_contracts_1796248235194",
+  "node": "v24.22.3",
+  "productCommit": "504da54d14b8512309e222665f7189b7e6fba0c7",
+  "base": "http://127.0.0.1:3100/api",
+  "environment": {
+    "NODE_ENV": "development",
+    "AUTH_RATE_LIMIT_MAX": 1000,
+    "API_RATE_LIMIT_MAX": 2000
+  },
+  "steps": [
+    {
+      "name": "Crear BD nueva",
+      "code": 0
+    },
+    {
+      "name": "Migraciones",
+      "code": 0
+    },
+    {
+      "name": "Sembrar ADMIN y OPERATOR",
+      "code": 0
+    },
+    {
+      "name": "Generar colección",
+      "code": 0
+    },
+    {
+      "name": "Smoke positivo",
+      "code": 0
+    },
+    {
+      "name": "Newman contratos",
+      "code": 1
+    },
+    {
+      "name": "Rate limiting 401/401/401/429",
+      "code": 0
+    },
+    {
+      "name": "Smoke negativo: servidor ausente debe fallar",
+      "expectedExit": 1,
+      "code": 1
+    }
+  ],
+  "limits": "Límites elevados solo para contratos secuenciales; comprobación 429 separada con límite 3. Sin carga de rendimiento. Bases anteriores no se alteran.",
+  "ok": false,
+  "databaseRetained": true,
+  "serversStopped": true
+}

@@ -1,0 +1,100 @@
+}
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction (/app/node_modules/@prisma/client/runtime/library.js:111:11521)
+    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/runtime/library.js:130:8044)
+    at async Object.reportsByStatus (/app/backend/src/services/stats.service.ts:6:36)
+    at async <anonymous> (/app/backend/src/controllers/stats.controller.ts:5:56) {
+  code: 'P2028',
+  meta: { error: 'Unable to start a transaction in the given time.' },
+  clientVersion: '6.19.3'
+}
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction (/app/node_modules/@prisma/client/runtime/library.js:111:11521)
+    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/runtime/library.js:130:8044)
+    at async Object.list (/app/backend/src/services/report.service.ts:48:29)
+    at async <anonymous> (/app/backend/src/controllers/report.controller.ts:7:51) {
+  code: 'P2028',
+  meta: { error: 'Unable to start a transaction in the given time.' },
+  clientVersion: '6.19.3'
+}
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction (/app/node_modules/@prisma/client/runtime/library.js:111:11521)
+    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/runtime/library.js:130:8044)
+    at async Object.map (/app/backend/src/services/report.service.ts:55:18)
+    at async <anonymous> (/app/backend/src/controllers/report.controller.ts:8:50) {
+  code: 'P2028',
+  meta: { error: 'Unable to start a transaction in the given time.' },
+  clientVersion: '6.19.3'
+}
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction (/app/node_modules/@prisma/client/runtime/library.js:111:11521)
+    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/runtime/library.js:130:8044)
+    at async Object.list (/app/backend/src/services/report.service.ts:48:29)
+    at async <anonymous> (/app/backend/src/controllers/report.controller.ts:7:51) {
+  code: 'P2028',
+  meta: { error: 'Unable to start a transaction in the given time.' },
+  clientVersion: '6.19.3'
+}
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction (/app/node_modules/@prisma/client/runtime/library.js:111:11521)
+    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/runtime/library.js:130:8044)
+    at async Object.list (/app/backend/src/services/report.service.ts:48:29)
+    at async <anonymous> (/app/backend/src/controllers/report.controller.ts:7:51) {
+  code: 'P2028',
+  meta: { error: 'Unable to start a transaction in the given time.' },
+  clientVersion: '6.19.3'
+}
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction (/app/node_modules/@prisma/client/runtime/library.js:111:11521)
+    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/runtime/library.js:130:8044)
+    at async Object.list (/app/backend/src/services/report.service.ts:48:29)
+    at async <anonymous> (/app/backend/src/controllers/report.controller.ts:7:51) {
+  code: 'P2028',
+  meta: { error: 'Unable to start a transaction in the given time.' },
+  clientVersion: '6.19.3'
+}
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction (/app/node_modules/@prisma/client/runtime/library.js:111:11521)
+    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/runtime/library.js:130:8044)
+    at async Object.list (/app/backend/src/services/report.service.ts:48:29)
+    at async <anonymous> (/app/backend/src/controllers/report.controller.ts:7:51) {
+  code: 'P2028',
+  meta: { error: 'Unable to start a transaction in the given time.' },
+  clientVersion: '6.19.3'
+}
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction (/app/node_modules/@prisma/client/runtime/library.js:111:11521)
+    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/runtime/library.js:130:8044)
+    at async Object.map (/app/backend/src/services/report.service.ts:55:18)
+    at async <anonymous> (/app/backend/src/controllers/report.controller.ts:8:50) {
+  code: 'P2028',
+  meta: { error: 'Unable to start a transaction in the given time.' },
+  clientVersion: '6.19.3'
+}
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction (/app/node_modules/@prisma/client/runtime/library.js:111:11521)
+    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/runtime/library.js:130:8044)
+    at async Object.map (/app/backend/src/services/report.service.ts:55:18)
+    at async <anonymous> (/app/backend/src/controllers/report.controller.ts:8:50) {
+  code: 'P2028',
+  meta: { error: 'Unable to start a transaction in the given time.' },
+  clientVersion: '6.19.3'
+}
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction (/app/node_modules/@prisma/client/runtime/library.js:111:11521)
+    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/runtime/library.js:130:8044)
+    at async Object.list (/app/backend/src/services/report.service.ts:48:29)
+    at async <anonymous> (/app/backend/src/controllers/report.controller.ts:7:51) {
+  code: 'P2028',
+  meta: { error: 'Unable to start a transaction in the given time.' },
+  clientVersion: '6.19.3'
+}
+PrismaClientKnownRequestError: Transaction API error: Unable to start a transaction in the given time.
+    at Qr.transaction (/app/node_modules/@prisma/client/runtime/library.js:111:11521)
+    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/runtime/library.js:130:8044)
+    at async Object.list (/app/backend/src/services/report.service.ts:48:29)
+    at async <anonymous> (/app/backend/src/controllers/report.controller.ts:7:51) {
+  code: 'P2028',
+  meta: { error: 'Unable to start a transaction in the given time.' },
+  clientVersion: '6.19.3'
+}

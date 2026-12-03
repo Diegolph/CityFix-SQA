@@ -1,0 +1,1890 @@
+[
+  {
+    "file": "backend/src/app.ts",
+    "messages": []
+  },
+  {
+    "file": "backend/src/config/env.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 13,
+        "column": 81,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 13,
+        "endColumn": 83
+      }
+    ]
+  },
+  {
+    "file": "backend/src/controllers/auth.controller.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 5,
+        "column": 43,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 5,
+        "endColumn": 45
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 6,
+        "column": 40,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 6,
+        "endColumn": 42
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 7,
+        "column": 42,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 7,
+        "endColumn": 44
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 8,
+        "column": 41,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 8,
+        "endColumn": 43
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 12,
+        "column": 37,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 12,
+        "endColumn": 39
+      }
+    ]
+  },
+  {
+    "file": "backend/src/controllers/category.controller.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 5,
+        "column": 40,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 5,
+        "endColumn": 42
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 6,
+        "column": 41,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 6,
+        "endColumn": 43
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 7,
+        "column": 41,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 7,
+        "endColumn": 43
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 8,
+        "column": 41,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 8,
+        "endColumn": 43
+      }
+    ]
+  },
+  {
+    "file": "backend/src/controllers/report.controller.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 7,
+        "column": 39,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 7,
+        "endColumn": 41
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 8,
+        "column": 38,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 8,
+        "endColumn": 40
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 9,
+        "column": 38,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 9,
+        "endColumn": 40
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 2. Maximum allowed is 0.",
+        "line": 10,
+        "column": 41,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 10,
+        "endColumn": 43
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 12,
+        "column": 41,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 12,
+        "endColumn": 43
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 13,
+        "column": 47,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 13,
+        "endColumn": 49
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 15,
+        "column": 41,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 15,
+        "endColumn": 43
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 16,
+        "column": 46,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 16,
+        "endColumn": 48
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 17,
+        "column": 41,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 17,
+        "endColumn": 43
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 18,
+        "column": 42,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 18,
+        "endColumn": 44
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 20,
+        "column": 47,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 20,
+        "endColumn": 49
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 24,
+        "column": 48,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 24,
+        "endColumn": 50
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 26,
+        "column": 48,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 26,
+        "endColumn": 50
+      }
+    ]
+  },
+  {
+    "file": "backend/src/controllers/stats.controller.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 5,
+        "column": 44,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 5,
+        "endColumn": 46
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 6,
+        "column": 46,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 6,
+        "endColumn": 48
+      }
+    ]
+  },
+  {
+    "file": "backend/src/controllers/user.controller.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 6,
+        "column": 39,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 6,
+        "endColumn": 41
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 7,
+        "column": 45,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 7,
+        "endColumn": 47
+      }
+    ]
+  },
+  {
+    "file": "backend/src/lib/AppError.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Constructor has a complexity of 2. Maximum allowed is 0.",
+        "line": 2,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 2,
+        "endColumn": 14
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Static method 'badRequest' has a complexity of 1. Maximum allowed is 0.",
+        "line": 10,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 10,
+        "endColumn": 20
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Static method 'unauthorized' has a complexity of 2. Maximum allowed is 0.",
+        "line": 11,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 11,
+        "endColumn": 22
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Static method 'forbidden' has a complexity of 2. Maximum allowed is 0.",
+        "line": 12,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 12,
+        "endColumn": 19
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Static method 'notFound' has a complexity of 2. Maximum allowed is 0.",
+        "line": 13,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 13,
+        "endColumn": 18
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Static method 'conflict' has a complexity of 1. Maximum allowed is 0.",
+        "line": 14,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 14,
+        "endColumn": 18
+      }
+    ]
+  },
+  {
+    "file": "backend/src/lib/asyncHandler.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 4,
+        "column": 95,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 4,
+        "endColumn": 97
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 5,
+        "column": 20,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 5,
+        "endColumn": 22
+      }
+    ]
+  },
+  {
+    "file": "backend/src/lib/files.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 5,
+        "column": 30,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 5,
+        "endColumn": 32
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 6,
+        "column": 47,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 6,
+        "endColumn": 49
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async function 'removeUpload' has a complexity of 2. Maximum allowed is 0.",
+        "line": 8,
+        "column": 8,
+        "nodeType": "FunctionDeclaration",
+        "messageId": "complex",
+        "endLine": 8,
+        "endColumn": 35
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 10,
+        "column": 78,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 10,
+        "endColumn": 80
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async function 'isRealImage' has a complexity of 7. Maximum allowed is 0.",
+        "line": 14,
+        "column": 8,
+        "nodeType": "FunctionDeclaration",
+        "messageId": "complex",
+        "endLine": 14,
+        "endColumn": 34
+      }
+    ]
+  },
+  {
+    "file": "backend/src/lib/pagination.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 3,
+        "column": 98,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 3,
+        "endColumn": 100
+      }
+    ]
+  },
+  {
+    "file": "backend/src/lib/prisma.ts",
+    "messages": []
+  },
+  {
+    "file": "backend/src/middlewares/authenticate.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 4. Maximum allowed is 0.",
+        "line": 13,
+        "column": 63,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 13,
+        "endColumn": 65
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 26,
+        "column": 38,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 26,
+        "endColumn": 40
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0.",
+        "line": 27,
+        "column": 21,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 27,
+        "endColumn": 23
+      }
+    ]
+  },
+  {
+    "file": "backend/src/middlewares/error.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 13,
+        "column": 67,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 13,
+        "endColumn": 69
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 11. Maximum allowed is 0.",
+        "line": 15,
+        "column": 73,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 15,
+        "endColumn": 75
+      }
+    ]
+  },
+  {
+    "file": "backend/src/middlewares/rateLimit.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 5,
+        "column": 35,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 5,
+        "endColumn": 37
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 5,
+        "column": 69,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 5,
+        "endColumn": 71
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 9,
+        "column": 65,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 9,
+        "endColumn": 67
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'skip' has a complexity of 2. Maximum allowed is 0.",
+        "line": 16,
+        "column": 5,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 16,
+        "endColumn": 11
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0.",
+        "line": 20,
+        "column": 62,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 20,
+        "endColumn": 64
+      }
+    ]
+  },
+  {
+    "file": "backend/src/middlewares/upload.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'destination' has a complexity of 1. Maximum allowed is 0.",
+        "line": 11,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 11,
+        "endColumn": 16
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'filename' has a complexity of 1. Maximum allowed is 0.",
+        "line": 12,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 12,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'fileFilter' has a complexity of 2. Maximum allowed is 0.",
+        "line": 18,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 18,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 4. Maximum allowed is 0.",
+        "line": 24,
+        "column": 27,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 24,
+        "endColumn": 29
+      }
+    ]
+  },
+  {
+    "file": "backend/src/middlewares/validate.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0.",
+        "line": 8,
+        "column": 64,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 8,
+        "endColumn": 66
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0.",
+        "line": 9,
+        "column": 21,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 9,
+        "endColumn": 23
+      }
+    ]
+  },
+  {
+    "file": "backend/src/repositories/category.repo.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'list' has a complexity of 1. Maximum allowed is 0.",
+        "line": 4,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 4,
+        "endColumn": 9
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'findById' has a complexity of 1. Maximum allowed is 0.",
+        "line": 5,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 5,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'findByName' has a complexity of 1. Maximum allowed is 0.",
+        "line": 6,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 6,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'create' has a complexity of 1. Maximum allowed is 0.",
+        "line": 7,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 7,
+        "endColumn": 11
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'update' has a complexity of 1. Maximum allowed is 0.",
+        "line": 8,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 8,
+        "endColumn": 11
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'delete' has a complexity of 1. Maximum allowed is 0.",
+        "line": 9,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 9,
+        "endColumn": 11
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'countReports' has a complexity of 1. Maximum allowed is 0.",
+        "line": 10,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 10,
+        "endColumn": 17
+      }
+    ]
+  },
+  {
+    "file": "backend/src/repositories/comment.repo.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'listByReport' has a complexity of 1. Maximum allowed is 0.",
+        "line": 6,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 6,
+        "endColumn": 21
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'findById' has a complexity of 1. Maximum allowed is 0.",
+        "line": 13,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 13,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'create' has a complexity of 1. Maximum allowed is 0.",
+        "line": 14,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 14,
+        "endColumn": 11
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'delete' has a complexity of 1. Maximum allowed is 0.",
+        "line": 16,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 16,
+        "endColumn": 11
+      }
+    ]
+  },
+  {
+    "file": "backend/src/repositories/refreshToken.repo.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'findByHash' has a complexity of 1. Maximum allowed is 0.",
+        "line": 5,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 5,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'create' has a complexity of 2. Maximum allowed is 0.",
+        "line": 6,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 6,
+        "endColumn": 11
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'revokeFamily' has a complexity of 1. Maximum allowed is 0.",
+        "line": 10,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 10,
+        "endColumn": 17
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'revokeAllForUser' has a complexity of 1. Maximum allowed is 0.",
+        "line": 12,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 12,
+        "endColumn": 21
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'deleteExpired' has a complexity of 2. Maximum allowed is 0.",
+        "line": 15,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 15,
+        "endColumn": 22
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'revokeIfActive' has a complexity of 1. Maximum allowed is 0.",
+        "line": 19,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 19,
+        "endColumn": 23
+      }
+    ]
+  },
+  {
+    "file": "backend/src/repositories/report.repo.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'list' has a complexity of 1. Maximum allowed is 0.",
+        "line": 14,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 14,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'findByClientId' has a complexity of 1. Maximum allowed is 0.",
+        "line": 21,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 21,
+        "endColumn": 19
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'findById' has a complexity of 1. Maximum allowed is 0.",
+        "line": 23,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 23,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'create' has a complexity of 1. Maximum allowed is 0.",
+        "line": 24,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 24,
+        "endColumn": 11
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'update' has a complexity of 1. Maximum allowed is 0.",
+        "line": 29,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 29,
+        "endColumn": 11
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'changeStatus' has a complexity of 1. Maximum allowed is 0.",
+        "line": 31,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 31,
+        "endColumn": 17
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'assign' has a complexity of 1. Maximum allowed is 0.",
+        "line": 38,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 38,
+        "endColumn": 11
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 6. Maximum allowed is 0.",
+        "line": 39,
+        "column": 36,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 39,
+        "endColumn": 38
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'assignments' has a complexity of 1. Maximum allowed is 0.",
+        "line": 54,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 54,
+        "endColumn": 16
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'delete' has a complexity of 1. Maximum allowed is 0.",
+        "line": 64,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 64,
+        "endColumn": 11
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'history' has a complexity of 1. Maximum allowed is 0.",
+        "line": 65,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 65,
+        "endColumn": 12
+      }
+    ]
+  },
+  {
+    "file": "backend/src/repositories/stats.repo.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'countByStatus' has a complexity of 1. Maximum allowed is 0.",
+        "line": 5,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 5,
+        "endColumn": 18
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 6,
+        "column": 36,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 6,
+        "endColumn": 38
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'categoriesWithCount' has a complexity of 1. Maximum allowed is 0.",
+        "line": 10,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 10,
+        "endColumn": 24
+      }
+    ]
+  },
+  {
+    "file": "backend/src/repositories/user.repo.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'findByEmail' has a complexity of 1. Maximum allowed is 0.",
+        "line": 5,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 5,
+        "endColumn": 16
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'findById' has a complexity of 1. Maximum allowed is 0.",
+        "line": 6,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 6,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'list' has a complexity of 1. Maximum allowed is 0.",
+        "line": 7,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 7,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'updateRole' has a complexity of 1. Maximum allowed is 0.",
+        "line": 17,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 17,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 3. Maximum allowed is 0.",
+        "line": 18,
+        "column": 36,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 18,
+        "endColumn": 38
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 24,
+        "column": 35,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 24,
+        "endColumn": 37
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 26,
+        "column": 75,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 26,
+        "endColumn": 77
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 27,
+        "column": 47,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 27,
+        "endColumn": 49
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 27,
+        "column": 83,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 27,
+        "endColumn": 85
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 30,
+        "column": 43,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 30,
+        "endColumn": 45
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'create' has a complexity of 1. Maximum allowed is 0.",
+        "line": 37,
+        "column": 3,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 37,
+        "endColumn": 11
+      }
+    ]
+  },
+  {
+    "file": "backend/src/routes/auth.routes.ts",
+    "messages": []
+  },
+  {
+    "file": "backend/src/routes/category.routes.ts",
+    "messages": []
+  },
+  {
+    "file": "backend/src/routes/geo.routes.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 11,
+        "column": 46,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 11,
+        "endColumn": 48
+      }
+    ]
+  },
+  {
+    "file": "backend/src/routes/index.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 2. Maximum allowed is 0.",
+        "line": 11,
+        "column": 44,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 11,
+        "endColumn": 46
+      }
+    ]
+  },
+  {
+    "file": "backend/src/routes/report.routes.ts",
+    "messages": []
+  },
+  {
+    "file": "backend/src/routes/stats.routes.ts",
+    "messages": []
+  },
+  {
+    "file": "backend/src/routes/user.routes.ts",
+    "messages": []
+  },
+  {
+    "file": "backend/src/server.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async function 'cleanup' has a complexity of 3. Maximum allowed is 0.",
+        "line": 8,
+        "column": 1,
+        "nodeType": "FunctionDeclaration",
+        "messageId": "complex",
+        "endLine": 8,
+        "endColumn": 23
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 17,
+        "column": 40,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 17,
+        "endColumn": 42
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Function 'shutdown' has a complexity of 2. Maximum allowed is 0.",
+        "line": 23,
+        "column": 1,
+        "nodeType": "FunctionDeclaration",
+        "messageId": "complex",
+        "endLine": 23,
+        "endColumn": 18
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 28,
+        "column": 17,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 28,
+        "endColumn": 19
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0.",
+        "line": 29,
+        "column": 22,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 29,
+        "endColumn": 24
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 33,
+        "column": 18,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 33,
+        "endColumn": 20
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0.",
+        "line": 34,
+        "column": 19,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 34,
+        "endColumn": 21
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 38,
+        "column": 26,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 38,
+        "endColumn": 28
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 39,
+        "column": 25,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 39,
+        "endColumn": 27
+      }
+    ]
+  },
+  {
+    "file": "backend/src/services/auth.service.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 16,
+        "column": 45,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 16,
+        "endColumn": 47
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async function 'issueTokens' has a complexity of 2. Maximum allowed is 0.",
+        "line": 20,
+        "column": 1,
+        "nodeType": "FunctionDeclaration",
+        "messageId": "complex",
+        "endLine": 20,
+        "endColumn": 27
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'register' has a complexity of 2. Maximum allowed is 0.",
+        "line": 39,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 39,
+        "endColumn": 17
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'login' has a complexity of 5. Maximum allowed is 0.",
+        "line": 50,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 50,
+        "endColumn": 14
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'refresh' has a complexity of 5. Maximum allowed is 0.",
+        "line": 60,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 60,
+        "endColumn": 16
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 75,
+        "column": 55,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 75,
+        "endColumn": 57
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'logout' has a complexity of 2. Maximum allowed is 0.",
+        "line": 83,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 83,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'cleanupExpiredTokens' has a complexity of 1. Maximum allowed is 0.",
+        "line": 88,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 88,
+        "endColumn": 29
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'me' has a complexity of 2. Maximum allowed is 0.",
+        "line": 92,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 92,
+        "endColumn": 11
+      }
+    ]
+  },
+  {
+    "file": "backend/src/services/category.service.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 5,
+        "column": 60,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 5,
+        "endColumn": 62
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'list' has a complexity of 1. Maximum allowed is 0.",
+        "line": 8,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 8,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'create' has a complexity of 2. Maximum allowed is 0.",
+        "line": 10,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 10,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'update' has a complexity of 4. Maximum allowed is 0.",
+        "line": 15,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 15,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'remove' has a complexity of 3. Maximum allowed is 0.",
+        "line": 22,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 22,
+        "endColumn": 15
+      }
+    ]
+  },
+  {
+    "file": "backend/src/services/comment.service.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 8,
+        "column": 36,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 8,
+        "endColumn": 38
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async function 'assertReport' has a complexity of 2. Maximum allowed is 0.",
+        "line": 12,
+        "column": 1,
+        "nodeType": "FunctionDeclaration",
+        "messageId": "complex",
+        "endLine": 12,
+        "endColumn": 28
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'list' has a complexity of 1. Maximum allowed is 0.",
+        "line": 17,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 17,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'create' has a complexity of 1. Maximum allowed is 0.",
+        "line": 23,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 23,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'remove' has a complexity of 4. Maximum allowed is 0.",
+        "line": 28,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 28,
+        "endColumn": 15
+      }
+    ]
+  },
+  {
+    "file": "backend/src/services/report.service.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 15,
+        "column": 54,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 15,
+        "endColumn": 56
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async function 'getOrThrow' has a complexity of 2. Maximum allowed is 0.",
+        "line": 22,
+        "column": 1,
+        "nodeType": "FunctionDeclaration",
+        "messageId": "complex",
+        "endLine": 22,
+        "endColumn": 26
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Function 'assertCanModify' has a complexity of 3. Maximum allowed is 0.",
+        "line": 28,
+        "column": 1,
+        "nodeType": "FunctionDeclaration",
+        "messageId": "complex",
+        "endLine": 28,
+        "endColumn": 25
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Function 'buildWhere' has a complexity of 4. Maximum allowed is 0.",
+        "line": 32,
+        "column": 1,
+        "nodeType": "FunctionDeclaration",
+        "messageId": "complex",
+        "endLine": 32,
+        "endColumn": 20
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'list' has a complexity of 1. Maximum allowed is 0.",
+        "line": 46,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 46,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'map' has a complexity of 1. Maximum allowed is 0.",
+        "line": 53,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 53,
+        "endColumn": 12
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'get' has a complexity of 1. Maximum allowed is 0.",
+        "line": 59,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 59,
+        "endColumn": 12
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'create' has a complexity of 6. Maximum allowed is 0.",
+        "line": 61,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 61,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'update' has a complexity of 5. Maximum allowed is 0.",
+        "line": 75,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 75,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'changeStatus' has a complexity of 9. Maximum allowed is 0.",
+        "line": 87,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 87,
+        "endColumn": 21
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'assign' has a complexity of 7. Maximum allowed is 0.",
+        "line": 103,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 103,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'remove' has a complexity of 1. Maximum allowed is 0.",
+        "line": 115,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 115,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'assignments' has a complexity of 1. Maximum allowed is 0.",
+        "line": 122,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 122,
+        "endColumn": 20
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 124,
+        "column": 55,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 124,
+        "endColumn": 57
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'history' has a complexity of 3. Maximum allowed is 0.",
+        "line": 130,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 130,
+        "endColumn": 16
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 135,
+        "column": 51,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 135,
+        "endColumn": 53
+      }
+    ]
+  },
+  {
+    "file": "backend/src/services/stats.service.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'reportsByStatus' has a complexity of 2. Maximum allowed is 0.",
+        "line": 5,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 5,
+        "endColumn": 24
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 9,
+        "column": 59,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 9,
+        "endColumn": 61
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'reportsByCategory' has a complexity of 1. Maximum allowed is 0.",
+        "line": 12,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 12,
+        "endColumn": 26
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 14,
+        "column": 25,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 14,
+        "endColumn": 27
+      }
+    ]
+  },
+  {
+    "file": "backend/src/services/token.service.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 8,
+        "column": 61,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 8,
+        "endColumn": 63
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 14,
+        "column": 65,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 14,
+        "endColumn": 67
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 18,
+        "column": 40,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 18,
+        "endColumn": 42
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 19,
+        "column": 42,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 19,
+        "endColumn": 44
+      }
+    ]
+  },
+  {
+    "file": "backend/src/services/user.service.ts",
+    "messages": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'list' has a complexity of 2. Maximum allowed is 0.",
+        "line": 9,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 9,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async method 'updateRole' has a complexity of 4. Maximum allowed is 0.",
+        "line": 25,
+        "column": 3,
+        "nodeType": "FunctionExpression",
+        "messageId": "complex",
+        "endLine": 25,
+        "endColumn": 19
+      }
+    ]
+  }
+]

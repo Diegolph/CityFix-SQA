@@ -1,0 +1,32 @@
+flowchart TD
+  S["S: Abrir archivo y leer hasta 12 bytes (L15)"]
+  D1{"D1: MIME JPEG (L19)"}
+  D2{"D2: byte 0 igual FF (&& izquierdo) (L19)"}
+  D3{"D3: byte 1 igual D8 (&& izquierdo) (L19)"}
+  JPEG["JPEG: Retornar comparación byte 2 con FF (L19)"]
+  D4{"D4: MIME PNG (L20)"}
+  PNG["PNG: Retornar igualdad de firma PNG (8 bytes) (L20)"]
+  D5{"D5: MIME WebP (L21)"}
+  D6{"D6: bytes 0 a 3 son RIFF (&& izquierdo) (L21)"}
+  WEBP["WEBP: Retornar igualdad bytes 8 a 11 con WEBP (L21)"]
+  FALSE["FALSE: Retornar false (L19)"]
+  CLOSE["CLOSE: finally: await fh.close() (L24)"]
+  X["X: Salida con booleano (L26)"]
+  S --> D1
+  D1 -->|Sí| D2
+  D1 -->|No| D4
+  D2 -->|Sí| D3
+  D2 -->|No| FALSE
+  D3 -->|Sí| JPEG
+  D3 -->|No| FALSE
+  JPEG --> CLOSE
+  D4 -->|Sí| PNG
+  D4 -->|No| D5
+  PNG --> CLOSE
+  D5 -->|Sí| D6
+  D5 -->|No| FALSE
+  D6 -->|Sí| WEBP
+  D6 -->|No| FALSE
+  WEBP --> CLOSE
+  FALSE --> CLOSE
+  CLOSE --> X

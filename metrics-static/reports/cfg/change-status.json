@@ -1,0 +1,3657 @@
+{
+  "name": "reportService.changeStatus",
+  "file": "backend/src/services/report.service.ts",
+  "sourceHash": "dc9bede17085312b6722174b1c2d2c90faf87250ebff46904d830437f8cc2be0",
+  "N": 17,
+  "E": 24,
+  "P": 1,
+  "vg": 9,
+  "predicates": 8,
+  "nodes": [
+    {
+      "id": "S",
+      "label": "Entrada y await getOrThrow(id)",
+      "line": 88,
+      "next": "D1"
+    },
+    {
+      "id": "D1",
+      "label": "Actor es OPERATOR (&& izquierdo)",
+      "line": 90,
+      "yes": "D2",
+      "no": "D4"
+    },
+    {
+      "id": "D2",
+      "label": "assignee presente (?.id)",
+      "line": 90,
+      "yes": "ID",
+      "no": "NO_ID"
+    },
+    {
+      "id": "ID",
+      "label": "Leer assignee.id",
+      "line": 90,
+      "next": "D3"
+    },
+    {
+      "id": "NO_ID",
+      "label": "Valor assignee.id = undefined",
+      "line": 90,
+      "next": "D3"
+    },
+    {
+      "id": "D3",
+      "label": "assignee.id distinto de actor.id",
+      "line": 90,
+      "yes": "FORBIDDEN",
+      "no": "D4"
+    },
+    {
+      "id": "FORBIDDEN",
+      "label": "Lanzar AppError 403",
+      "line": 91,
+      "next": "X"
+    },
+    {
+      "id": "D4",
+      "label": "Estado actual igual al solicitado",
+      "line": 93,
+      "yes": "SAME",
+      "no": "D5"
+    },
+    {
+      "id": "SAME",
+      "label": "Lanzar 400: mismo estado",
+      "line": 93,
+      "next": "X"
+    },
+    {
+      "id": "D5",
+      "label": "Destino ASSIGNED (&& izquierdo)",
+      "line": 94,
+      "yes": "D6",
+      "no": "D7"
+    },
+    {
+      "id": "D6",
+      "label": "Sin responsable (!assignee)",
+      "line": 94,
+      "yes": "NEED",
+      "no": "D7"
+    },
+    {
+      "id": "NEED",
+      "label": "Lanzar 400: falta responsable",
+      "line": 95,
+      "next": "X"
+    },
+    {
+      "id": "D7",
+      "label": "Destino OPEN (&& izquierdo)",
+      "line": 97,
+      "yes": "D8",
+      "no": "SAVE"
+    },
+    {
+      "id": "D8",
+      "label": "Responsable presente",
+      "line": 97,
+      "yes": "REMOVE",
+      "no": "SAVE"
+    },
+    {
+      "id": "REMOVE",
+      "label": "Lanzar 400: quitar responsable",
+      "line": 98,
+      "next": "X"
+    },
+    {
+      "id": "SAVE",
+      "label": "await repo.changeStatus y toReportDto",
+      "line": 100,
+      "next": "X"
+    },
+    {
+      "id": "X",
+      "label": "Salida normal o excepción explícita",
+      "line": 101,
+      "next": null
+    }
+  ],
+  "edges": [
+    {
+      "from": "S",
+      "to": "D1",
+      "label": ""
+    },
+    {
+      "from": "D1",
+      "to": "D2",
+      "label": "Sí"
+    },
+    {
+      "from": "D1",
+      "to": "D4",
+      "label": "No"
+    },
+    {
+      "from": "D2",
+      "to": "ID",
+      "label": "Sí"
+    },
+    {
+      "from": "D2",
+      "to": "NO_ID",
+      "label": "No"
+    },
+    {
+      "from": "ID",
+      "to": "D3",
+      "label": ""
+    },
+    {
+      "from": "NO_ID",
+      "to": "D3",
+      "label": ""
+    },
+    {
+      "from": "D3",
+      "to": "FORBIDDEN",
+      "label": "Sí"
+    },
+    {
+      "from": "D3",
+      "to": "D4",
+      "label": "No"
+    },
+    {
+      "from": "FORBIDDEN",
+      "to": "X",
+      "label": ""
+    },
+    {
+      "from": "D4",
+      "to": "SAME",
+      "label": "Sí"
+    },
+    {
+      "from": "D4",
+      "to": "D5",
+      "label": "No"
+    },
+    {
+      "from": "SAME",
+      "to": "X",
+      "label": ""
+    },
+    {
+      "from": "D5",
+      "to": "D6",
+      "label": "Sí"
+    },
+    {
+      "from": "D5",
+      "to": "D7",
+      "label": "No"
+    },
+    {
+      "from": "D6",
+      "to": "NEED",
+      "label": "Sí"
+    },
+    {
+      "from": "D6",
+      "to": "D7",
+      "label": "No"
+    },
+    {
+      "from": "NEED",
+      "to": "X",
+      "label": ""
+    },
+    {
+      "from": "D7",
+      "to": "D8",
+      "label": "Sí"
+    },
+    {
+      "from": "D7",
+      "to": "SAVE",
+      "label": "No"
+    },
+    {
+      "from": "D8",
+      "to": "REMOVE",
+      "label": "Sí"
+    },
+    {
+      "from": "D8",
+      "to": "SAVE",
+      "label": "No"
+    },
+    {
+      "from": "REMOVE",
+      "to": "X",
+      "label": ""
+    },
+    {
+      "from": "SAVE",
+      "to": "X",
+      "label": ""
+    }
+  ],
+  "candidateCount": 120,
+  "distinctRoutes": 12,
+  "selectedRank": 9,
+  "coveredEdges": 24,
+  "basis": [
+    {
+      "id": "change-status-01",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "OPEN",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "SAME",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=Sí"
+      ],
+      "expected": "throw 400 same"
+    },
+    {
+      "id": "change-status-02",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "OPEN",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "NEED",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=Sí",
+        "D6=Sí"
+      ],
+      "expected": "throw 400 need assignee"
+    },
+    {
+      "id": "change-status-03",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "OPEN",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-06",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "IN_PROGRESS",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=Sí",
+        "D8=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-21",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "ASSIGNED",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "REMOVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=Sí",
+        "D8=Sí"
+      ],
+      "expected": "throw 400 remove assignee"
+    },
+    {
+      "id": "change-status-27",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "IN_PROGRESS",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=Sí",
+        "D6=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-61",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "OPEN",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "NO_ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-81",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "ASSIGNED",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "REMOVE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No",
+        "D4=No",
+        "D5=No",
+        "D7=Sí",
+        "D8=Sí"
+      ],
+      "expected": "throw 400 remove assignee"
+    },
+    {
+      "id": "change-status-101",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "ASSIGNED",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    }
+  ],
+  "cases": [
+    {
+      "id": "change-status-01",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "OPEN",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "SAME",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=Sí"
+      ],
+      "expected": "throw 400 same"
+    },
+    {
+      "id": "change-status-02",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "OPEN",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "NEED",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=Sí",
+        "D6=Sí"
+      ],
+      "expected": "throw 400 need assignee"
+    },
+    {
+      "id": "change-status-03",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "OPEN",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-04",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "OPEN",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-05",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "OPEN",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-06",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "IN_PROGRESS",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=Sí",
+        "D8=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-07",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "IN_PROGRESS",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "NEED",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=Sí",
+        "D6=Sí"
+      ],
+      "expected": "throw 400 need assignee"
+    },
+    {
+      "id": "change-status-08",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "IN_PROGRESS",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "SAME",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=Sí"
+      ],
+      "expected": "throw 400 same"
+    },
+    {
+      "id": "change-status-09",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "IN_PROGRESS",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-10",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "IN_PROGRESS",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-11",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "RESOLVED",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=Sí",
+        "D8=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-12",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "RESOLVED",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "NEED",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=Sí",
+        "D6=Sí"
+      ],
+      "expected": "throw 400 need assignee"
+    },
+    {
+      "id": "change-status-13",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "RESOLVED",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-14",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "RESOLVED",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "SAME",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=Sí"
+      ],
+      "expected": "throw 400 same"
+    },
+    {
+      "id": "change-status-15",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "RESOLVED",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-16",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "REJECTED",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=Sí",
+        "D8=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-17",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "REJECTED",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "NEED",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=Sí",
+        "D6=Sí"
+      ],
+      "expected": "throw 400 need assignee"
+    },
+    {
+      "id": "change-status-18",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "REJECTED",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-19",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "REJECTED",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-20",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "REJECTED",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "SAME",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=Sí"
+      ],
+      "expected": "throw 400 same"
+    },
+    {
+      "id": "change-status-21",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "ASSIGNED",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "REMOVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=Sí",
+        "D8=Sí"
+      ],
+      "expected": "throw 400 remove assignee"
+    },
+    {
+      "id": "change-status-22",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "ASSIGNED",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "SAME",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=Sí"
+      ],
+      "expected": "throw 400 same"
+    },
+    {
+      "id": "change-status-23",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "ASSIGNED",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-24",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "ASSIGNED",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-25",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "ASSIGNED",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-26",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "IN_PROGRESS",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "REMOVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=Sí",
+        "D8=Sí"
+      ],
+      "expected": "throw 400 remove assignee"
+    },
+    {
+      "id": "change-status-27",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "IN_PROGRESS",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=Sí",
+        "D6=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-28",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "IN_PROGRESS",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "SAME",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=Sí"
+      ],
+      "expected": "throw 400 same"
+    },
+    {
+      "id": "change-status-29",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "IN_PROGRESS",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-30",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "IN_PROGRESS",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-31",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "RESOLVED",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "REMOVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=Sí",
+        "D8=Sí"
+      ],
+      "expected": "throw 400 remove assignee"
+    },
+    {
+      "id": "change-status-32",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "RESOLVED",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=Sí",
+        "D6=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-33",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "RESOLVED",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-34",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "RESOLVED",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "SAME",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=Sí"
+      ],
+      "expected": "throw 400 same"
+    },
+    {
+      "id": "change-status-35",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "RESOLVED",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-36",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "REJECTED",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "REMOVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=Sí",
+        "D8=Sí"
+      ],
+      "expected": "throw 400 remove assignee"
+    },
+    {
+      "id": "change-status-37",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "REJECTED",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=Sí",
+        "D6=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-38",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "REJECTED",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-39",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "REJECTED",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-40",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "REJECTED",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "SAME",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=Sí"
+      ],
+      "expected": "throw 400 same"
+    },
+    {
+      "id": "change-status-41",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "ASSIGNED",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "REMOVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=Sí",
+        "D8=Sí"
+      ],
+      "expected": "throw 400 remove assignee"
+    },
+    {
+      "id": "change-status-42",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "ASSIGNED",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "SAME",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=Sí"
+      ],
+      "expected": "throw 400 same"
+    },
+    {
+      "id": "change-status-43",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "ASSIGNED",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-44",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "ASSIGNED",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-45",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "ASSIGNED",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-46",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "IN_PROGRESS",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "REMOVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=Sí",
+        "D8=Sí"
+      ],
+      "expected": "throw 400 remove assignee"
+    },
+    {
+      "id": "change-status-47",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "IN_PROGRESS",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=Sí",
+        "D6=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-48",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "IN_PROGRESS",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "SAME",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=Sí"
+      ],
+      "expected": "throw 400 same"
+    },
+    {
+      "id": "change-status-49",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "IN_PROGRESS",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-50",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "IN_PROGRESS",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-51",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "RESOLVED",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "REMOVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=Sí",
+        "D8=Sí"
+      ],
+      "expected": "throw 400 remove assignee"
+    },
+    {
+      "id": "change-status-52",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "RESOLVED",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=Sí",
+        "D6=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-53",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "RESOLVED",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-54",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "RESOLVED",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "SAME",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=Sí"
+      ],
+      "expected": "throw 400 same"
+    },
+    {
+      "id": "change-status-55",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "RESOLVED",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-56",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "REJECTED",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "REMOVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=Sí",
+        "D8=Sí"
+      ],
+      "expected": "throw 400 remove assignee"
+    },
+    {
+      "id": "change-status-57",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "REJECTED",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=Sí",
+        "D6=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-58",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "REJECTED",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-59",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "REJECTED",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-60",
+      "input": {
+        "role": "ADMIN",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "REJECTED",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D4",
+        "SAME",
+        "X"
+      ],
+      "branches": [
+        "D1=No",
+        "D4=Sí"
+      ],
+      "expected": "throw 400 same"
+    },
+    {
+      "id": "change-status-61",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "OPEN",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "NO_ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-62",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "OPEN",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "NO_ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-63",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "OPEN",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "NO_ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-64",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "OPEN",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "NO_ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-65",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "OPEN",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "NO_ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-66",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "IN_PROGRESS",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "NO_ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-67",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "IN_PROGRESS",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "NO_ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-68",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "IN_PROGRESS",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "NO_ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-69",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "IN_PROGRESS",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "NO_ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-70",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "IN_PROGRESS",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "NO_ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-71",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "RESOLVED",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "NO_ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-72",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "RESOLVED",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "NO_ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-73",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "RESOLVED",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "NO_ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-74",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "RESOLVED",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "NO_ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-75",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "RESOLVED",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "NO_ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-76",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "REJECTED",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "NO_ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-77",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "REJECTED",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "NO_ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-78",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "REJECTED",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "NO_ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-79",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "REJECTED",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "NO_ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-80",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": null,
+        "current": "REJECTED",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "NO_ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=No",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-81",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "ASSIGNED",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "REMOVE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No",
+        "D4=No",
+        "D5=No",
+        "D7=Sí",
+        "D8=Sí"
+      ],
+      "expected": "throw 400 remove assignee"
+    },
+    {
+      "id": "change-status-82",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "ASSIGNED",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "D4",
+        "SAME",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No",
+        "D4=Sí"
+      ],
+      "expected": "throw 400 same"
+    },
+    {
+      "id": "change-status-83",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "ASSIGNED",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-84",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "ASSIGNED",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-85",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "ASSIGNED",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-86",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "IN_PROGRESS",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "REMOVE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No",
+        "D4=No",
+        "D5=No",
+        "D7=Sí",
+        "D8=Sí"
+      ],
+      "expected": "throw 400 remove assignee"
+    },
+    {
+      "id": "change-status-87",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "IN_PROGRESS",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No",
+        "D4=No",
+        "D5=Sí",
+        "D6=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-88",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "IN_PROGRESS",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "D4",
+        "SAME",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No",
+        "D4=Sí"
+      ],
+      "expected": "throw 400 same"
+    },
+    {
+      "id": "change-status-89",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "IN_PROGRESS",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-90",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "IN_PROGRESS",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-91",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "RESOLVED",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "REMOVE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No",
+        "D4=No",
+        "D5=No",
+        "D7=Sí",
+        "D8=Sí"
+      ],
+      "expected": "throw 400 remove assignee"
+    },
+    {
+      "id": "change-status-92",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "RESOLVED",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No",
+        "D4=No",
+        "D5=Sí",
+        "D6=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-93",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "RESOLVED",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-94",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "RESOLVED",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "D4",
+        "SAME",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No",
+        "D4=Sí"
+      ],
+      "expected": "throw 400 same"
+    },
+    {
+      "id": "change-status-95",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "RESOLVED",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-96",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "REJECTED",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "REMOVE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No",
+        "D4=No",
+        "D5=No",
+        "D7=Sí",
+        "D8=Sí"
+      ],
+      "expected": "throw 400 remove assignee"
+    },
+    {
+      "id": "change-status-97",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "REJECTED",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No",
+        "D4=No",
+        "D5=Sí",
+        "D6=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-98",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "REJECTED",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-99",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "REJECTED",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "D4",
+        "D5",
+        "D7",
+        "SAVE",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No",
+        "D4=No",
+        "D5=No",
+        "D7=No"
+      ],
+      "expected": "DTO actualizado; HTTP 200 desde controlador"
+    },
+    {
+      "id": "change-status-100",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "actor-1",
+        "current": "REJECTED",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "D4",
+        "SAME",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=No",
+        "D4=Sí"
+      ],
+      "expected": "throw 400 same"
+    },
+    {
+      "id": "change-status-101",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "ASSIGNED",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-102",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "ASSIGNED",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-103",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "ASSIGNED",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-104",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "ASSIGNED",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-105",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "ASSIGNED",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-106",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "IN_PROGRESS",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-107",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "IN_PROGRESS",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-108",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "IN_PROGRESS",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-109",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "IN_PROGRESS",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-110",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "IN_PROGRESS",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-111",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "RESOLVED",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-112",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "RESOLVED",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-113",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "RESOLVED",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-114",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "RESOLVED",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-115",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "RESOLVED",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-116",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "REJECTED",
+        "target": "OPEN"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-117",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "REJECTED",
+        "target": "ASSIGNED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-118",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "REJECTED",
+        "target": "IN_PROGRESS"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-119",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "REJECTED",
+        "target": "RESOLVED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    },
+    {
+      "id": "change-status-120",
+      "input": {
+        "role": "OPERATOR",
+        "actor": "actor-1",
+        "assignee": "other-2",
+        "current": "REJECTED",
+        "target": "REJECTED"
+      },
+      "route": [
+        "S",
+        "D1",
+        "D2",
+        "ID",
+        "D3",
+        "FORBIDDEN",
+        "X"
+      ],
+      "branches": [
+        "D1=Sí",
+        "D2=Sí",
+        "D3=Sí"
+      ],
+      "expected": "throw 403"
+    }
+  ]
+}

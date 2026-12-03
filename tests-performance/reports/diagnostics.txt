@@ -1,0 +1,115 @@
+DO
+Timing is on.
+                                         version                                          
+------------------------------------------------------------------------------------------
+ PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+(1 row)
+
+Time: 0.293 ms
+ database_size 
+---------------
+ 106 MB
+(1 row)
+
+Time: 1.736 ms
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=5237.26..5237.27 rows=1 width=8) (actual time=151.200..151.201 rows=1 loops=1)
+   Buffers: shared hit=4462
+   ->  Seq Scan on "Report"  (cost=0.00..5212.00 rows=10105 width=0) (actual time=0.054..150.741 rows=10000 loops=1)
+         Filter: ((title ~~* '%bache%'::text) OR (description ~~* '%bache%'::text))
+         Rows Removed by Filter: 40000
+         Buffers: shared hit=4462
+ Planning:
+   Buffers: shared hit=158
+ Planning Time: 2.115 ms
+ Execution Time: 151.310 ms
+(10 rows)
+
+Time: 157.378 ms
+                                                                QUERY PLAN                                                                 
+-------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=12314.82..12314.87 rows=20 width=734) (actual time=212.303..212.311 rows=20 loops=1)
+   Buffers: shared hit=7799
+   ->  Sort  (cost=12314.82..12340.08 rows=10105 width=734) (actual time=212.301..212.308 rows=20 loops=1)
+         Sort Key: r."createdAt" DESC
+         Sort Method: top-N heapsort  Memory: 59kB
+         Buffers: shared hit=7799
+         ->  Hash Right Join  (cost=10922.31..12045.93 rows=10105 width=734) (actual time=189.957..208.689 rows=10000 loops=1)
+               Hash Cond: ("Comment"."reportId" = r.id)
+               Buffers: shared hit=7796
+               ->  HashAggregate  (cost=5584.00..6080.62 rows=49662 width=45) (actual time=38.545..47.298 rows=50000 loops=1)
+                     Group Key: "Comment"."reportId"
+                     Batches: 1  Memory Usage: 6417kB
+                     Buffers: shared hit=3334
+                     ->  Seq Scan on "Comment"  (cost=0.00..4834.00 rows=150000 width=37) (actual time=0.017..7.235 rows=150000 loops=1)
+                           Buffers: shared hit=3334
+               ->  Hash  (cost=5212.00..5212.00 rows=10105 width=726) (actual time=151.350..151.351 rows=10000 loops=1)
+                     Buckets: 16384  Batches: 1  Memory Usage: 6689kB
+                     Buffers: shared hit=4462
+                     ->  Seq Scan on "Report" r  (cost=0.00..5212.00 rows=10105 width=726) (actual time=0.044..144.864 rows=10000 loops=1)
+                           Filter: ((title ~~* '%bache%'::text) OR (description ~~* '%bache%'::text))
+                           Rows Removed by Filter: 40000
+                           Buffers: shared hit=4462
+ Planning:
+   Buffers: shared hit=127
+ Planning Time: 1.922 ms
+ Execution Time: 214.180 ms
+(26 rows)
+
+Time: 218.063 ms
+                                                                         QUERY PLAN                                                                         
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=14065.31..14181.98 rows=1000 width=734) (actual time=277.762..282.306 rows=1000 loops=1)
+   Buffers: shared hit=14590
+   ->  Gather Merge  (cost=14065.31..18926.68 rows=41666 width=734) (actual time=277.759..282.253 rows=1000 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=14590
+         ->  Sort  (cost=13065.29..13117.37 rows=20833 width=734) (actual time=273.843..273.891 rows=379 loops=3)
+               Sort Key: r.status, r."createdAt" DESC
+               Sort Method: top-N heapsort  Memory: 1731kB
+               Buffers: shared hit=14590
+               Worker 0:  Sort Method: top-N heapsort  Memory: 1742kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 1751kB
+               ->  Hash Left Join  (cost=7198.01..11923.03 rows=20833 width=734) (actual time=180.983..215.991 rows=16667 loops=3)
+                     Hash Cond: (r.id = c."reportId")
+                     Buffers: shared hit=14470
+                     ->  Parallel Seq Scan on "Report" r  (cost=0.00..4670.33 rows=20833 width=726) (actual time=0.008..5.877 rows=16667 loops=3)
+                           Filter: ((latitude IS NOT NULL) AND (longitude IS NOT NULL))
+                           Buffers: shared hit=4462
+                     ->  Hash  (cost=6577.24..6577.24 rows=49662 width=45) (actual time=180.779..180.781 rows=50000 loops=3)
+                           Buckets: 65536  Batches: 1  Memory Usage: 4272kB
+                           Buffers: shared hit=10002
+                           ->  Subquery Scan on c  (cost=5584.00..6577.24 rows=49662 width=45) (actual time=88.720..145.432 rows=50000 loops=3)
+                                 Buffers: shared hit=10002
+                                 ->  HashAggregate  (cost=5584.00..6080.62 rows=49662 width=45) (actual time=88.719..119.990 rows=50000 loops=3)
+                                       Group Key: "Comment"."reportId"
+                                       Batches: 1  Memory Usage: 6417kB
+                                       Buffers: shared hit=10002
+                                       Worker 0:  Batches: 1  Memory Usage: 6417kB
+                                       Worker 1:  Batches: 1  Memory Usage: 6417kB
+                                       ->  Seq Scan on "Comment"  (cost=0.00..4834.00 rows=150000 width=37) (actual time=0.014..21.760 rows=150000 loops=3)
+                                             Buffers: shared hit=10002
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.169 ms
+ Execution Time: 284.082 ms
+(35 rows)
+
+Time: 285.408 ms
+          indexname           |                                                  indexdef                                                  
+------------------------------+------------------------------------------------------------------------------------------------------------
+ Comment_pkey                 | CREATE UNIQUE INDEX "Comment_pkey" ON public."Comment" USING btree (id)
+ Comment_reportId_idx         | CREATE INDEX "Comment_reportId_idx" ON public."Comment" USING btree ("reportId")
+ Report_assigneeId_idx        | CREATE INDEX "Report_assigneeId_idx" ON public."Report" USING btree ("assigneeId")
+ Report_authorId_clientId_key | CREATE UNIQUE INDEX "Report_authorId_clientId_key" ON public."Report" USING btree ("authorId", "clientId")
+ Report_authorId_idx          | CREATE INDEX "Report_authorId_idx" ON public."Report" USING btree ("authorId")
+ Report_categoryId_idx        | CREATE INDEX "Report_categoryId_idx" ON public."Report" USING btree ("categoryId")
+ Report_createdAt_idx         | CREATE INDEX "Report_createdAt_idx" ON public."Report" USING btree ("createdAt")
+ Report_pkey                  | CREATE UNIQUE INDEX "Report_pkey" ON public."Report" USING btree (id)
+ Report_status_idx            | CREATE INDEX "Report_status_idx" ON public."Report" USING btree (status)
+ Report_updatedAt_idx         | CREATE INDEX "Report_updatedAt_idx" ON public."Report" USING btree ("updatedAt")
+(10 rows)
+
+Time: 7.898 ms

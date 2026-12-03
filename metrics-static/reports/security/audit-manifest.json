@@ -1,0 +1,137 @@
+{
+  "node": "v24.22.3",
+  "scopes": [
+    {
+      "id": "monorepo-all",
+      "at": "2026-12-02T22:22:59.610Z",
+      "scope": "Monorepo instalado backend/shared/web, dependencias de ejecución y desarrollo; excluye mobile y herramientas aisladas SQA",
+      "command": "npm audit --json",
+      "exitCode": 1,
+      "metadata": {
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 7,
+          "high": 7,
+          "critical": 4,
+          "total": 18
+        },
+        "dependencies": {
+          "prod": 183,
+          "dev": 428,
+          "optional": 77,
+          "peer": 8,
+          "peerOptional": 0,
+          "total": 637
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "monorepo-prod",
+      "at": "2026-12-02T22:23:02.128Z",
+      "scope": "Monorepo backend/shared/web, omite dependencias de desarrollo",
+      "command": "npm audit --json --omit=dev",
+      "exitCode": 1,
+      "metadata": {
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 1,
+          "high": 6,
+          "critical": 0,
+          "total": 7
+        },
+        "dependencies": {
+          "prod": 183,
+          "dev": 428,
+          "optional": 77,
+          "peer": 8,
+          "peerOptional": 0,
+          "total": 637
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "backend-prod",
+      "at": "2026-12-02T22:23:04.617Z",
+      "scope": "Filtro npm workspace backend/shared, omite desarrollo; contrastar con árbol real",
+      "command": "npm audit --json --omit=dev --workspace @cityfix/backend --workspace @cityfix/shared",
+      "exitCode": 1,
+      "metadata": {
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 5,
+          "critical": 0,
+          "total": 5
+        },
+        "dependencies": {
+          "prod": 183,
+          "dev": 428,
+          "optional": 77,
+          "peer": 8,
+          "peerOptional": 0,
+          "total": 637
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "functional-tools",
+      "at": "2026-12-02T22:23:08.560Z",
+      "scope": "Herramientas aisladas: Newman y dependencias; no forman parte del producto desplegado",
+      "command": "npm audit --json",
+      "exitCode": 1,
+      "metadata": {
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 6,
+          "high": 12,
+          "critical": 1,
+          "total": 19
+        },
+        "dependencies": {
+          "prod": 1,
+          "dev": 148,
+          "optional": 2,
+          "peer": 0,
+          "peerOptional": 0,
+          "total": 148
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "static-tools",
+      "at": "2026-12-02T22:23:10.016Z",
+      "scope": "Herramientas aisladas: SonarJS/jscpd y dependencias; no forman parte del producto desplegado",
+      "command": "npm audit --json",
+      "exitCode": 0,
+      "metadata": {
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 0,
+          "critical": 0,
+          "total": 0
+        },
+        "dependencies": {
+          "prod": 1,
+          "dev": 103,
+          "optional": 8,
+          "peer": 73,
+          "peerOptional": 0,
+          "total": 103
+        }
+      },
+      "error": null
+    }
+  ],
+  "treeExitCode": 0,
+  "warning": "No sumar conteos entre alcances solapados. Son avisos del registro, no explotación confirmada."
+}

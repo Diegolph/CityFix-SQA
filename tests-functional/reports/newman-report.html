@@ -1,0 +1,93 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>CityFix — contratos API SQA</title><style>body{font:15px system-ui;margin:32px;color:#17233b}table{border-collapse:collapse;width:100%}td,th{padding:9px;border:1px solid #ccd3df;text-align:left;vertical-align:top}.fail{background:#ffe3e3}.pass{background:#f5fff8}h1{font-size:25px}small{color:#445}</style><h1>CityFix: resultados Postman</h1><p>2026-12-02T21:51:03.882Z · Node v24.22.3 · Newman 6.2.3</p><p><b>91/92 requests sin aserciones fallidas; 390/393 aserciones aprobadas.</b></p><p>Smoke 6/6. Un hallazgo de autenticación explica las tres aserciones fallidas. No se ajustaron expectativas para ocultarlo.</p><p><small>Datos de prueba en BD aislada. Sin tokens de sesión en este reporte. Visitar una ruta no demuestra todas sus combinaciones.</small></p><table><thead><tr><th>Caso</th><th>Operación</th><th>HTTP esperado</th><th>HTTP real</th><th>Aserciones</th><th>Fallas</th></tr></thead><tbody><tr class="pass"><td>API-001 Health con BD</td><td>GET /health</td><td>200</td><td>200</td><td>3/3</td><td></td></tr>
+<tr class="pass"><td>API-002 GeoJSON público</td><td>GET /geo/municipalities</td><td>200</td><td>200</td><td>4/4</td><td></td></tr>
+<tr class="pass"><td>API-003 Lectura sin token</td><td>GET /reports</td><td>401</td><td>401</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-004 Token falsificado</td><td>GET /auth/me</td><td>401</td><td>401</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-005 Login administrador</td><td>POST /auth/login</td><td>200</td><td>200</td><td>4/4</td><td></td></tr>
+<tr class="pass"><td>API-006 Login operador</td><td>POST /auth/login</td><td>200</td><td>200</td><td>3/3</td><td></td></tr>
+<tr class="pass"><td>API-007 Registro ciudadano; no permite elegir ADMIN</td><td>POST /auth/register</td><td>201</td><td>201</td><td>4/4</td><td></td></tr>
+<tr class="pass"><td>API-008 Segundo ciudadano</td><td>POST /auth/register</td><td>201</td><td>201</td><td>3/3</td><td></td></tr>
+<tr class="pass"><td>API-009 Correo duplicado</td><td>POST /auth/register</td><td>409</td><td>409</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-010 Contraseña de siete caracteres</td><td>POST /auth/register</td><td>400</td><td>400</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-011 Email inválido</td><td>POST /auth/register</td><td>400</td><td>400</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-012 Credenciales incorrectas</td><td>POST /auth/login</td><td>401</td><td>401</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-013 JSON malformado</td><td>POST /auth/login</td><td>400</td><td>400</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-014 Identidad sin passwordHash</td><td>GET /auth/me</td><td>200</td><td>200</td><td>4/4</td><td></td></tr>
+<tr class="pass"><td>API-015 Token expirado</td><td>GET /auth/me</td><td>401</td><td>401</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-016 Ciudadano no administra categorías</td><td>POST /categories</td><td>403</td><td>403</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-017 Nombre corto</td><td>POST /categories</td><td>400</td><td>400</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-018 Crear categoría</td><td>POST /categories</td><td>201</td><td>201</td><td>3/3</td><td></td></tr>
+<tr class="pass"><td>API-019 Categoría duplicada</td><td>POST /categories</td><td>409</td><td>409</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-020 Listar categorías</td><td>GET /categories</td><td>200</td><td>200</td><td>4/4</td><td></td></tr>
+<tr class="pass"><td>API-021 Renombrar categoría</td><td>PUT /categories/{{categoryId}}</td><td>200</td><td>200</td><td>3/3</td><td></td></tr>
+<tr class="pass"><td>API-022 Categoría inexistente</td><td>PUT /categories/{{missingId}}</td><td>404</td><td>404</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-023 ADMIN no crea reportes ciudadanos</td><td>POST /reports</td><td>403</td><td>403</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-024 Título menor al mínimo</td><td>POST /reports</td><td>400</td><td>400</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-025 Título mayor al máximo</td><td>POST /reports</td><td>400</td><td>400</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-026 Coordenadas sin pareja</td><td>POST /reports</td><td>400</td><td>400</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-027 Latitud fuera de rango</td><td>POST /reports</td><td>400</td><td>400</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-028 Categoría inexistente</td><td>POST /reports</td><td>400</td><td>400</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-029 Subida de texto como PNG</td><td>POST /reports</td><td>400</td><td>400</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-030 Crear reporte geolocalizado con PNG válido</td><td>POST /reports</td><td>201</td><td>201</td><td>4/4</td><td></td></tr>
+<tr class="pass"><td>API-031 Reintento idempotente</td><td>POST /reports</td><td>201</td><td>201</td><td>4/4</td><td></td></tr>
+<tr class="pass"><td>API-032 Listado paginado y filtro</td><td>GET /reports?categoryId={{categoryId}}&amp;limit=1&amp;page=1</td><td>200</td><td>200</td><td>4/4</td><td></td></tr>
+<tr class="pass"><td>API-033 Página cero</td><td>GET /reports?page=0</td><td>400</td><td>400</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-034 Límite 101</td><td>GET /reports?limit=101</td><td>400</td><td>400</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-035 Mapa filtrado</td><td>GET /reports/map?categoryId={{categoryId}}</td><td>200</td><td>200</td><td>4/4</td><td></td></tr>
+<tr class="pass"><td>API-036 Consultar reporte</td><td>GET /reports/{{reportId}}</td><td>200</td><td>200</td><td>3/3</td><td></td></tr>
+<tr class="pass"><td>API-037 UUID inválido</td><td>GET /reports/no-uuid</td><td>400</td><td>400</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-038 Reporte inexistente</td><td>GET /reports/{{missingId}}</td><td>404</td><td>404</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-039 Ajeno no edita</td><td>PUT /reports/{{reportId}}</td><td>403</td><td>403</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-040 Actualización vacía</td><td>PUT /reports/{{reportId}}</td><td>400</td><td>400</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-041 Autor edita OPEN</td><td>PUT /reports/{{reportId}}</td><td>200</td><td>200</td><td>4/4</td><td></td></tr>
+<tr class="pass"><td>API-042 No borra categoría con reportes</td><td>DELETE /categories/{{categoryId}}</td><td>409</td><td>409</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-043 Ciudadano no cambia estado</td><td>PATCH /reports/{{reportId}}/status</td><td>403</td><td>403</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-044 Operador ajeno no cambia estado</td><td>PATCH /reports/{{reportId}}/status</td><td>403</td><td>403</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-045 Enum de estado inválido</td><td>PATCH /reports/{{reportId}}/status</td><td>400</td><td>400</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-046 ASSIGNED exige responsable</td><td>PATCH /reports/{{reportId}}/status</td><td>400</td><td>400</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-047 No asignar a ciudadano</td><td>PATCH /reports/{{reportId}}/assignee</td><td>400</td><td>400</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-048 Asignar operador</td><td>PATCH /reports/{{reportId}}/assignee</td><td>200</td><td>200</td><td>4/4</td><td></td></tr>
+<tr class="pass"><td>API-049 Asignación idempotente</td><td>PATCH /reports/{{reportId}}/assignee</td><td>200</td><td>200</td><td>3/3</td><td></td></tr>
+<tr class="pass"><td>API-050 OPEN exige quitar responsable</td><td>PATCH /reports/{{reportId}}/status</td><td>400</td><td>400</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-051 Autor no edita ASSIGNED</td><td>PUT /reports/{{reportId}}</td><td>403</td><td>403</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-052 Operador responsable inicia trabajo</td><td>PATCH /reports/{{reportId}}/status</td><td>200</td><td>200</td><td>4/4</td><td></td></tr>
+<tr class="pass"><td>API-053 No repetir estado</td><td>PATCH /reports/{{reportId}}/status</td><td>400</td><td>400</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-054 Historial visible al autor</td><td>GET /reports/{{reportId}}/history</td><td>200</td><td>200</td><td>4/4</td><td></td></tr>
+<tr class="pass"><td>API-055 Historial no visible a otro ciudadano</td><td>GET /reports/{{reportId}}/history</td><td>403</td><td>403</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-056 Historial asignaciones sin duplicados</td><td>GET /reports/{{reportId}}/assignments</td><td>200</td><td>200</td><td>4/4</td><td></td></tr>
+<tr class="pass"><td>API-057 Ciudadano no lee asignaciones</td><td>GET /reports/{{reportId}}/assignments</td><td>403</td><td>403</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-058 Comentario vacío</td><td>POST /reports/{{reportId}}/comments</td><td>400</td><td>400</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-059 Crear comentario</td><td>POST /reports/{{reportId}}/comments</td><td>201</td><td>201</td><td>3/3</td><td></td></tr>
+<tr class="pass"><td>API-060 Listado de comentarios</td><td>GET /reports/{{reportId}}/comments?limit=1</td><td>200</td><td>200</td><td>4/4</td><td></td></tr>
+<tr class="pass"><td>API-061 Conteo de comentarios en DTO</td><td>GET /reports/{{reportId}}</td><td>200</td><td>200</td><td>4/4</td><td></td></tr>
+<tr class="pass"><td>API-062 No borrar comentario ajeno</td><td>DELETE /comments/{{commentId}}</td><td>403</td><td>403</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-063 Autor borra comentario</td><td>DELETE /comments/{{commentId}}</td><td>204</td><td>204</td><td>2/2</td><td></td></tr>
+<tr class="pass"><td>API-064 Comentario eliminado</td><td>DELETE /comments/{{commentId}}</td><td>404</td><td>404</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-065 Ciudadano no lee estadísticas</td><td>GET /stats/reports-by-status</td><td>403</td><td>403</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-066 Estadísticas y suma de estados</td><td>GET /stats/reports-by-status</td><td>200</td><td>200</td><td>4/4</td><td></td></tr>
+<tr class="pass"><td>API-067 Estadísticas por categoría</td><td>GET /stats/reports-by-category</td><td>200</td><td>200</td><td>3/3</td><td></td></tr>
+<tr class="pass"><td>API-068 Ciudadano no lista usuarios</td><td>GET /users</td><td>403</td><td>403</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-069 Listado administrativo</td><td>GET /users?limit=100</td><td>200</td><td>200</td><td>3/3</td><td></td></tr>
+<tr class="pass"><td>API-070 No cambiar su propio rol</td><td>PATCH /users/{{adminId}}/role</td><td>400</td><td>400</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-071 Promover segundo ciudadano</td><td>PATCH /users/{{bId}}/role</td><td>200</td><td>200</td><td>3/3</td><td></td></tr>
+<tr class="pass"><td>API-072 Rol nuevo aplica tras login</td><td>POST /auth/login</td><td>200</td><td>200</td><td>4/4</td><td></td></tr>
+<tr class="pass"><td>API-073 Cambio de responsable</td><td>PATCH /reports/{{reportId}}/assignee</td><td>200</td><td>200</td><td>3/3</td><td></td></tr>
+<tr class="pass"><td>API-074 Bajar responsable a ciudadano</td><td>PATCH /users/{{bId}}/role</td><td>200</td><td>200</td><td>3/3</td><td></td></tr>
+<tr class="pass"><td>API-075 Democión quita asignación sin alterar IN_PROGRESS</td><td>GET /reports/{{reportId}}</td><td>200</td><td>200</td><td>4/4</td><td></td></tr>
+<tr class="pass"><td>API-076 Historial ROLE_CHANGE</td><td>GET /reports/{{reportId}}/assignments</td><td>200</td><td>200</td><td>4/4</td><td></td></tr>
+<tr class="pass"><td>API-077 Refresh revocado tras cambio de rol</td><td>POST /auth/refresh</td><td>401</td><td>401</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-078 Rotación del refresh ciudadano</td><td>POST /auth/refresh</td><td>200</td><td>200</td><td>3/3</td><td></td></tr>
+<tr class="pass"><td>API-079 Reutilización de refresh antiguo</td><td>POST /auth/refresh</td><td>401</td><td>401</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-080 Familia revocada por reutilización</td><td>POST /auth/refresh</td><td>401</td><td>401</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-081 Ajeno no borra reporte</td><td>DELETE /reports/{{reportId}}</td><td>403</td><td>403</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-082 ADMIN elimina reporte</td><td>DELETE /reports/{{reportId}}</td><td>204</td><td>204</td><td>2/2</td><td></td></tr>
+<tr class="pass"><td>API-083 Reporte eliminado</td><td>GET /reports/{{reportId}}</td><td>404</td><td>404</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-084 Eliminar categoría sin reportes</td><td>DELETE /categories/{{categoryId}}</td><td>204</td><td>204</td><td>2/2</td><td></td></tr>
+<tr class="pass"><td>API-085 Categoría ya eliminada</td><td>DELETE /categories/{{categoryId}}</td><td>404</td><td>404</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-086 Ruta inexistente</td><td>GET /no-existe-sqa</td><td>404</td><td>404</td><td>5/5</td><td></td></tr>
+<tr class="pass"><td>API-087 Unicode: registrar contraseña de 73 bytes</td><td>POST /auth/register</td><td>201</td><td>201</td><td>3/3</td><td></td></tr>
+<tr class="pass"><td>API-088 Unicode: contraseña exacta</td><td>POST /auth/login</td><td>200</td><td>200</td><td>3/3</td><td></td></tr>
+<tr class="fail"><td>API-089 SEC-UNICODE: contraseña distinta después del byte 72</td><td>POST /auth/login</td><td>401</td><td>200</td><td>2/5</td><td>expected response to have status code 401 but got 200; expected data to satisfy schema but found following errors: 
+data should NOT have additional properties, data should NOT have additional properties, data should NOT have additional properties, data should have required property 'error'; expected { user: { …(5) }, …(2) } to have nested property 'error.code'</td></tr>
+<tr class="pass"><td>API-090 Cerrar sesión administrador</td><td>POST /auth/logout</td><td>204</td><td>204</td><td>2/2</td><td></td></tr>
+<tr class="pass"><td>API-091 Logout idempotente</td><td>POST /auth/logout</td><td>204</td><td>204</td><td>2/2</td><td></td></tr>
+<tr class="pass"><td>API-092 Refresh después de logout</td><td>POST /auth/refresh</td><td>401</td><td>401</td><td>5/5</td><td></td></tr></tbody></table></html>

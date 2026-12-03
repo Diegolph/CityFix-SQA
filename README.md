@@ -3,6 +3,43 @@
 Reportes ciudadanos de incidencias urbanas en **Oaxaca de Juárez**: baches, luminarias apagadas, basura, fugas…
 La ciudadanía reporta con foto y ubicación desde el celular (o la web) y el municipio los atiende desde un panel web.
 
+## Portafolio Integral de SQA
+
+**Cierre documental: 2 de diciembre de 2026.** Auditoría del backend REST y schemas compartidos, con línea base `504da54d14b8512309e222665f7189b7e6fba0c7` y una optimización posterior identificada por [hashes e imagen](tests-performance/reports/optimization-change.json). La entrega se versiona en la rama `sqa/auditoria-calidad`; consultar su historial y PR para la revisión. Los hashes del experimento identifican las fuentes medidas antes del commit de cierre.
+
+**Dictamen:** apto para demostración académica controlada con datos sintéticos; liberación productiva no recomendada con los hallazgos actuales. El nominal optimizado cumple el SLO del laboratorio, pero siguen abiertos AUTH-01, IMG-01, dependencias afectadas y el incumplimiento bajo estrés. La calidad de la auditoría no implica que todas las pruebas del producto deban aprobar.
+
+### Recorrido de la entrega
+
+| Dimensión de la rúbrica | Evidencia principal | Resultado / límite |
+|---|---|---|
+| Inspección estática y métricas | [Inventario, tres CFG y CBO/LCOM](metrics-static/README.md); [deuda, duplicación y dependencias](metrics-static/reports/technical-debt-summary.md) | V(G)=11/9/7. LCOM1 de instancia N/A en la única clase propia; adaptación modular explícita. Análisis estático de la línea base. |
+| Arnés funcional | [Caminos y cobertura](tests-functional/reports/unit-summary.md); [colección Postman](tests-functional/postman/cityfix-api.postman_collection.json); [regresión API/smoke](tests-performance/reports/regression/api-summary.md) | 188/188 caminos; 59/59 integración posteriores; Postman 390/393 aserciones, un caso fallido conocido; smoke 6/6. |
+| Rendimiento y observabilidad | [Laboratorio k6/InfluxDB/Grafana](tests-performance/README.md); [antes/después y capturas](tests-performance/reports/optimization-comparison.md) | Nominal: p95 5 001.05 → 136.46 ms, errores 91.15 % → 0 %. Estrés posterior aún falla: 22.82 % de errores. |
+| Dictamen y evaluación de calidad | [Matriz ISO 25010](docs/sqa/matriz-iso25010.md); [dictamen final](docs/sqa/dictamen-final.md); [hallazgos](tests-functional/findings.md) | Modelo 2011 de ocho características/31 subcaracterísticas, edición declarada. Estados parciales y no evaluados; sin certificación ni puntuación ISO inventada. |
+
+Leer primero el dictamen, después la matriz y finalmente los reportes enlazados. Las métricas estáticas y cobertura inicial no se presentan como una nueva medición global después de optimizar. El README de cada dimensión explica comandos y alcance. Web, móvil y CI remoto no se ejecutaron como parte de este cierre.
+
+El [registro de verificación documental](docs/sqa/verification.json) conserva los controles ejecutados y hashes de los documentos principales. Comprueba cifras y enlaces locales; no sustituye nuevas pruebas del producto ni valida conformidad ISO.
+
+### Reproducción del portafolio
+
+Requisitos comprobados: Docker Desktop con contenedores Linux; Node/npm y dependencias fijadas. Contratos/caja blanca se ejecutaron con Node 24.22.3; rendimiento con Node 22.23.5 dentro de Docker. La migración de índices requiere PostgreSQL con `pg_trgm` disponible y permiso para instalar la extensión.
+
+```powershell
+# Desde la raíz: dependencias del producto y de instrumentos aislados
+npm ci
+npm ci --prefix metrics-static
+npm ci --prefix tests-functional
+
+# Verificar documentación, enlaces y cifras contra los reportes conservados
+node docs/sqa/verify-portfolio.mjs
+```
+
+Para repetir mediciones, seguir [estática](metrics-static/README.md), [funcional](tests-functional/README.md) y [rendimiento](tests-performance/README.md). Usar directorios nuevos de resultados para conservar la evidencia previa. El arnés DB usa `cityfix_test` y bases nuevas de contratos; el rendimiento usa `cityfix_sqa_perf`, separada de la demo. El laboratorio de contratos necesita PostgreSQL de desarrollo activo y puertos 3100–3102 libres; el de rendimiento usa API 3200 y Grafana 3001.
+
+Newman conserva salida 1 por AUTH-01; k6 conserva salida 99 si incumple umbrales. No convertir esas salidas en aprobaciones: consultar los reportes. Una ejecución nueva puede variar por muestreo/carga del host; el audit de dependencias también puede cambiar con los avisos publicados. Las carpetas `.runtime`, `.env`, `node_modules` y cobertura HTML local no forman parte de la evidencia pública. No se requiere una cuenta de Grafana Cloud: las capturas y los datos están conservados; el panel local requiere los servicios activos.
+
 ```mermaid
 flowchart LR
   M["App móvil<br/>Expo · React Native"] -->|REST + JWT| API
@@ -119,18 +156,26 @@ erDiagram
 | [`shared/`](shared) | Tipos, DTOs y schemas Zod que usan backend y web (`@cityfix/shared`) | — |
 | [`mobile/`](mobile) | App Expo (proyecto aparte, no es workspace) | [mobile/README.md](mobile/README.md) |
 | [`proxy/`](proxy) | nginx de entrada del stack Docker | — |
+| [`metrics-static/`](metrics-static) | Métricas, CFG, acoplamiento/cohesión y deuda técnica | [Guía estática](metrics-static/README.md) |
+| [`tests-functional/`](tests-functional) | Caminos, Postman, smoke y registro de hallazgos | [Guía funcional](tests-functional/README.md) |
+| [`tests-performance/`](tests-performance) | k6, telemetría y optimización antes/después | [Guía de rendimiento](tests-performance/README.md) |
+| [`docs/sqa/`](docs/sqa) | Matriz ISO 25010, dictamen y verificación documental | [Dictamen](docs/sqa/dictamen-final.md) |
 
 ## Arranque rápido
 
-Requisitos: Node 22+, Docker (para PostgreSQL).
+Requisitos: Node 22+, Docker (para PostgreSQL); pg_trgm y permiso CREATE para la nueva migración. Este arranque es de desarrollo/demo; las mediciones usan bases separadas.
 
 ```bash
 docker compose -f docker-compose.dev.yml up -d   # PostgreSQL en localhost:5432
-npm install                                      # instala backend, web y shared
+npm ci                                           # instala las versiones fijadas
 cp backend/.env.example backend/.env             # cambia JWT_ACCESS_SECRET (mín. 32 caracteres)
-npm run db:migrate                               # crea las tablas
-npm run db:seed                                  # categorías + cuentas de prueba
-npm run db:seed:demo                             # opcional: 80 reportes de ejemplo en el mapa
+cd backend
+npx prisma generate
+npx prisma migrate deploy                        # aplica las migraciones versionadas
+node --require dotenv/config --import tsx prisma/seed.ts
+# Opcional: 80 reportes; cargar .env también en este proceso
+node --require dotenv/config --import tsx prisma/seed-demo.ts
+cd ..
 ```
 
 En dos terminales:
@@ -151,6 +196,8 @@ Cuentas de prueba que crea el seed (solo para desarrollo):
 | Operador | `operador@cityfix.local` | `Operador1234!` |
 
 Los ciudadanos se registran desde la app o en `/registro`.
+
+Los comandos de seed anteriores cargan `.env` explícitamente (ENV-01); no asumir que ejecutar `npm run db:seed` a solas carga ese archivo. Las pruebas DB requieren `cityfix_test` existente y aplican sus migraciones; consultar la [preparación del entorno](metrics-static/baseline-setup.md) antes de ejecutarlas por primera vez. No apuntarlas a datos de la demo o producción.
 
 `db:seed:demo` agrega reportes en Oaxaca de Juárez con historial, asignaciones y comentarios, más ciudadanos
 (`maria@`, `juan@`, `ana@`, `carlos@`, `lucia@demo.cityfix.local`) y operadores (`pedro@`, `rosa@demo.cityfix.local`),
@@ -240,9 +287,11 @@ Si los paquetes son privados hace falta `docker login ghcr.io` antes.
 
 ## Estado
 
+Web/móvil y partes del despliegue conservan el estado declarado por el equipo; no constituyen verificaciones de esta auditoría. El estado de calidad del backend se rige por el dictamen SQA anterior.
+
 | Parte | Estado |
 |---|---|
-| API (auth, reportes, categorías, comentarios, asignación, estadísticas, usuarios) | Listo (con tests de integración) |
+| API (auth, reportes, categorías, comentarios, asignación, estadísticas, usuarios) | Implementada y auditada; mejora nominal verificada, hallazgos de calidad abiertos |
 | Web: panel del municipio y vista ciudadana | Listo (con tests unitarios y E2E) |
 | Docker (proxy, web, backend y base de datos) | Listo |
 | App móvil: auth, reportes con foto y GPS, mapa, comentarios y modo sin conexión | En pruebas en Android; iOS sin probar |

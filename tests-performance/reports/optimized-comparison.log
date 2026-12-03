@@ -1,0 +1,42 @@
+[
+  {
+    "mode": "nominal",
+    "before": {
+      "p95": 5001.054418,
+      "p99": 5001.3297853,
+      "errorRate": 0.911504424778761,
+      "contractErrorRate": 0.911504424778761,
+      "passes": false,
+      "successes": 70
+    },
+    "after": {
+      "p95": 136.45583779999995,
+      "p99": 205.1674378599999,
+      "errorRate": 0,
+      "contractErrorRate": 0,
+      "passes": true,
+      "successes": 4035
+    },
+    "p95ReductionPercent": 97.27145864862294
+  },
+  {
+    "mode": "stress",
+    "before": {
+      "p95": 5001.0194625,
+      "p99": 5001.2556205,
+      "errorRate": 0.9853125784584484,
+      "contractErrorRate": 0.9853125784584484,
+      "passes": false,
+      "successes": 117
+    },
+    "after": {
+      "p95": 2239.5800983,
+      "p99": 2384.9048914600003,
+      "errorRate": 0.22822822822822822,
+      "contractErrorRate": 0.22822822822822822,
+      "passes": false,
+      "successes": 16191
+    },
+    "p95ReductionPercent": 55.21752884400017
+  }
+]

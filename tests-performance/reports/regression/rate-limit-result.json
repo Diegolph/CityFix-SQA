@@ -1,0 +1,55 @@
+{
+  "at": "2026-12-02T23:32:30.635Z",
+  "AUTH_RATE_LIMIT_MAX": 3,
+  "ok": true,
+  "attempts": [
+    {
+      "attempt": 1,
+      "status": 401,
+      "body": {
+        "error": {
+          "code": "UNAUTHORIZED",
+          "message": "Credenciales inválidas"
+        }
+      },
+      "rateLimit": "limit=3, remaining=2, reset=900",
+      "rateLimitPolicy": "3;w=900"
+    },
+    {
+      "attempt": 2,
+      "status": 401,
+      "body": {
+        "error": {
+          "code": "UNAUTHORIZED",
+          "message": "Credenciales inválidas"
+        }
+      },
+      "rateLimit": "limit=3, remaining=1, reset=900",
+      "rateLimitPolicy": "3;w=900"
+    },
+    {
+      "attempt": 3,
+      "status": 401,
+      "body": {
+        "error": {
+          "code": "UNAUTHORIZED",
+          "message": "Credenciales inválidas"
+        }
+      },
+      "rateLimit": "limit=3, remaining=0, reset=900",
+      "rateLimitPolicy": "3;w=900"
+    },
+    {
+      "attempt": 4,
+      "status": 429,
+      "body": {
+        "error": {
+          "code": "RATE_LIMITED",
+          "message": "Demasiados intentos, intenta de nuevo en unos minutos"
+        }
+      },
+      "rateLimit": "limit=3, remaining=0, reset=900",
+      "rateLimitPolicy": "3;w=900"
+    }
+  ]
+}

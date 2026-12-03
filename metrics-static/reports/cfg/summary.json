@@ -1,0 +1,29 @@
+[
+  {
+    "name": "errorHandler",
+    "N": 26,
+    "E": 35,
+    "vg": 11,
+    "rank": 10,
+    "distinctRoutes": 22,
+    "coveredEdges": "35/35"
+  },
+  {
+    "name": "reportService.changeStatus",
+    "N": 17,
+    "E": 24,
+    "vg": 9,
+    "rank": 9,
+    "distinctRoutes": 12,
+    "coveredEdges": "24/24"
+  },
+  {
+    "name": "isRealImage",
+    "N": 13,
+    "E": 18,
+    "vg": 7,
+    "rank": 7,
+    "distinctRoutes": 7,
+    "coveredEdges": "18/18"
+  }
+]

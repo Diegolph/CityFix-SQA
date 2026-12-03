@@ -1,0 +1,148 @@
+flowchart LR
+  M0["shared/src/index.ts"]
+  M1["backend/src/lib/AppError.ts"]
+  M2["backend/src/lib/prisma.ts"]
+  M3["backend/src/services/auth.service.ts"]
+  M4["backend/src/routes/index.ts"]
+  M5["backend/src/services/report.service.ts"]
+  M6["backend/src/config/env.ts"]
+  M7["backend/src/middlewares/authenticate.ts"]
+  M8["backend/src/routes/auth.routes.ts"]
+  M9["backend/src/routes/report.routes.ts"]
+  M10["backend/src/app.ts"]
+  M11["backend/src/controllers/report.controller.ts"]
+  M12["backend/src/lib/asyncHandler.ts"]
+  M13["backend/src/middlewares/validate.ts"]
+  M14["backend/src/routes/category.routes.ts"]
+  M15["backend/src/routes/user.routes.ts"]
+  M16["backend/src/services/comment.service.ts"]
+  M17["backend/src/services/user.service.ts"]
+  M18["backend/src/controllers/user.controller.ts"]
+  M19["backend/src/lib/files.ts"]
+  M20["backend/src/middlewares/error.ts"]
+  M21["backend/src/repositories/user.repo.ts"]
+  M22["backend/src/server.ts"]
+  M23["backend/src/controllers/auth.controller.ts"]
+  M24["backend/src/controllers/category.controller.ts"]
+  M25["backend/src/controllers/stats.controller.ts"]
+  M26["backend/src/lib/pagination.ts"]
+  M27["backend/src/middlewares/rateLimit.ts"]
+  M28["backend/src/middlewares/upload.ts"]
+  M29["backend/src/repositories/category.repo.ts"]
+  M30["backend/src/repositories/report.repo.ts"]
+  M31["backend/src/routes/stats.routes.ts"]
+  M32["backend/src/services/category.service.ts"]
+  M33["backend/src/services/token.service.ts"]
+  M34["shared/src/common.ts"]
+  M35["shared/src/user.ts"]
+  M36["backend/src/repositories/comment.repo.ts"]
+  M37["backend/src/repositories/refreshToken.repo.ts"]
+  M38["backend/src/repositories/stats.repo.ts"]
+  M39["backend/src/services/stats.service.ts"]
+  M40["shared/src/auth.ts"]
+  M41["shared/src/report.ts"]
+  M42["backend/src/routes/geo.routes.ts"]
+  M43["shared/src/category.ts"]
+  M44["shared/src/comment.ts"]
+  M45["shared/src/geo.ts"]
+  M46["shared/src/stats.ts"]
+  M0 --> M40
+  M0 --> M43
+  M0 --> M44
+  M0 --> M34
+  M0 --> M45
+  M0 --> M41
+  M0 --> M46
+  M0 --> M35
+  M3 --> M6
+  M3 --> M1
+  M3 --> M2
+  M3 --> M37
+  M3 --> M21
+  M3 --> M33
+  M4 --> M2
+  M4 --> M8
+  M4 --> M14
+  M4 --> M42
+  M4 --> M9
+  M4 --> M31
+  M4 --> M15
+  M5 --> M1
+  M5 --> M19
+  M5 --> M26
+  M5 --> M29
+  M5 --> M30
+  M5 --> M21
+  M5 --> M0
+  M7 --> M1
+  M7 --> M33
+  M8 --> M23
+  M8 --> M7
+  M8 --> M27
+  M8 --> M13
+  M8 --> M0
+  M9 --> M11
+  M9 --> M7
+  M9 --> M28
+  M9 --> M13
+  M9 --> M0
+  M10 --> M6
+  M10 --> M20
+  M10 --> M27
+  M10 --> M4
+  M11 --> M12
+  M11 --> M16
+  M11 --> M5
+  M11 --> M0
+  M13 --> M1
+  M14 --> M24
+  M14 --> M7
+  M14 --> M13
+  M14 --> M0
+  M15 --> M18
+  M15 --> M7
+  M15 --> M13
+  M15 --> M0
+  M16 --> M1
+  M16 --> M26
+  M16 --> M36
+  M16 --> M30
+  M17 --> M1
+  M17 --> M26
+  M17 --> M21
+  M17 --> M3
+  M18 --> M12
+  M18 --> M17
+  M18 --> M0
+  M19 --> M6
+  M20 --> M6
+  M20 --> M1
+  M20 --> M19
+  M21 --> M2
+  M22 --> M10
+  M22 --> M6
+  M22 --> M2
+  M22 --> M3
+  M23 --> M12
+  M23 --> M3
+  M24 --> M12
+  M24 --> M32
+  M25 --> M12
+  M25 --> M39
+  M27 --> M6
+  M28 --> M1
+  M28 --> M19
+  M29 --> M2
+  M30 --> M2
+  M31 --> M25
+  M31 --> M7
+  M32 --> M1
+  M32 --> M29
+  M33 --> M6
+  M35 --> M40
+  M35 --> M34
+  M36 --> M2
+  M37 --> M2
+  M38 --> M2
+  M39 --> M38
+  M41 --> M34

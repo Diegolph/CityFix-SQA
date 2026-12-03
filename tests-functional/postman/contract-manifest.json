@@ -1,0 +1,922 @@
+[
+  {
+    "id": "API-001",
+    "name": "Health con BD",
+    "folder": "01 Salud y autenticación",
+    "method": "GET",
+    "path": "/health",
+    "expected": 200,
+    "route": "/health",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-002",
+    "name": "GeoJSON público",
+    "folder": "01 Salud y autenticación",
+    "method": "GET",
+    "path": "/geo/municipalities",
+    "expected": 200,
+    "route": "/geo/municipalities",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-003",
+    "name": "Lectura sin token",
+    "folder": "01 Salud y autenticación",
+    "method": "GET",
+    "path": "/reports",
+    "expected": 401,
+    "route": "/reports",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-004",
+    "name": "Token falsificado",
+    "folder": "01 Salud y autenticación",
+    "method": "GET",
+    "path": "/auth/me",
+    "expected": 401,
+    "route": "/auth/me",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-005",
+    "name": "Login administrador",
+    "folder": "01 Salud y autenticación",
+    "method": "POST",
+    "path": "/auth/login",
+    "expected": 200,
+    "route": "/auth/login",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-006",
+    "name": "Login operador",
+    "folder": "01 Salud y autenticación",
+    "method": "POST",
+    "path": "/auth/login",
+    "expected": 200,
+    "route": "/auth/login",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-007",
+    "name": "Registro ciudadano; no permite elegir ADMIN",
+    "folder": "01 Salud y autenticación",
+    "method": "POST",
+    "path": "/auth/register",
+    "expected": 201,
+    "route": "/auth/register",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-008",
+    "name": "Segundo ciudadano",
+    "folder": "01 Salud y autenticación",
+    "method": "POST",
+    "path": "/auth/register",
+    "expected": 201,
+    "route": "/auth/register",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-009",
+    "name": "Correo duplicado",
+    "folder": "01 Salud y autenticación",
+    "method": "POST",
+    "path": "/auth/register",
+    "expected": 409,
+    "route": "/auth/register",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-010",
+    "name": "Contraseña de siete caracteres",
+    "folder": "01 Salud y autenticación",
+    "method": "POST",
+    "path": "/auth/register",
+    "expected": 400,
+    "route": "/auth/register",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-011",
+    "name": "Email inválido",
+    "folder": "01 Salud y autenticación",
+    "method": "POST",
+    "path": "/auth/register",
+    "expected": 400,
+    "route": "/auth/register",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-012",
+    "name": "Credenciales incorrectas",
+    "folder": "01 Salud y autenticación",
+    "method": "POST",
+    "path": "/auth/login",
+    "expected": 401,
+    "route": "/auth/login",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-013",
+    "name": "JSON malformado",
+    "folder": "01 Salud y autenticación",
+    "method": "POST",
+    "path": "/auth/login",
+    "expected": 400,
+    "route": "/auth/login",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-014",
+    "name": "Identidad sin passwordHash",
+    "folder": "01 Salud y autenticación",
+    "method": "GET",
+    "path": "/auth/me",
+    "expected": 200,
+    "route": "/auth/me",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-015",
+    "name": "Token expirado",
+    "folder": "01 Salud y autenticación",
+    "method": "GET",
+    "path": "/auth/me",
+    "expected": 401,
+    "route": "/auth/me",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-016",
+    "name": "Ciudadano no administra categorías",
+    "folder": "02 Categorías",
+    "method": "POST",
+    "path": "/categories",
+    "expected": 403,
+    "route": "/categories",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-017",
+    "name": "Nombre corto",
+    "folder": "02 Categorías",
+    "method": "POST",
+    "path": "/categories",
+    "expected": 400,
+    "route": "/categories",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-018",
+    "name": "Crear categoría",
+    "folder": "02 Categorías",
+    "method": "POST",
+    "path": "/categories",
+    "expected": 201,
+    "route": "/categories",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-019",
+    "name": "Categoría duplicada",
+    "folder": "02 Categorías",
+    "method": "POST",
+    "path": "/categories",
+    "expected": 409,
+    "route": "/categories",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-020",
+    "name": "Listar categorías",
+    "folder": "02 Categorías",
+    "method": "GET",
+    "path": "/categories",
+    "expected": 200,
+    "route": "/categories",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-021",
+    "name": "Renombrar categoría",
+    "folder": "02 Categorías",
+    "method": "PUT",
+    "path": "/categories/{{categoryId}}",
+    "expected": 200,
+    "route": "/categories/:id",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-022",
+    "name": "Categoría inexistente",
+    "folder": "02 Categorías",
+    "method": "PUT",
+    "path": "/categories/{{missingId}}",
+    "expected": 404,
+    "route": "/categories/:id",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-023",
+    "name": "ADMIN no crea reportes ciudadanos",
+    "folder": "03 Reportes y fronteras",
+    "method": "POST",
+    "path": "/reports",
+    "expected": 403,
+    "route": "/reports",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-024",
+    "name": "Título menor al mínimo",
+    "folder": "03 Reportes y fronteras",
+    "method": "POST",
+    "path": "/reports",
+    "expected": 400,
+    "route": "/reports",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-025",
+    "name": "Título mayor al máximo",
+    "folder": "03 Reportes y fronteras",
+    "method": "POST",
+    "path": "/reports",
+    "expected": 400,
+    "route": "/reports",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-026",
+    "name": "Coordenadas sin pareja",
+    "folder": "03 Reportes y fronteras",
+    "method": "POST",
+    "path": "/reports",
+    "expected": 400,
+    "route": "/reports",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-027",
+    "name": "Latitud fuera de rango",
+    "folder": "03 Reportes y fronteras",
+    "method": "POST",
+    "path": "/reports",
+    "expected": 400,
+    "route": "/reports",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-028",
+    "name": "Categoría inexistente",
+    "folder": "03 Reportes y fronteras",
+    "method": "POST",
+    "path": "/reports",
+    "expected": 400,
+    "route": "/reports",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-029",
+    "name": "Subida de texto como PNG",
+    "folder": "03 Reportes y fronteras",
+    "method": "POST",
+    "path": "/reports",
+    "expected": 400,
+    "route": "/reports",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-030",
+    "name": "Crear reporte geolocalizado con PNG válido",
+    "folder": "03 Reportes y fronteras",
+    "method": "POST",
+    "path": "/reports",
+    "expected": 201,
+    "route": "/reports",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-031",
+    "name": "Reintento idempotente",
+    "folder": "03 Reportes y fronteras",
+    "method": "POST",
+    "path": "/reports",
+    "expected": 201,
+    "route": "/reports",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-032",
+    "name": "Listado paginado y filtro",
+    "folder": "03 Reportes y fronteras",
+    "method": "GET",
+    "path": "/reports?categoryId={{categoryId}}&limit=1&page=1",
+    "expected": 200,
+    "route": "/reports",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-033",
+    "name": "Página cero",
+    "folder": "03 Reportes y fronteras",
+    "method": "GET",
+    "path": "/reports?page=0",
+    "expected": 400,
+    "route": "/reports",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-034",
+    "name": "Límite 101",
+    "folder": "03 Reportes y fronteras",
+    "method": "GET",
+    "path": "/reports?limit=101",
+    "expected": 400,
+    "route": "/reports",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-035",
+    "name": "Mapa filtrado",
+    "folder": "03 Reportes y fronteras",
+    "method": "GET",
+    "path": "/reports/map?categoryId={{categoryId}}",
+    "expected": 200,
+    "route": "/reports/map",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-036",
+    "name": "Consultar reporte",
+    "folder": "03 Reportes y fronteras",
+    "method": "GET",
+    "path": "/reports/{{reportId}}",
+    "expected": 200,
+    "route": "/reports/:id",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-037",
+    "name": "UUID inválido",
+    "folder": "03 Reportes y fronteras",
+    "method": "GET",
+    "path": "/reports/no-uuid",
+    "expected": 400,
+    "route": "/reports/:id",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-038",
+    "name": "Reporte inexistente",
+    "folder": "03 Reportes y fronteras",
+    "method": "GET",
+    "path": "/reports/{{missingId}}",
+    "expected": 404,
+    "route": "/reports/:id",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-039",
+    "name": "Ajeno no edita",
+    "folder": "03 Reportes y fronteras",
+    "method": "PUT",
+    "path": "/reports/{{reportId}}",
+    "expected": 403,
+    "route": "/reports/:id",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-040",
+    "name": "Actualización vacía",
+    "folder": "03 Reportes y fronteras",
+    "method": "PUT",
+    "path": "/reports/{{reportId}}",
+    "expected": 400,
+    "route": "/reports/:id",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-041",
+    "name": "Autor edita OPEN",
+    "folder": "03 Reportes y fronteras",
+    "method": "PUT",
+    "path": "/reports/{{reportId}}",
+    "expected": 200,
+    "route": "/reports/:id",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-042",
+    "name": "No borra categoría con reportes",
+    "folder": "03 Reportes y fronteras",
+    "method": "DELETE",
+    "path": "/categories/{{categoryId}}",
+    "expected": 409,
+    "route": "/categories/:id",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-043",
+    "name": "Ciudadano no cambia estado",
+    "folder": "04 Permisos estados e historiales",
+    "method": "PATCH",
+    "path": "/reports/{{reportId}}/status",
+    "expected": 403,
+    "route": "/reports/:id/status",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-044",
+    "name": "Operador ajeno no cambia estado",
+    "folder": "04 Permisos estados e historiales",
+    "method": "PATCH",
+    "path": "/reports/{{reportId}}/status",
+    "expected": 403,
+    "route": "/reports/:id/status",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-045",
+    "name": "Enum de estado inválido",
+    "folder": "04 Permisos estados e historiales",
+    "method": "PATCH",
+    "path": "/reports/{{reportId}}/status",
+    "expected": 400,
+    "route": "/reports/:id/status",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-046",
+    "name": "ASSIGNED exige responsable",
+    "folder": "04 Permisos estados e historiales",
+    "method": "PATCH",
+    "path": "/reports/{{reportId}}/status",
+    "expected": 400,
+    "route": "/reports/:id/status",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-047",
+    "name": "No asignar a ciudadano",
+    "folder": "04 Permisos estados e historiales",
+    "method": "PATCH",
+    "path": "/reports/{{reportId}}/assignee",
+    "expected": 400,
+    "route": "/reports/:id/assignee",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-048",
+    "name": "Asignar operador",
+    "folder": "04 Permisos estados e historiales",
+    "method": "PATCH",
+    "path": "/reports/{{reportId}}/assignee",
+    "expected": 200,
+    "route": "/reports/:id/assignee",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-049",
+    "name": "Asignación idempotente",
+    "folder": "04 Permisos estados e historiales",
+    "method": "PATCH",
+    "path": "/reports/{{reportId}}/assignee",
+    "expected": 200,
+    "route": "/reports/:id/assignee",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-050",
+    "name": "OPEN exige quitar responsable",
+    "folder": "04 Permisos estados e historiales",
+    "method": "PATCH",
+    "path": "/reports/{{reportId}}/status",
+    "expected": 400,
+    "route": "/reports/:id/status",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-051",
+    "name": "Autor no edita ASSIGNED",
+    "folder": "04 Permisos estados e historiales",
+    "method": "PUT",
+    "path": "/reports/{{reportId}}",
+    "expected": 403,
+    "route": "/reports/:id",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-052",
+    "name": "Operador responsable inicia trabajo",
+    "folder": "04 Permisos estados e historiales",
+    "method": "PATCH",
+    "path": "/reports/{{reportId}}/status",
+    "expected": 200,
+    "route": "/reports/:id/status",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-053",
+    "name": "No repetir estado",
+    "folder": "04 Permisos estados e historiales",
+    "method": "PATCH",
+    "path": "/reports/{{reportId}}/status",
+    "expected": 400,
+    "route": "/reports/:id/status",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-054",
+    "name": "Historial visible al autor",
+    "folder": "04 Permisos estados e historiales",
+    "method": "GET",
+    "path": "/reports/{{reportId}}/history",
+    "expected": 200,
+    "route": "/reports/:id/history",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-055",
+    "name": "Historial no visible a otro ciudadano",
+    "folder": "04 Permisos estados e historiales",
+    "method": "GET",
+    "path": "/reports/{{reportId}}/history",
+    "expected": 403,
+    "route": "/reports/:id/history",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-056",
+    "name": "Historial asignaciones sin duplicados",
+    "folder": "04 Permisos estados e historiales",
+    "method": "GET",
+    "path": "/reports/{{reportId}}/assignments",
+    "expected": 200,
+    "route": "/reports/:id/assignments",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-057",
+    "name": "Ciudadano no lee asignaciones",
+    "folder": "04 Permisos estados e historiales",
+    "method": "GET",
+    "path": "/reports/{{reportId}}/assignments",
+    "expected": 403,
+    "route": "/reports/:id/assignments",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-058",
+    "name": "Comentario vacío",
+    "folder": "05 Comentarios y estadísticas",
+    "method": "POST",
+    "path": "/reports/{{reportId}}/comments",
+    "expected": 400,
+    "route": "/reports/:id/comments",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-059",
+    "name": "Crear comentario",
+    "folder": "05 Comentarios y estadísticas",
+    "method": "POST",
+    "path": "/reports/{{reportId}}/comments",
+    "expected": 201,
+    "route": "/reports/:id/comments",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-060",
+    "name": "Listado de comentarios",
+    "folder": "05 Comentarios y estadísticas",
+    "method": "GET",
+    "path": "/reports/{{reportId}}/comments?limit=1",
+    "expected": 200,
+    "route": "/reports/:id/comments",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-061",
+    "name": "Conteo de comentarios en DTO",
+    "folder": "05 Comentarios y estadísticas",
+    "method": "GET",
+    "path": "/reports/{{reportId}}",
+    "expected": 200,
+    "route": "/reports/:id",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-062",
+    "name": "No borrar comentario ajeno",
+    "folder": "05 Comentarios y estadísticas",
+    "method": "DELETE",
+    "path": "/comments/{{commentId}}",
+    "expected": 403,
+    "route": "/comments/:id",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-063",
+    "name": "Autor borra comentario",
+    "folder": "05 Comentarios y estadísticas",
+    "method": "DELETE",
+    "path": "/comments/{{commentId}}",
+    "expected": 204,
+    "route": "/comments/:id",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-064",
+    "name": "Comentario eliminado",
+    "folder": "05 Comentarios y estadísticas",
+    "method": "DELETE",
+    "path": "/comments/{{commentId}}",
+    "expected": 404,
+    "route": "/comments/:id",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-065",
+    "name": "Ciudadano no lee estadísticas",
+    "folder": "05 Comentarios y estadísticas",
+    "method": "GET",
+    "path": "/stats/reports-by-status",
+    "expected": 403,
+    "route": "/stats/reports-by-status",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-066",
+    "name": "Estadísticas y suma de estados",
+    "folder": "05 Comentarios y estadísticas",
+    "method": "GET",
+    "path": "/stats/reports-by-status",
+    "expected": 200,
+    "route": "/stats/reports-by-status",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-067",
+    "name": "Estadísticas por categoría",
+    "folder": "05 Comentarios y estadísticas",
+    "method": "GET",
+    "path": "/stats/reports-by-category",
+    "expected": 200,
+    "route": "/stats/reports-by-category",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-068",
+    "name": "Ciudadano no lista usuarios",
+    "folder": "06 Administración y sesiones",
+    "method": "GET",
+    "path": "/users",
+    "expected": 403,
+    "route": "/users",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-069",
+    "name": "Listado administrativo",
+    "folder": "06 Administración y sesiones",
+    "method": "GET",
+    "path": "/users?limit=100",
+    "expected": 200,
+    "route": "/users",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-070",
+    "name": "No cambiar su propio rol",
+    "folder": "06 Administración y sesiones",
+    "method": "PATCH",
+    "path": "/users/{{adminId}}/role",
+    "expected": 400,
+    "route": "/users/:id/role",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-071",
+    "name": "Promover segundo ciudadano",
+    "folder": "06 Administración y sesiones",
+    "method": "PATCH",
+    "path": "/users/{{bId}}/role",
+    "expected": 200,
+    "route": "/users/:id/role",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-072",
+    "name": "Rol nuevo aplica tras login",
+    "folder": "06 Administración y sesiones",
+    "method": "POST",
+    "path": "/auth/login",
+    "expected": 200,
+    "route": "/auth/login",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-073",
+    "name": "Cambio de responsable",
+    "folder": "06 Administración y sesiones",
+    "method": "PATCH",
+    "path": "/reports/{{reportId}}/assignee",
+    "expected": 200,
+    "route": "/reports/:id/assignee",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-074",
+    "name": "Bajar responsable a ciudadano",
+    "folder": "06 Administración y sesiones",
+    "method": "PATCH",
+    "path": "/users/{{bId}}/role",
+    "expected": 200,
+    "route": "/users/:id/role",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-075",
+    "name": "Democión quita asignación sin alterar IN_PROGRESS",
+    "folder": "06 Administración y sesiones",
+    "method": "GET",
+    "path": "/reports/{{reportId}}",
+    "expected": 200,
+    "route": "/reports/:id",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-076",
+    "name": "Historial ROLE_CHANGE",
+    "folder": "06 Administración y sesiones",
+    "method": "GET",
+    "path": "/reports/{{reportId}}/assignments",
+    "expected": 200,
+    "route": "/reports/:id/assignments",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-077",
+    "name": "Refresh revocado tras cambio de rol",
+    "folder": "06 Administración y sesiones",
+    "method": "POST",
+    "path": "/auth/refresh",
+    "expected": 401,
+    "route": "/auth/refresh",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-078",
+    "name": "Rotación del refresh ciudadano",
+    "folder": "06 Administración y sesiones",
+    "method": "POST",
+    "path": "/auth/refresh",
+    "expected": 200,
+    "route": "/auth/refresh",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-079",
+    "name": "Reutilización de refresh antiguo",
+    "folder": "06 Administración y sesiones",
+    "method": "POST",
+    "path": "/auth/refresh",
+    "expected": 401,
+    "route": "/auth/refresh",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-080",
+    "name": "Familia revocada por reutilización",
+    "folder": "06 Administración y sesiones",
+    "method": "POST",
+    "path": "/auth/refresh",
+    "expected": 401,
+    "route": "/auth/refresh",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-081",
+    "name": "Ajeno no borra reporte",
+    "folder": "07 Limpieza y seguridad",
+    "method": "DELETE",
+    "path": "/reports/{{reportId}}",
+    "expected": 403,
+    "route": "/reports/:id",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-082",
+    "name": "ADMIN elimina reporte",
+    "folder": "07 Limpieza y seguridad",
+    "method": "DELETE",
+    "path": "/reports/{{reportId}}",
+    "expected": 204,
+    "route": "/reports/:id",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-083",
+    "name": "Reporte eliminado",
+    "folder": "07 Limpieza y seguridad",
+    "method": "GET",
+    "path": "/reports/{{reportId}}",
+    "expected": 404,
+    "route": "/reports/:id",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-084",
+    "name": "Eliminar categoría sin reportes",
+    "folder": "07 Limpieza y seguridad",
+    "method": "DELETE",
+    "path": "/categories/{{categoryId}}",
+    "expected": 204,
+    "route": "/categories/:id",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-085",
+    "name": "Categoría ya eliminada",
+    "folder": "07 Limpieza y seguridad",
+    "method": "DELETE",
+    "path": "/categories/{{categoryId}}",
+    "expected": 404,
+    "route": "/categories/:id",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-086",
+    "name": "Ruta inexistente",
+    "folder": "07 Limpieza y seguridad",
+    "method": "GET",
+    "path": "/no-existe-sqa",
+    "expected": 404,
+    "route": "/no-existe-sqa",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-087",
+    "name": "Unicode: registrar contraseña de 73 bytes",
+    "folder": "07 Limpieza y seguridad",
+    "method": "POST",
+    "path": "/auth/register",
+    "expected": 201,
+    "route": "/auth/register",
+    "contract": "registerSchema admite 37 caracteres; contraseña distinta debe autenticar como distinta"
+  },
+  {
+    "id": "API-088",
+    "name": "Unicode: contraseña exacta",
+    "folder": "07 Limpieza y seguridad",
+    "method": "POST",
+    "path": "/auth/login",
+    "expected": 200,
+    "route": "/auth/login",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-089",
+    "name": "SEC-UNICODE: contraseña distinta después del byte 72",
+    "folder": "07 Limpieza y seguridad",
+    "method": "POST",
+    "path": "/auth/login",
+    "expected": 401,
+    "route": "/auth/login",
+    "contract": "Login debe rechazar una contraseña distinta de la registrada; bcrypt limita a 72 bytes"
+  },
+  {
+    "id": "API-090",
+    "name": "Cerrar sesión administrador",
+    "folder": "07 Limpieza y seguridad",
+    "method": "POST",
+    "path": "/auth/logout",
+    "expected": 204,
+    "route": "/auth/logout",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-091",
+    "name": "Logout idempotente",
+    "folder": "07 Limpieza y seguridad",
+    "method": "POST",
+    "path": "/auth/logout",
+    "expected": 204,
+    "route": "/auth/logout",
+    "contract": "backend/README.md y schemas compartidos"
+  },
+  {
+    "id": "API-092",
+    "name": "Refresh después de logout",
+    "folder": "07 Limpieza y seguridad",
+    "method": "POST",
+    "path": "/auth/refresh",
+    "expected": 401,
+    "route": "/auth/refresh",
+    "contract": "backend/README.md y schemas compartidos"
+  }
+]

@@ -1,0 +1,188 @@
+[
+  {
+    "run": {
+      "id": "baseline-preflight-2026-12-02T23-06-02-420Z",
+      "mode": "preflight",
+      "start": "2026-12-02T23:06:02.426Z",
+      "end": "2026-12-02T23:06:21.457Z",
+      "exit": 0
+    },
+    "epoch": 1796252768782,
+    "operations": [],
+    "statuses": [],
+    "stages": [],
+    "resources": [
+      {
+        "container_name": "cityfix-sqa-perf-app-1",
+        "time": "2026-12-02T23:06:08.782Z",
+        "mean_cpu": 0.2826541440759627,
+        "max_cpu": 0.661645885286783
+      },
+      {
+        "container_name": "cityfix-sqa-perf-db-1",
+        "time": "2026-12-02T23:06:08.782Z",
+        "mean_cpu": 0,
+        "max_cpu": 0
+      },
+      {
+        "container_name": "cityfix-sqa-perf-k6-run-9b76e89e9222",
+        "time": "2026-12-02T23:06:08.782Z",
+        "mean_cpu": 0.9624983494087366,
+        "max_cpu": 1.1916556291390727
+      }
+    ],
+    "memory": [
+      {
+        "container_name": "cityfix-sqa-perf-app-1",
+        "time": "2026-12-02T23:06:21Z",
+        "max_bytes": 60661760
+      },
+      {
+        "container_name": "cityfix-sqa-perf-db-1",
+        "time": "2026-12-02T23:06:17Z",
+        "max_bytes": 157081600
+      },
+      {
+        "container_name": "cityfix-sqa-perf-k6-run-9b76e89e9222",
+        "time": "2026-12-02T23:06:21Z",
+        "max_bytes": 11747328
+      }
+    ],
+    "connections": [
+      {
+        "time": "2026-12-02T23:06:10Z",
+        "max_connections": 2
+      }
+    ]
+  },
+  {
+    "run": {
+      "id": "baseline-preflight-2026-12-02T23-06-52-686Z",
+      "mode": "preflight",
+      "start": "2026-12-02T23:06:52.687Z",
+      "end": "2026-12-02T23:07:07.779Z",
+      "exit": 0
+    },
+    "epoch": 1796252813644,
+    "operations": [
+      {
+        "name": "detail",
+        "time": "1970-01-01T00:00:00Z",
+        "n": 7,
+        "mean": 4.626383142857143,
+        "p50": 4.472035,
+        "p95": 6.057874,
+        "p99": 6.057874,
+        "max": 6.057874
+      },
+      {
+        "name": "health",
+        "time": "1970-01-01T00:00:00Z",
+        "n": 7,
+        "mean": 1.466389,
+        "p50": 1.521337,
+        "p95": 1.691092,
+        "p99": 1.691092,
+        "max": 1.691092
+      },
+      {
+        "name": "list",
+        "time": "1970-01-01T00:00:00Z",
+        "n": 7,
+        "mean": 232.98088171428574,
+        "p50": 247.686464,
+        "p95": 262.330308,
+        "p99": 262.330308,
+        "max": 262.330308
+      },
+      {
+        "name": "map",
+        "time": "1970-01-01T00:00:00Z",
+        "n": 7,
+        "mean": 328.20589985714287,
+        "p50": 327.504075,
+        "p95": 372.495462,
+        "p99": 372.495462,
+        "max": 372.495462
+      },
+      {
+        "name": "search",
+        "time": "1970-01-01T00:00:00Z",
+        "n": 7,
+        "mean": 375.51825142857143,
+        "p50": 354.827107,
+        "p95": 442.665416,
+        "p99": 442.665416,
+        "max": 442.665416
+      },
+      {
+        "name": "stats",
+        "time": "1970-01-01T00:00:00Z",
+        "n": 7,
+        "mean": 7.952814285714285,
+        "p50": 7.648908,
+        "p95": 9.317384,
+        "p99": 9.317384,
+        "max": 9.317384
+      }
+    ],
+    "overall": {
+      "time": "1970-01-01T00:00:00Z",
+      "n": 42,
+      "mean": 158.45843657142856,
+      "p95": 382.042039,
+      "p99": 442.665416
+    },
+    "statuses": [
+      {
+        "status": "200",
+        "time": "1970-01-01T00:00:00Z",
+        "n": 42
+      }
+    ],
+    "stages": [],
+    "resources": [
+      {
+        "container_name": "cityfix-sqa-perf-app-1",
+        "time": "2026-12-02T23:06:53.644Z",
+        "mean_cpu": 6.2667717455829255,
+        "max_cpu": 10.295127993393887
+      },
+      {
+        "container_name": "cityfix-sqa-perf-db-1",
+        "time": "2026-12-02T23:06:53.644Z",
+        "mean_cpu": 63.685288055021466,
+        "max_cpu": 73.88308457711443
+      },
+      {
+        "container_name": "cityfix-sqa-perf-k6-run-53b5258f780f",
+        "time": "2026-12-02T23:06:53.644Z",
+        "mean_cpu": 2.6569894051760703,
+        "max_cpu": 2.7380730897009964
+      }
+    ],
+    "memory": [
+      {
+        "container_name": "cityfix-sqa-perf-app-1",
+        "time": "2026-12-02T23:07:07Z",
+        "max_bytes": 77225984
+      },
+      {
+        "container_name": "cityfix-sqa-perf-db-1",
+        "time": "2026-12-02T23:06:56Z",
+        "max_bytes": 190447616
+      },
+      {
+        "container_name": "cityfix-sqa-perf-k6-run-53b5258f780f",
+        "time": "2026-12-02T23:06:57Z",
+        "max_bytes": 19124224
+      }
+    ],
+    "connections": [
+      {
+        "time": "2026-12-02T23:07:00Z",
+        "max_connections": 4
+      }
+    ]
+  }
+]

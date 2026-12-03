@@ -1,0 +1,55 @@
+Prisma schema loaded from backend\prisma\schema.prisma
+Datasource "db": PostgreSQL database "cityfix_sqa_contracts_1796254330913", schema "public" at "127.0.0.1:5432"
+
+8 migrations found in prisma/migrations
+
+Applying migration `20261106133001_init`
+Applying migration `20261129010916_operator_role_and_assignee`
+Applying migration `20261129013701_assignment_history`
+Applying migration `20261129190000_add_indexes`
+Applying migration `20261130120000_report_client_id`
+Applying migration `20261130140000_report_status_open_assigned`
+Applying migration `20261130140100_backfill_assigned_status`
+Applying migration `20261202233000_optimize_report_reads`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261106133001_init/
+    └─ migration.sql
+  └─ 20261129010916_operator_role_and_assignee/
+    └─ migration.sql
+  └─ 20261129013701_assignment_history/
+    └─ migration.sql
+  └─ 20261129190000_add_indexes/
+    └─ migration.sql
+  └─ 20261130120000_report_client_id/
+    └─ migration.sql
+  └─ 20261130140000_report_status_open_assigned/
+    └─ migration.sql
+  └─ 20261130140100_backfill_assigned_status/
+    └─ migration.sql
+  └─ 20261202233000_optimize_report_reads/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+Seed OK. Admin: admin@cityfix.local · Operador: operador@cityfix.local
+92 requests de contrato generados; expectativas negativas conservadas.
+SMOKE OK 6/6; 369 ms
+PASS health 200 y BD disponible
+PASS ruta protegida rechaza sin sesión
+PASS login con cuenta de prueba
+PASS auth/me con identidad válida y sin passwordHash
+PASS catálogo sembrado disponible
+PASS logout de la sesión de smoke
+(node:29236) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:29236) [DEP0044] DeprecationWarning: The `util.isArray` API is deprecated. Please use `Array.isArray()` instead.
+POSTMAN: 92 requests; 390/393 aserciones aprobadas; 3 fallidas; 0 errores de transporte.
+FAIL API-089 SEC-UNICODE: contraseña distinta después del byte 72: HTTP 401: expected response to have status code 401 but got 200
+FAIL API-089 SEC-UNICODE: contraseña distinta después del byte 72: Esquema de error: expected data to satisfy schema but found following errors: 
+data should NOT have additional properties, data should NOT have additional properties, data should NOT have additional properties, data should have required property 'error'
+FAIL API-089 SEC-UNICODE: contraseña distinta después del byte 72: Código UNAUTHORIZED: expected { user: { …(5) }, …(2) } to have nested property 'error.code'
+SMOKE FAIL 0/1; 32 ms
+FAIL health 200 y BD disponible: fetch failed
+Laboratorio finalizado; evidencia en tests-functional/reports. BD aislada conservada: cityfix_sqa_contracts_1796254330913

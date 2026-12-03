@@ -1,0 +1,15 @@
+{
+  "name": "cityfix-sqa-functional",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "collection:build": "node postman/build-collection.mjs",
+    "test:smoke": "node smoke/smoke-test.mjs",
+    "test:api": "node postman/run-newman.cjs",
+    "test:lab": "node run-contract-lab.mjs",
+    "report:api": "node summarize-api.mjs"
+  },
+  "devDependencies": {
+    "newman": "6.2.3"
+  }
+}

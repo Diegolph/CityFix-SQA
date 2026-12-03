@@ -1,0 +1,131 @@
+ Image cityfix-sqa-perf:baseline Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 633B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.90kB done
+#2 DONE 0.0s
+
+#3 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#3 DONE 0.5s
+
+#4 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#4 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#4 CACHED
+
+#5 [internal] load metadata for docker.io/library/node:22-alpine
+#5 DONE 0.4s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 228B done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 DONE 0.0s
+
+#8 [prod  1/11] FROM docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#8 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a 0.0s done
+#8 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 5.46kB done
+#7 DONE 0.0s
+
+#9 [build 10/12] COPY backend backend
+#9 CACHED
+
+#10 [prod  2/11] RUN apk add --no-cache openssl
+#10 CACHED
+
+#11 [stage-2 10/12] COPY --from=build /app/backend/prisma ./backend/prisma
+#11 CACHED
+
+#12 [build 11/12] RUN npx prisma generate --schema=backend/prisma/schema.prisma
+#12 CACHED
+
+#13 [stage-2  8/12] COPY --from=build /app/backend/tsconfig.json ./backend/
+#13 CACHED
+
+#14 [prod  5/11] COPY shared/package.json shared/
+#14 CACHED
+
+#15 [stage-2  6/12] COPY --from=build /app/shared ./shared
+#15 CACHED
+
+#16 [prod  3/11] WORKDIR /app
+#16 CACHED
+
+#17 [prod 11/11] RUN rm -rf node_modules/typescript  && find node_modules/@prisma/client/runtime -name '*.wasm-base64.*' -delete  && find node_modules/prisma/build \( -name '*mysql*' -o -name '*sqlite*' -o -name '*sqlserver*' -o -name '*cockroachdb*' \) -delete  && find node_modules -name '*.map' -delete
+#17 CACHED
+
+#18 [build  9/12] COPY shared shared
+#18 CACHED
+
+#19 [build  8/12] RUN npm ci --workspace @cityfix/backend --workspace @cityfix/shared --include-workspace-root --ignore-scripts --no-audit --no-fund
+#19 CACHED
+
+#20 [prod  9/11] COPY backend/prisma backend/prisma
+#20 CACHED
+
+#21 [stage-2 11/12] RUN mkdir -p /app/backend/uploads && chown -R node:node /app/backend/uploads
+#21 CACHED
+
+#22 [prod  4/11] COPY package.json package-lock.json ./
+#22 CACHED
+
+#23 [prod  7/11] COPY web/package.json web/
+#23 CACHED
+
+#24 [prod  8/11] RUN npm ci --workspace @cityfix/backend --workspace @cityfix/shared --omit=dev --omit=peer --ignore-scripts --no-audit --no-fund
+#24 CACHED
+
+#25 [prod  6/11] COPY backend/package.json backend/
+#25 CACHED
+
+#26 [build 12/12] RUN npm run build --workspace @cityfix/backend
+#26 CACHED
+
+#27 [stage-2  9/12] COPY --from=build /app/backend/src ./backend/src
+#27 CACHED
+
+#28 [stage-2  5/12] COPY --from=prod /app/node_modules ./node_modules
+#28 CACHED
+
+#29 [stage-2  4/12] COPY --from=build /app/package.json ./
+#29 CACHED
+
+#30 [prod 10/11] RUN npx prisma generate --schema=backend/prisma/schema.prisma && npm cache clean --force
+#30 CACHED
+
+#31 [stage-2  7/12] COPY --from=build /app/backend/package.json ./backend/
+#31 CACHED
+
+#32 [stage-2 12/12] WORKDIR /app/backend
+#32 CACHED
+
+#33 exporting to image
+#33 exporting layers done
+#33 exporting manifest sha256:f14feb3cd44c2f4a7d8919a3306e350c34069e884393d8aa70fbf7fdb1d8f014 done
+#33 exporting config sha256:9071953614faf4f04e5530dc5f0df229d484fd0f7a391c25ee80509f9a1543e7 done
+#33 exporting attestation manifest sha256:4d52b7ff1252b6a0a08802d1300f41aee33da8d2598c7364d915e3a2aece4053
+#33 exporting attestation manifest sha256:4d52b7ff1252b6a0a08802d1300f41aee33da8d2598c7364d915e3a2aece4053 0.0s done
+#33 exporting manifest list sha256:fe108ea047c36d83e737f6a5e4e1c7bfa2f53e298c16ae7a69938a2f8b60a072 0.0s done
+#33 naming to docker.io/library/cityfix-sqa-perf:baseline done
+#33 unpacking to docker.io/library/cityfix-sqa-perf:baseline 0.0s done
+#33 DONE 0.2s
+
+#34 resolving provenance for metadata file
+#34 DONE 0.0s
+ Image cityfix-sqa-perf:baseline Built 
+ Container cityfix-sqa-perf-influxdb-1 Running 
+ Container cityfix-sqa-perf-grafana-1 Running 
+ Container cityfix-sqa-perf-renderer-1 Running 
+ Container cityfix-sqa-perf-db-1 Running 
+ Container cityfix-sqa-perf-app-1 Running 
+ Container cityfix-sqa-perf-telegraf-1 Recreate 
+ Container cityfix-sqa-perf-telegraf-1 Recreated 
+ Container cityfix-sqa-perf-telegraf-1 Starting 
+ Container cityfix-sqa-perf-db-1 Waiting 
+ Container cityfix-sqa-perf-db-1 Healthy 
+ Container cityfix-sqa-perf-telegraf-1 Started 

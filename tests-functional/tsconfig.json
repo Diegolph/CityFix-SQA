@@ -1,0 +1,5 @@
+{
+  "extends": "../backend/tsconfig.json",
+  "compilerOptions": { "resolveJsonModule": true, "types": ["node", "multer"] },
+  "include": ["unit/**/*.ts", "vitest.config.ts"]
+}

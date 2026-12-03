@@ -1,0 +1,443 @@
+{
+  "at": "2026-12-02T22:46:41.768Z",
+  "node": "v24.22.3",
+  "productLockSHA256": "6e07016cbacbaba584d59711c252326efa433168974d876596c6f394c5c21bb5",
+  "lint": {
+    "existing": {
+      "files": 47,
+      "filesWithFindings": 0,
+      "errors": 0,
+      "warnings": 0,
+      "fatal": 0
+    },
+    "enhanced": {
+      "files": 47,
+      "filesWithFindings": 5,
+      "errors": 7,
+      "warnings": 1,
+      "fatal": 0
+    },
+    "alerts": [
+      {
+        "file": "backend/src/app.ts",
+        "line": 13,
+        "rule": "sonarjs/cors",
+        "severity": 2,
+        "message": "Make sure that enabling CORS is safe here."
+      },
+      {
+        "file": "backend/src/middlewares/authenticate.ts",
+        "line": 17,
+        "rule": "sonarjs/null-dereference",
+        "severity": 2,
+        "message": "TypeError can be thrown as \"header\" might be null or undefined here."
+      },
+      {
+        "file": "backend/src/middlewares/authenticate.ts",
+        "line": 29,
+        "rule": "sonarjs/argument-type",
+        "severity": 2,
+        "message": "Verify that argument is of correct type: expected 'T' instead of 'string'."
+      },
+      {
+        "file": "backend/src/middlewares/error.ts",
+        "line": 15,
+        "rule": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 11. Maximum allowed is 10."
+      },
+      {
+        "file": "backend/src/repositories/report.repo.ts",
+        "line": 42,
+        "rule": "sonarjs/no-nested-conditional",
+        "severity": 2,
+        "message": "Extract this nested ternary operation into an independent statement."
+      },
+      {
+        "file": "shared/src/report.ts",
+        "line": 8,
+        "rule": "sonarjs/function-return-type",
+        "severity": 2,
+        "message": "Refactor this function to always return the same type."
+      },
+      {
+        "file": "shared/src/report.ts",
+        "line": 12,
+        "rule": "sonarjs/null-dereference",
+        "severity": 2,
+        "message": "TypeError can be thrown as \"v\" might be null or undefined here."
+      },
+      {
+        "file": "shared/src/report.ts",
+        "line": 49,
+        "rule": "sonarjs/different-types-comparison",
+        "severity": 2,
+        "message": "Remove this \"!==\" check; it will always be true. Did you mean to use \"!=\"?"
+      }
+    ],
+    "versions": {
+      "node": "v24.22.3",
+      "eslint": "9.39.5",
+      "parser": "8.74.0",
+      "sonarjs": "4.2.3",
+      "jscpd": "5.4.3"
+    }
+  },
+  "duplication": [
+    {
+      "id": "backend-only",
+      "clones": 0,
+      "duplicatedLines": 0,
+      "duplicatedTokens": 0,
+      "lines": 993,
+      "newClones": 0,
+      "newDuplicatedLines": 0,
+      "percentage": 0,
+      "percentageTokens": 0,
+      "sources": 37,
+      "tokens": 10017
+    },
+    {
+      "id": "backend-shared",
+      "clones": 0,
+      "duplicatedLines": 0,
+      "duplicatedTokens": 0,
+      "lines": 1201,
+      "newClones": 0,
+      "newDuplicatedLines": 0,
+      "percentage": 0,
+      "percentageTokens": 0,
+      "sources": 44,
+      "tokens": 11829
+    },
+    {
+      "id": "sensitivity",
+      "clones": 1,
+      "duplicatedLines": 6,
+      "duplicatedTokens": 38,
+      "lines": 1222,
+      "newClones": 0,
+      "newDuplicatedLines": 0,
+      "percentage": 0.4909983633387889,
+      "percentageTokens": 0.3188989593823431,
+      "sources": 46,
+      "tokens": 11916
+    }
+  ],
+  "auditScopes": [
+    {
+      "id": "monorepo-all",
+      "scope": "Monorepo instalado backend/shared/web, dependencias de ejecución y desarrollo; excluye mobile y herramientas aisladas SQA",
+      "at": "2026-12-02T22:22:59.610Z",
+      "exitCode": 1,
+      "info": 0,
+      "low": 0,
+      "moderate": 7,
+      "high": 7,
+      "critical": 4,
+      "total": 18
+    },
+    {
+      "id": "monorepo-prod",
+      "scope": "Monorepo backend/shared/web, omite dependencias de desarrollo",
+      "at": "2026-12-02T22:23:02.128Z",
+      "exitCode": 1,
+      "info": 0,
+      "low": 0,
+      "moderate": 1,
+      "high": 6,
+      "critical": 0,
+      "total": 7
+    },
+    {
+      "id": "backend-prod",
+      "scope": "Filtro npm workspace backend/shared, omite desarrollo; contrastar con árbol real",
+      "at": "2026-12-02T22:23:04.617Z",
+      "exitCode": 1,
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 5,
+      "critical": 0,
+      "total": 5
+    },
+    {
+      "id": "functional-tools",
+      "scope": "Herramientas aisladas: Newman y dependencias; no forman parte del producto desplegado",
+      "at": "2026-12-02T22:23:08.560Z",
+      "exitCode": 1,
+      "info": 0,
+      "low": 0,
+      "moderate": 6,
+      "high": 12,
+      "critical": 1,
+      "total": 19
+    },
+    {
+      "id": "static-tools",
+      "scope": "Herramientas aisladas: SonarJS/jscpd y dependencias; no forman parte del producto desplegado",
+      "at": "2026-12-02T22:23:10.016Z",
+      "exitCode": 0,
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  ],
+  "backendPackages": [
+    {
+      "name": "@prisma/config",
+      "severity": "high",
+      "direct": false,
+      "installed": [
+        {
+          "path": "node_modules/@prisma/config",
+          "version": "6.19.3"
+        }
+      ],
+      "dependencyPaths": [
+        "@cityfix/backend@0.1.0 > prisma@6.19.3 > @prisma/config@6.19.3"
+      ],
+      "advisories": [],
+      "propagatedFrom": [
+        "deepmerge-ts",
+        "effect"
+      ],
+      "fix": true
+    },
+    {
+      "name": "deepmerge-ts",
+      "severity": "high",
+      "direct": false,
+      "installed": [
+        {
+          "path": "node_modules/deepmerge-ts",
+          "version": "7.1.5"
+        }
+      ],
+      "dependencyPaths": [
+        "@cityfix/backend@0.1.0 > prisma@6.19.3 > @prisma/config@6.19.3 > deepmerge-ts@7.1.5"
+      ],
+      "advisories": [
+        {
+          "source": 1145093,
+          "name": "deepmerge-ts",
+          "dependency": "deepmerge-ts",
+          "title": "DeepmergeTS has stack exhaustion when merging recursive object graphs",
+          "url": "https://github.com/advisories/GHSA-ggr8-5vv4-36mx",
+          "severity": "high",
+          "cwe": [
+            "CWE-674"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": "<8.0.0"
+        }
+      ],
+      "propagatedFrom": [],
+      "fix": true
+    },
+    {
+      "name": "effect",
+      "severity": "high",
+      "direct": false,
+      "installed": [
+        {
+          "path": "node_modules/effect",
+          "version": "3.21.0"
+        }
+      ],
+      "dependencyPaths": [
+        "@cityfix/backend@0.1.0 > prisma@6.19.3 > @prisma/config@6.19.3 > effect@3.21.0"
+      ],
+      "advisories": [
+        {
+          "source": 1248071,
+          "name": "effect",
+          "dependency": "effect",
+          "title": "Effect: ReDoS in Schema.TemplateLiteral compiled regex",
+          "url": "https://github.com/advisories/GHSA-7589-6fvf-x4pw",
+          "severity": "high",
+          "cwe": [
+            "CWE-1333"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": "<=3.22.0"
+        }
+      ],
+      "propagatedFrom": [],
+      "fix": true
+    },
+    {
+      "name": "prisma",
+      "severity": "high",
+      "direct": true,
+      "installed": [
+        {
+          "path": "node_modules/prisma",
+          "version": "6.19.3"
+        }
+      ],
+      "dependencyPaths": [
+        "@cityfix/backend@0.1.0 > @prisma/client@6.19.3 > prisma@6.19.3",
+        "@cityfix/backend@0.1.0 > prisma@6.19.3"
+      ],
+      "advisories": [],
+      "propagatedFrom": [
+        "@prisma/config"
+      ],
+      "fix": true
+    },
+    {
+      "name": "zod",
+      "severity": "high",
+      "direct": true,
+      "installed": [
+        {
+          "path": "node_modules/zod",
+          "version": "3.25.76"
+        }
+      ],
+      "dependencyPaths": [
+        "@cityfix/backend@0.1.0 > zod@3.25.76",
+        "@cityfix/shared@0.1.0 > zod@3.25.76"
+      ],
+      "advisories": [
+        {
+          "source": 1243066,
+          "name": "zod",
+          "dependency": "zod",
+          "title": "Zod can exhaust memory while validating oversized constrained collections",
+          "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+          "severity": "high",
+          "cwe": [
+            "CWE-770"
+          ],
+          "cvss": {
+            "score": 7.5,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          },
+          "range": "<4.6.6"
+        }
+      ],
+      "propagatedFrom": [],
+      "fix": {
+        "name": "zod",
+        "version": "4.6.7",
+        "isSemVerMajor": true
+      }
+    }
+  ],
+  "backendUniqueAdvisories": [
+    "https://github.com/advisories/GHSA-ggr8-5vv4-36mx",
+    "https://github.com/advisories/GHSA-7589-6fvf-x4pw",
+    "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5"
+  ],
+  "reviewChecks": {
+    "at": "2026-12-02T22:26:54.134Z",
+    "purpose": "Contrastar cinco avisos de SonarJS con guards y contratos reales; no es un conteo de vulnerabilidades ni sustituye la suite funcional.",
+    "node": "v24.22.3",
+    "passed": 17,
+    "total": 17,
+    "results": [
+      {
+        "id": "REV-HEADER",
+        "description": "Authorization=ausente",
+        "passed": true
+      },
+      {
+        "id": "REV-HEADER",
+        "description": "Authorization=Basic abc",
+        "passed": true
+      },
+      {
+        "id": "REV-HEADER",
+        "description": "Authorization=Bearer not-a-jwt",
+        "passed": true
+      },
+      {
+        "id": "REV-HEADER-VALID",
+        "description": "Bearer válido no falla al leer el header",
+        "passed": true
+      },
+      {
+        "id": "REV-ROLE",
+        "description": "requireRole ADMIN con sin usuario",
+        "passed": true
+      },
+      {
+        "id": "REV-ROLE",
+        "description": "requireRole ADMIN con CITIZEN",
+        "passed": true
+      },
+      {
+        "id": "REV-ROLE",
+        "description": "requireRole ADMIN con ADMIN",
+        "passed": true
+      },
+      {
+        "id": "REV-COORD",
+        "description": "Coordenada undefined",
+        "passed": true
+      },
+      {
+        "id": "REV-COORD",
+        "description": "Coordenada null",
+        "passed": true
+      },
+      {
+        "id": "REV-COORD",
+        "description": "Coordenada ",
+        "passed": true
+      },
+      {
+        "id": "REV-COORD",
+        "description": "Coordenada   ",
+        "passed": true
+      },
+      {
+        "id": "REV-COORD",
+        "description": "Coordenada 17.06",
+        "passed": true
+      },
+      {
+        "id": "REV-COORD",
+        "description": "Coordenada 17.06",
+        "passed": true
+      },
+      {
+        "id": "REV-UPDATE",
+        "description": "Actualización {}",
+        "passed": true
+      },
+      {
+        "id": "REV-UPDATE",
+        "description": "Actualización {}",
+        "passed": true
+      },
+      {
+        "id": "REV-UPDATE",
+        "description": "Actualización {\"title\":\"Nuevo título\"}",
+        "passed": true
+      },
+      {
+        "id": "REV-UPDATE",
+        "description": "Actualización {\"latitude\":null,\"longitude\":null}",
+        "passed": true
+      }
+    ]
+  },
+  "limitations": [
+    "npm audit cuenta entradas de paquetes afectados, incluidas propagaciones; no equivale a número de CVE independientes.",
+    "Los alcances se solapan: no sumar producción, monorepo total y herramientas.",
+    "Aviso de dependencia instalada no demuestra que la condición vulnerable sea alcanzable desde una petición.",
+    "Multer se revisó manualmente y no está incluido en las cifras automáticas de esta corrida."
+  ]
+}

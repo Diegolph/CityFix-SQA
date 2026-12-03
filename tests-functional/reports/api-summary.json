@@ -1,0 +1,385 @@
+{
+  "at": "2026-12-02T21:51:03.882Z",
+  "node": "v24.22.3",
+  "newman": "6.2.3",
+  "base": "http://127.0.0.1:3100/api",
+  "database": "cityfix_sqa_contracts_1796248235194",
+  "requests": 92,
+  "requestsPassing": 91,
+  "requestSuccessPct": 98.91,
+  "assertions": 393,
+  "assertionsPassed": 390,
+  "assertionsFailed": 3,
+  "assertionSuccessPct": 99.24,
+  "transportErrors": 0,
+  "failedRequests": [
+    {
+      "name": "API-089 SEC-UNICODE: contraseña distinta después del byte 72",
+      "status": 200,
+      "failedAssertions": [
+        {
+          "name": "HTTP 401",
+          "passed": false,
+          "error": "expected response to have status code 401 but got 200"
+        },
+        {
+          "name": "Esquema de error",
+          "passed": false,
+          "error": "expected data to satisfy schema but found following errors: \ndata should NOT have additional properties, data should NOT have additional properties, data should NOT have additional properties, data should have required property 'error'"
+        },
+        {
+          "name": "Código UNAUTHORIZED",
+          "passed": false,
+          "error": "expected { user: { …(5) }, …(2) } to have nested property 'error.code'"
+        }
+      ]
+    }
+  ],
+  "smoke": {
+    "passed": 6,
+    "total": 6,
+    "ok": true,
+    "durationMs": 423
+  },
+  "negativeSmoke": {
+    "ok": false,
+    "expected": "FAIL y código de salida 1",
+    "exitCode": 1
+  },
+  "rateLimit": {
+    "ok": true,
+    "statuses": [
+      401,
+      401,
+      401,
+      429
+    ]
+  },
+  "routes": {
+    "total": 28,
+    "visited": 28,
+    "details": [
+      {
+        "method": "GET",
+        "route": "/health",
+        "source": "backend/src/routes/index.ts",
+        "cases": [
+          "API-001"
+        ],
+        "tested": true
+      },
+      {
+        "method": "POST",
+        "route": "/auth/register",
+        "source": "backend/src/routes/auth.routes.ts",
+        "cases": [
+          "API-007",
+          "API-008",
+          "API-009",
+          "API-010",
+          "API-011",
+          "API-087"
+        ],
+        "tested": true
+      },
+      {
+        "method": "POST",
+        "route": "/auth/login",
+        "source": "backend/src/routes/auth.routes.ts",
+        "cases": [
+          "API-005",
+          "API-006",
+          "API-012",
+          "API-013",
+          "API-072",
+          "API-088",
+          "API-089"
+        ],
+        "tested": true
+      },
+      {
+        "method": "POST",
+        "route": "/auth/refresh",
+        "source": "backend/src/routes/auth.routes.ts",
+        "cases": [
+          "API-077",
+          "API-078",
+          "API-079",
+          "API-080",
+          "API-092"
+        ],
+        "tested": true
+      },
+      {
+        "method": "POST",
+        "route": "/auth/logout",
+        "source": "backend/src/routes/auth.routes.ts",
+        "cases": [
+          "API-090",
+          "API-091"
+        ],
+        "tested": true
+      },
+      {
+        "method": "GET",
+        "route": "/auth/me",
+        "source": "backend/src/routes/auth.routes.ts",
+        "cases": [
+          "API-004",
+          "API-014",
+          "API-015"
+        ],
+        "tested": true
+      },
+      {
+        "method": "GET",
+        "route": "/categories",
+        "source": "backend/src/routes/category.routes.ts",
+        "cases": [
+          "API-020"
+        ],
+        "tested": true
+      },
+      {
+        "method": "POST",
+        "route": "/categories",
+        "source": "backend/src/routes/category.routes.ts",
+        "cases": [
+          "API-016",
+          "API-017",
+          "API-018",
+          "API-019"
+        ],
+        "tested": true
+      },
+      {
+        "method": "PUT",
+        "route": "/categories/:id",
+        "source": "backend/src/routes/category.routes.ts",
+        "cases": [
+          "API-021",
+          "API-022"
+        ],
+        "tested": true
+      },
+      {
+        "method": "DELETE",
+        "route": "/categories/:id",
+        "source": "backend/src/routes/category.routes.ts",
+        "cases": [
+          "API-042",
+          "API-084",
+          "API-085"
+        ],
+        "tested": true
+      },
+      {
+        "method": "GET",
+        "route": "/users",
+        "source": "backend/src/routes/user.routes.ts",
+        "cases": [
+          "API-068",
+          "API-069"
+        ],
+        "tested": true
+      },
+      {
+        "method": "PATCH",
+        "route": "/users/:id/role",
+        "source": "backend/src/routes/user.routes.ts",
+        "cases": [
+          "API-070",
+          "API-071",
+          "API-074"
+        ],
+        "tested": true
+      },
+      {
+        "method": "GET",
+        "route": "/stats/reports-by-status",
+        "source": "backend/src/routes/stats.routes.ts",
+        "cases": [
+          "API-065",
+          "API-066"
+        ],
+        "tested": true
+      },
+      {
+        "method": "GET",
+        "route": "/stats/reports-by-category",
+        "source": "backend/src/routes/stats.routes.ts",
+        "cases": [
+          "API-067"
+        ],
+        "tested": true
+      },
+      {
+        "method": "GET",
+        "route": "/geo/municipalities",
+        "source": "backend/src/routes/geo.routes.ts",
+        "cases": [
+          "API-002"
+        ],
+        "tested": true
+      },
+      {
+        "method": "GET",
+        "route": "/reports",
+        "source": "backend/src/routes/report.routes.ts",
+        "cases": [
+          "API-003",
+          "API-032",
+          "API-033",
+          "API-034"
+        ],
+        "tested": true
+      },
+      {
+        "method": "GET",
+        "route": "/reports/map",
+        "source": "backend/src/routes/report.routes.ts",
+        "cases": [
+          "API-035"
+        ],
+        "tested": true
+      },
+      {
+        "method": "POST",
+        "route": "/reports",
+        "source": "backend/src/routes/report.routes.ts",
+        "cases": [
+          "API-023",
+          "API-024",
+          "API-025",
+          "API-026",
+          "API-027",
+          "API-028",
+          "API-029",
+          "API-030",
+          "API-031"
+        ],
+        "tested": true
+      },
+      {
+        "method": "GET",
+        "route": "/reports/:id",
+        "source": "backend/src/routes/report.routes.ts",
+        "cases": [
+          "API-036",
+          "API-037",
+          "API-038",
+          "API-061",
+          "API-075",
+          "API-083"
+        ],
+        "tested": true
+      },
+      {
+        "method": "PUT",
+        "route": "/reports/:id",
+        "source": "backend/src/routes/report.routes.ts",
+        "cases": [
+          "API-039",
+          "API-040",
+          "API-041",
+          "API-051"
+        ],
+        "tested": true
+      },
+      {
+        "method": "PATCH",
+        "route": "/reports/:id/status",
+        "source": "backend/src/routes/report.routes.ts",
+        "cases": [
+          "API-043",
+          "API-044",
+          "API-045",
+          "API-046",
+          "API-050",
+          "API-052",
+          "API-053"
+        ],
+        "tested": true
+      },
+      {
+        "method": "PATCH",
+        "route": "/reports/:id/assignee",
+        "source": "backend/src/routes/report.routes.ts",
+        "cases": [
+          "API-047",
+          "API-048",
+          "API-049",
+          "API-073"
+        ],
+        "tested": true
+      },
+      {
+        "method": "DELETE",
+        "route": "/reports/:id",
+        "source": "backend/src/routes/report.routes.ts",
+        "cases": [
+          "API-081",
+          "API-082"
+        ],
+        "tested": true
+      },
+      {
+        "method": "GET",
+        "route": "/reports/:id/history",
+        "source": "backend/src/routes/report.routes.ts",
+        "cases": [
+          "API-054",
+          "API-055"
+        ],
+        "tested": true
+      },
+      {
+        "method": "GET",
+        "route": "/reports/:id/assignments",
+        "source": "backend/src/routes/report.routes.ts",
+        "cases": [
+          "API-056",
+          "API-057",
+          "API-076"
+        ],
+        "tested": true
+      },
+      {
+        "method": "GET",
+        "route": "/reports/:id/comments",
+        "source": "backend/src/routes/report.routes.ts",
+        "cases": [
+          "API-060"
+        ],
+        "tested": true
+      },
+      {
+        "method": "POST",
+        "route": "/reports/:id/comments",
+        "source": "backend/src/routes/report.routes.ts",
+        "cases": [
+          "API-058",
+          "API-059"
+        ],
+        "tested": true
+      },
+      {
+        "method": "DELETE",
+        "route": "/comments/:id",
+        "source": "backend/src/routes/report.routes.ts",
+        "cases": [
+          "API-062",
+          "API-063",
+          "API-064"
+        ],
+        "tested": true
+      }
+    ]
+  },
+  "limits": [
+    "Cobertura de rutas significa al menos un caso HTTP por operación declarada, no todas las combinaciones ni todos los contratos posibles.",
+    "La prueba se ejecutó con límites elevados en el servidor principal; el 429 se comprobó aparte con AUTH_RATE_LIMIT_MAX=3.",
+    "La colección contiene pruebas de autenticación, pero no sustituye una auditoría de seguridad exhaustiva.",
+    "El código de salida 1 de Newman se conserva por los incumplimientos; el smoke negativo falla deliberadamente para comprobar detección de indisponibilidad."
+  ]
+}

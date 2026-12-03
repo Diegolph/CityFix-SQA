@@ -1,0 +1,71 @@
+{
+  "duplicates": [
+    {
+      "firstFile": {
+        "end": 50,
+        "endLoc": {
+          "column": 7,
+          "line": 50,
+          "position": 1993
+        },
+        "name": "services\\auth.service.ts",
+        "start": 45,
+        "startLoc": {
+          "column": 5,
+          "line": 45,
+          "position": 1819
+        }
+      },
+      "format": "typescript",
+      "fragment": "    });\n    const { accessToken, refreshToken } = await issueTokens(user, crypto.randomUUID());\n    return { user: toUserDto(user), accessToken, refreshToken };\n  },\n\n  async login(dto: LoginDto): Promise<AuthResponse> {",
+      "isNew": false,
+      "kind": "exact",
+      "lines": 6,
+      "secondFile": {
+        "end": 60,
+        "endLoc": {
+          "column": 7,
+          "line": 60,
+          "position": 2623
+        },
+        "name": "services\\auth.service.ts",
+        "start": 53,
+        "startLoc": {
+          "column": 75,
+          "line": 53,
+          "position": 2259
+        }
+      },
+      "tokens": 38
+    }
+  ],
+  "statistics": {
+    "detectionDate": "2026-12-02T22:46:41.623Z",
+    "formats": {
+      "typescript": {
+        "clones": 1,
+        "duplicatedLines": 6,
+        "duplicatedTokens": 38,
+        "lines": 1222,
+        "newClones": 0,
+        "newDuplicatedLines": 0,
+        "percentage": 0.4909983633387889,
+        "percentageTokens": 0.3188989593823431,
+        "sources": 46,
+        "tokens": 11916
+      }
+    },
+    "total": {
+      "clones": 1,
+      "duplicatedLines": 6,
+      "duplicatedTokens": 38,
+      "lines": 1222,
+      "newClones": 0,
+      "newDuplicatedLines": 0,
+      "percentage": 0.4909983633387889,
+      "percentageTokens": 0.3188989593823431,
+      "sources": 46,
+      "tokens": 11916
+    }
+  }
+}

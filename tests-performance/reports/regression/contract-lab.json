@@ -1,0 +1,58 @@
+{
+  "at": "2026-12-02T23:32:10.915Z",
+  "database": "cityfix_sqa_contracts_1796254330913",
+  "node": "v24.22.3",
+  "productCommit": "504da54d14b8512309e222665f7189b7e6fba0c7",
+  "base": "http://127.0.0.1:3100/api",
+  "environment": {
+    "NODE_ENV": "development",
+    "AUTH_RATE_LIMIT_MAX": 1000,
+    "API_RATE_LIMIT_MAX": 2000
+  },
+  "steps": [
+    {
+      "name": "Crear BD nueva",
+      "code": 0
+    },
+    {
+      "name": "Migraciones",
+      "code": 0
+    },
+    {
+      "name": "Sembrar ADMIN y OPERATOR",
+      "code": 0
+    },
+    {
+      "name": "Generar colección",
+      "code": 0
+    },
+    {
+      "name": "Smoke positivo",
+      "code": 0
+    },
+    {
+      "name": "Newman contratos",
+      "code": 1
+    },
+    {
+      "name": "Rate limiting 401/401/401/429",
+      "code": 0
+    },
+    {
+      "name": "Smoke negativo: servidor ausente debe fallar",
+      "expectedExit": 1,
+      "code": 1
+    }
+  ],
+  "limits": "Límites elevados solo para contratos secuenciales; comprobación 429 separada con límite 3. Sin carga de rendimiento. Bases anteriores no se alteran.",
+  "ok": false,
+  "databaseRetained": true,
+  "serversStopped": true,
+  "productState": "Optimized working tree based on productCommit",
+  "sourceHashes": {
+    "backend/src/repositories/report.repo.ts": "58956579b4ce4f4d29e36bfc69bfd62c9e6e5a8fd5344bcc93308de2c320801d",
+    "backend/src/services/report.service.ts": "45296ac8a82fdf799f3b6a53b4c10db184844c212adc2c0b7e8f5ef92f184887",
+    "backend/prisma/schema.prisma": "4dad4d7b6e7d2a65bae64a89438812913679b8c33095fe4a233cd39a4242dc0e",
+    "backend/prisma/migrations/20261202233000_optimize_report_reads/migration.sql": "299213d4c1c4456f3d02fcdb1c9a0cc45b89cd21928c6e9ce39cf72bedf5442f"
+  }
+}

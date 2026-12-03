@@ -1,0 +1,87 @@
+name: cityfix-sqa-perf
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: cityfix_sqa_perf
+      POSTGRES_USER: cityfix_perf
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    ports: ["127.0.0.1:55433:5432"]
+    volumes: ["perf-db:/var/lib/postgresql/data"]
+    cpus: 1.0
+    mem_limit: 1g
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U cityfix_perf -d cityfix_sqa_perf"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  app:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    image: cityfix-sqa-perf:optimized
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://cityfix_perf:${DB_PASSWORD}@db:5432/cityfix_sqa_perf?connection_limit=8&pool_timeout=10
+      JWT_ACCESS_SECRET: ${JWT_SECRET:?}
+      AUTH_RATE_LIMIT_MAX: 1000
+      API_RATE_LIMIT_MAX: 1000000
+      TRUST_PROXY: 0
+    ports: ["127.0.0.1:3200:3000"]
+    cpus: 1.0
+    mem_limit: 768m
+    depends_on:
+      db: {condition: service_healthy}
+  influxdb:
+    image: influxdb:1.8
+    environment:
+      INFLUXDB_DB: k6
+      INFLUXDB_HTTP_LOG_ENABLED: "false"
+    ports: ["127.0.0.1:8086:8086"]
+    volumes: ["perf-influx:/var/lib/influxdb"]
+    mem_limit: 768m
+  telegraf:
+    image: telegraf:1.32-alpine
+    user: "0:0"
+    entrypoint: [telegraf]
+    environment:
+      DATABASE_URL: postgresql://cityfix_perf:${DB_PASSWORD}@db:5432/cityfix_sqa_perf?sslmode=disable
+    volumes:
+      - ./telegraf.conf:/etc/telegraf/telegraf.conf:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on: [influxdb, db]
+    mem_limit: 256m
+  grafana:
+    image: grafana/grafana:11.3.0
+    environment:
+      GF_SECURITY_ADMIN_USER: sqa
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_RENDERING_SERVER_URL: http://renderer:8081/render
+      GF_RENDERING_CALLBACK_URL: http://grafana:3000/
+      GF_LOG_FILTERS: rendering:warn
+    ports: ["127.0.0.1:3001:3000"]
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - perf-grafana:/var/lib/grafana
+    depends_on: [influxdb, renderer]
+    mem_limit: 512m
+  renderer:
+    image: grafana/grafana-image-renderer:3.11.6
+    mem_limit: 768m
+  k6:
+    image: grafana/k6:0.54.0
+    profiles: [tools]
+    volumes:
+      - ./k6:/scripts:ro
+      - ./reports:/results
+    environment:
+      K6_OUT: influxdb=http://influxdb:8086/k6
+      K6_INFLUXDB_TAGS_AS_FIELDS: vu:int,iter:int,url
+    mem_limit: 768m
+volumes:
+  perf-db:
+  perf-influx:
+  perf-grafana:
